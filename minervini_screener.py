@@ -184,6 +184,7 @@ def vcp_analyze(d):
     close = c[-1]
     dist = (pivot - close) / pivot * 100 if pivot else None       # 양수 = 피벗 아래
     breakout = bool(pivot and close > pivot and v[-1] >= 1.5 * avg50 and (n < 2 or c[-2] <= pivot))
+    extended = bool(dist is not None and dist < -5 and not breakout)   # 피벗을 이미 5% 넘게 지나침 — 돌파 후 확장, 진입 자리 아님
     # 점수
     s_contract = 25 if contracting else (10 if len(depths) == 1 else 0)
     ld = depths[-1] if depths else None
@@ -202,10 +203,10 @@ def vcp_analyze(d):
     stop = max(last_low, pivot * 0.92) if last_low else (pivot * 0.92 if pivot else None)
     risk_pct = (pivot - stop) / pivot * 100 if pivot and stop else None
     target = pivot + 2 * (pivot - stop) if pivot and stop else None
-    return {"valid": valid, "score": score if valid else 0, "pass": bool(valid and score >= VCP_PASS),
+    return {"valid": valid, "score": score if valid else 0, "pass": bool(valid and score >= VCP_PASS and not extended),
             "base_days": base_days, "base_high_date_idx": i0, "contractions": depths, "n_contractions": len(depths),
             "contracting": contracting, "last_depth_pct": ld, "dry_up_ratio": round(dry, 2) if dry is not None else None,
-            "pivot": pivot, "dist_to_pivot_pct": round(dist, 2) if dist is not None else None, "breakout": breakout,
+            "pivot": pivot, "dist_to_pivot_pct": round(dist, 2) if dist is not None else None, "breakout": breakout, "extended": extended,
             "stop": round(stop) if stop else None, "risk_pct": round(risk_pct, 2) if risk_pct is not None else None,
             "target_2r": round(target) if target else None,
             "parts": {"contracting": s_contract, "last_depth": s_last, "dry_up": s_dry, "near_pivot": s_near},

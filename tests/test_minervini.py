@@ -44,7 +44,12 @@ def test_vcp_breakout_flag_and_short_base():
     d2 = {k: (list(v) if isinstance(v, list) else v) for k, v in d.items()}
     d2["c"][-1] = 101.0; d2["h"][-1] = 102.0; d2["v"][-1] = 10_000_000       # 피벗(≈100) 돌파 + 거래량
     r = MV.vcp_analyze(d2)
-    assert r["breakout"] is True and r["parts"]["near_pivot"] == 25
+    assert r["breakout"] is True and r["parts"]["near_pivot"] == 25 and r["extended"] is False
+    # 피벗을 이미 5% 넘게 지나친 경우(돌파 후 확장) — 거래량 없이 위에 있으면 셋업이 아니다
+    d3 = {k: (list(v) if isinstance(v, list) else v) for k, v in d.items()}
+    d3["c"][-1] = 112.0; d3["h"][-1] = 113.0
+    r3 = MV.vcp_analyze(d3)
+    assert r3["extended"] is True and r3["pass"] is False
     short = {k: (v[-10:] if isinstance(v, list) and k != "cpre" else v) for k, v in d.items()}
     assert MV.vcp_analyze(short)["valid"] is False
 
