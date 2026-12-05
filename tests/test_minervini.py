@@ -78,9 +78,13 @@ def test_screen_and_main(monkeypatch, tmp_path):
            "l": [50 - 0.2 * i - 0.5 for i in range(len(good["c"]))], "c": [50 - 0.2 * i for i in range(len(good["c"]))],
            "v": [1_000_000] * len(good["c"]), "cpre": [80 - 0.15 * i for i in range(200)]}
     charts = {"AAA": good, "BBB": bad}
-    info = {"AAA": {"name": "좋은주", "market": "KOSPI", "mcap_b": 2.0}, "BBB": {"name": "나쁜주", "market": "KOSDAQ", "mcap_b": 0.5}}
+    halted = {k: (list(v) if isinstance(v, list) else v) for k, v in good.items()}
+    halted["v"] = halted["v"][:-5] + [0, 0, 0, 0, 0]                       # 거래정지: 최근 5일 거래량 0
+    charts["CCC"] = halted
+    info = {"AAA": {"name": "좋은주", "market": "KOSPI", "mcap_b": 2.0}, "BBB": {"name": "나쁜주", "market": "KOSDAQ", "mcap_b": 0.5}, "CCC": {"name": "정지주", "market": "KOSDAQ", "mcap_b": 0.3}}
     res = MV.screen(charts, info)
-    assert res["counts"]["universe"] == 2 and [r["code"] for r in res["setups"]] == ["AAA"]
+    assert res["counts"]["universe"] == 2 and res["counts"]["halted_excluded"] == 1 and res["halted"] == ["CCC"]
+    assert [r["code"] for r in res["setups"]] == ["AAA"]
     assert res["setups"][0]["tt_passed"] >= 7 and res["counts"]["breakouts"] == 0
     (tmp_path / "charts.json").write_text(json.dumps(charts), encoding="utf-8")
     (tmp_path / "mb.json").write_text(json.dumps({"stocks": list({**v, "code": k} for k, v in info.items()), "gate": {"open": False}, "score": 14.7, "grade": "극약세"}), encoding="utf-8")
