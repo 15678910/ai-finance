@@ -9566,7 +9566,9 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
       const kArr = d.c.map((c, i) => { if (i < 13) return null; const hs = d.h.slice(i - 13, i + 1), ls = d.l.slice(i - 13, i + 1); const hh = Math.max(...hs), ll = Math.min(...ls); return hh === ll ? 50 : (c - ll) / (hh - ll) * 100; });
       const dArr = kArr.map((_, i) => (i >= 2 && kArr[i] != null && kArr[i - 1] != null && kArr[i - 2] != null) ? (kArr[i] + kArr[i - 1] + kArr[i - 2]) / 3 : null);
       // 레이아웃
-      const W = 380, L = 4, R = 54, PH = 260, VH = 56, SH = 64, RH = 64, G = 6;
+      // SVG는 가로 380 단위를 화면 폭에 맞춰 늘려 그린다(preserveAspectRatio=none) — 그 안의 <text>는 가로로 2~3배 늘어나 번지므로
+      // 가격 태그·라벨은 SVG 밖 HTML로 둔다 (세로는 1단위=1px 라 y 좌표를 그대로 px로 쓴다). TW = 오른쪽 가격 태그 칸 px 폭
+      const W = 380, L = 4, R = 3, TW = 62, PH = 260, VH = 56, SH = 64, RH = 64, G = 6;
       const yV = PH + G, yS = yV + VH + G, yR = yS + SH + G, H = yR + RH + 4;
       const X = i => L + (W - L - R) * (i + 0.5) / n, cw = Math.max(1.5, (W - L - R) / n * 0.62);
       const ovVals = ov ? [ov.pivot, ov.stop, ov.target].filter(x => x != null && isFinite(x)) : [];
@@ -9585,9 +9587,18 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
       // 오른쪽 가격 태그 (겹치면 아래로 밀어냄)
       const tags = [['#60a5fa', last(bbU[n - 1])], ['#ef4444', last(ma200[n - 1])], ['#a78bfa', last(ma50[n - 1])], ['#fbbf24', last(ma20[n - 1])], ['#e2e8f0', d.c[n - 1]], ['#60a5fa', last(bbL[n - 1])]]
         .filter(t => t[1] != null).map(t => ({ col: t[0], v: t[1], y: Y(t[1]) })).sort((a, b) => a.y - b.y);
-      for (let i = 1; i < tags.length; i++) if (tags[i].y - tags[i - 1].y < 11) tags[i].y = tags[i - 1].y + 11;
-      const tagSvg = tags.map(t => `<rect x="${W - R + 3}" y="${(t.y - 5.5).toFixed(1)}" width="${R - 5}" height="11" rx="2" fill="${t.col}"/><text x="${W - R + 5}" y="${(t.y + 3.2).toFixed(1)}" font-size="7.5" font-family="monospace" fill="${t.col === '#e2e8f0' || t.col === '#fbbf24' ? '#0b1020' : '#fff'}">${fmt(t.v)}</text>`).join('');
-      const oscTag = (y0, hh, v, col) => v == null ? '' : `<rect x="${W - R + 3}" y="${(y0 + hh * (1 - v / 100) - 5.5).toFixed(1)}" width="${R - 5}" height="11" rx="2" fill="${col}"/><text x="${W - R + 5}" y="${(y0 + hh * (1 - v / 100) + 3.2).toFixed(1)}" font-size="7.5" font-family="monospace" fill="#fff">${v.toFixed(2)}</text>`;
+      for (let i = 1; i < tags.length; i++) if (tags[i].y - tags[i - 1].y < 14) tags[i].y = tags[i - 1].y + 14;
+      // HTML 가격 태그 (오른쪽 칸, y px = SVG y 단위)
+      const tagBox = (y, col, txt, dark) => `<div style="position:absolute;left:3px;right:0;top:${(y - 7).toFixed(1)}px;height:14px;line-height:14px;border-radius:3px;background:${col};color:${dark ? '#0b1020' : '#fff'};font-size:0.56rem;font-family:var(--font-mono);font-weight:600;text-align:center;white-space:nowrap;">${txt}</div>`;
+      const tagHtml = tags.map(t => tagBox(t.y, t.col, fmt(t.v), t.col === '#e2e8f0' || t.col === '#fbbf24')).join('');
+      const oscTag = (y0, hh, v, col) => v == null ? '' : tagBox(y0 + hh * (1 - v / 100), col, v.toFixed(2), false);
+      // 스토캐스틱 %K·%D 태그는 값이 비슷하면 겹치므로 %D를 밀어낸다
+      const kv = last(kArr[n - 1]), dv = last(dArr[n - 1]);
+      let ky = kv == null ? null : yS + SH * (1 - kv / 100), dy = dv == null ? null : yS + SH * (1 - dv / 100);
+      if (ky != null && dy != null && Math.abs(ky - dy) < 14) { if (dy >= ky) dy = ky + 14; else ky = dy + 14; }   // 아래쪽 태그를 내린다 (위로 밀면 거래량 칸을 침범)
+      const stochTags = (ky == null ? '' : tagBox(ky, '#38bdf8', kv.toFixed(2), false)) + (dy == null ? '' : tagBox(dy, '#fb923c', dv.toFixed(2), false));
+      // 차트 위 라벨 (피벗·손절·목표, 패널 이름) — SVG 위에 겹치는 HTML
+      const lab = (y, col, txt) => `<div style="position:absolute;left:6px;top:${y.toFixed(1)}px;font-size:0.5rem;line-height:1;color:${col};font-family:var(--font-mono);white-space:nowrap;text-shadow:0 0 3px rgba(0,0,0,0.9);">${txt}</div>`;
       const lastRow = { c: d.c[n - 1], o: d.o[n - 1], h: d.h[n - 1], l: d.l[n - 1], chg: n > 1 ? (d.c[n - 1] / d.c[n - 2] - 1) * 100 : null };
       const vfmt = v => v >= 1e8 ? (v / 1e8).toFixed(2) + '억' : v >= 1e4 ? (v / 1e4).toFixed(1) + '만' : String(v);
       const head = `<div style="font-size:0.54rem;color:var(--text-muted);line-height:1.5;font-family:var(--font-mono);">
@@ -9596,7 +9607,10 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
       // 마우스 오버용 봉별 데이터 (날짜·시고저종·거래량·지표) — __mgChartHover 가 읽는다
       window.__mgHover = window.__mgHover || {};
       window.__mgHover[code] = { n, W, L, R, d: d.d, o: d.o, h: d.h, l: d.l, c: d.c, v: d.v, ma20, ma50, ma200, bbU, bbL, rsi, k: kArr, dd: dArr, yTop: 0, yBot: PH };
-      return head + `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" data-code="${code}" onmousemove="__mgChartHover(event, this)" onmouseleave="__mgChartHoverOff(this)" style="width:100%;height:${H}px;display:block;margin-top:3px;cursor:crosshair;">
+      const ovLines = ov ? [['pivot', '#22d3ee', '피벗'], ['stop', '#f87171', '손절'], ['target', '#22c55e', '목표 2R']].filter(([k]) => ov[k] != null && isFinite(ov[k])) : [];
+      return head + `<div style="display:flex;margin-top:3px;align-items:flex-start;">
+      <div style="flex:1;min-width:0;position:relative;">
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" data-code="${code}" onmousemove="__mgChartHover(event, this)" onmouseleave="__mgChartHoverOff(this)" style="width:100%;height:${H}px;display:block;cursor:crosshair;">
         <line class="mg-xh" x1="-10" x2="-10" y1="0" y2="${H}" stroke="rgba(255,255,255,0.35)" stroke-width="1" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>
         <rect x="0" y="0" width="${W}" height="${H}" fill="rgba(0,0,0,0.18)"/>
         ${bbFill}<path d="${path(bbU, Y)}" fill="none" stroke="#60a5fa" stroke-width="0.9" vector-effect="non-scaling-stroke"/><path d="${path(bbL, Y)}" fill="none" stroke="#60a5fa" stroke-width="0.9" vector-effect="non-scaling-stroke"/>
@@ -9604,15 +9618,20 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
         <path d="${path(ma20, Y)}" fill="none" stroke="#fbbf24" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
         <path d="${path(ma50, Y)}" fill="none" stroke="#a78bfa" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
         <path d="${path(ma200, Y)}" fill="none" stroke="#ef4444" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
-        ${tagSvg}
-        ${ov ? [['pivot', '#22d3ee', '피벗'], ['stop', '#f87171', '손절'], ['target', '#22c55e', '목표 2R']].filter(([k]) => ov[k] != null && isFinite(ov[k])).map(([k, col, lab]) => `<line x1="${L}" x2="${W - R}" y1="${Y(ov[k]).toFixed(1)}" y2="${Y(ov[k]).toFixed(1)}" stroke="${col}" stroke-width="1" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/><text x="${L + 3}" y="${(Y(ov[k]) - 2).toFixed(1)}" font-size="7" fill="${col}">${lab} ${fmt(ov[k])}</text>`).join('') : ''}
-        <text x="${L + 2}" y="${yV + 8}" font-size="7" fill="#94a3b8">거래량</text>${vol}
-        <text x="${L + 2}" y="${yS + 8}" font-size="7" fill="#94a3b8">스토캐스틱 14 1 3</text>${hline(yS, SH, 80, '#64748b')}${hline(yS, SH, 20, '#64748b')}
+        ${ovLines.map(([k, col]) => `<line x1="${L}" x2="${W - R}" y1="${Y(ov[k]).toFixed(1)}" y2="${Y(ov[k]).toFixed(1)}" stroke="${col}" stroke-width="1" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>`).join('')}
+        ${vol}
+        ${hline(yS, SH, 80, '#64748b')}${hline(yS, SH, 20, '#64748b')}
         <path d="${osc(kArr, yS, SH)}" fill="none" stroke="#38bdf8" stroke-width="1" vector-effect="non-scaling-stroke"/><path d="${osc(dArr, yS, SH)}" fill="none" stroke="#fb923c" stroke-width="1" vector-effect="non-scaling-stroke"/>
-        ${oscTag(yS, SH, last(kArr[n - 1]), '#38bdf8')}${oscTag(yS, SH, last(dArr[n - 1]), '#fb923c')}
-        <text x="${L + 2}" y="${yR + 8}" font-size="7" fill="#94a3b8">RSI 14</text>${hline(yR, RH, 70, '#64748b')}${hline(yR, RH, 30, '#64748b')}
-        <path d="${osc(rsi, yR, RH)}" fill="none" stroke="#c084fc" stroke-width="1" vector-effect="non-scaling-stroke"/>${oscTag(yR, RH, last(rsi[n - 1]), '#c084fc')}
+        ${hline(yR, RH, 70, '#64748b')}${hline(yR, RH, 30, '#64748b')}
+        <path d="${osc(rsi, yR, RH)}" fill="none" stroke="#c084fc" stroke-width="1" vector-effect="non-scaling-stroke"/>
       </svg>
+      <div style="position:absolute;inset:0;pointer-events:none;">
+        ${ovLines.map(([k, col, name]) => lab(Y(ov[k]) - 10, col, `${name} ${fmt(ov[k])}`)).join('')}
+        ${lab(yV + 2, '#94a3b8', '거래량')}${lab(yS + 2, '#94a3b8', '스토캐스틱 14 1 3')}${lab(yR + 2, '#94a3b8', 'RSI 14')}
+      </div></div>
+      <div style="flex:none;width:${TW}px;height:${H}px;position:relative;">
+        ${tagHtml}${stochTags}${oscTag(yR, RH, last(rsi[n - 1]), '#c084fc')}
+      </div></div>
       <div style="display:flex;justify-content:space-between;font-size:0.5rem;color:var(--text-muted);font-family:var(--font-mono);"><span>${h(d.d[0] || '')}</span><span>최근 ${n}거래일 · 캔들=일봉 · 파랑 띠=볼린저(20,2σ)</span><span>${h(d.d[n - 1] || '')}</span></div>`;
     };
     const priceSvg = st => tvChart(st && st.code);
