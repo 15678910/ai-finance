@@ -5,6 +5,7 @@ REM  KRX / INDEXerGO block GitHub datacenter IPs, so this runs
 REM  on the local PC and pushes the collected JSON files.
 REM   1) kospi_valuation_monitor.py -> docs/kospi_valuation.json
 REM   2) short_interest_monitor.py  -> docs/short_interest.json
+REM      + short_pressure_screener.run() -> docs/short_pressure.json (+ _state.json)
 REM      (needs KRX_ID / KRX_PW user env vars; skips if unset)
 REM  Registered as Windows Scheduled Task "KOSPI Valuation Update".
 REM ============================================================
@@ -15,7 +16,7 @@ cd /d "C:\Users\lacoi\Desktop\ai-finance"
 set "PY=C:\Python313\python.exe"
 set "GIT=C:\Program Files\Git\mingw64\bin\git.exe"
 set "LOG=update_kospi_valuation.log"
-set "PATHS=docs/kospi_valuation.json docs/short_interest.json docs/personal_buy_dist.json docs/stock_financials.json docs/stock_screener.json"
+set "PATHS=docs/kospi_valuation.json docs/short_interest.json docs/short_pressure.json docs/short_pressure_state.json docs/personal_buy_dist.json docs/stock_financials.json docs/stock_screener.json"
 
 echo [%date% %time%] START >> "%LOG%"
 

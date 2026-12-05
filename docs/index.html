@@ -9914,6 +9914,104 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
     scheduleNavRebuild();
   }
 
+  // ── 🩳 공매도 압력·숏커버 스크리너 — short_pressure.json (KRX 거래비중 T+1 · 잔고 상위50 T+2 × 시장폭·외인 수급·거래량·PER) ──
+  //    로컬 PC 스케줄러(18:30)가 short_interest_monitor 와 같은 KRX 로그인으로 수집. 행 클릭 → 트레이딩뷰식 차트(시장폭 게이트 공용).
+  window.__spTab = window.__spTab || 'pressure';
+  window.__spSetTab = function (t) { window.__spTab = t; if (window.__spData) { try { renderShortPressure(window.__spData); } catch (e) { } } };
+  window.__spPick = function (code) {
+    window.__spPicked = (window.__spPicked === code) ? null : code;
+    if (window.__spPicked && !window.__mgCharts && !window.__mgChartsLoading) {
+      window.__mgChartsLoading = true;
+      fetch('./stock_charts.json?v=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
+        .then(j => { window.__mgCharts = j || {}; window.__mgChartsLoading = false; if (window.__spData) { try { renderShortPressure(window.__spData); } catch (e) { } } });
+    }
+    if (window.__spData) { try { renderShortPressure(window.__spData); } catch (e) { } }
+  };
+  function renderShortPressure(d) {
+    if (!d || !d.counts) return;
+    window.__spData = d;
+    const tab = window.__spTab || 'pressure', picked = window.__spPicked || null, c = d.counts;
+    const lists = { pressure: d.pressure || [], cover: d.cover || [], top_volume: d.top_volume || [], top_balance: d.top_balance || [] };
+    const tabs = [['pressure', `▼ 압력 상승 ${c.pressure || 0}`], ['cover', `▲ 숏커버 후보 ${c.cover || 0}`], ['top_volume', `거래비중 상위 ${(d.top_volume || []).length}`], ['top_balance', `잔고 상위 ${(d.top_balance || []).length}`]];
+    const accent = tab === 'cover' ? '#22c55e' : '#f87171';
+    const tabBtn = ([k, lab]) => `<button onclick="__spSetTab('${k}')" style="font-size:0.58rem;padding:3px 9px;border-radius:9px;border:1px solid ${tab === k ? accent : 'rgba(255,255,255,0.15)'};background:${tab === k ? (tab === 'cover' ? 'rgba(34,197,94,0.15)' : 'rgba(248,113,113,0.15)') : 'transparent'};color:${tab === k ? accent : 'var(--text-muted)'};cursor:pointer;">${lab}</button>`;
+    const num = v => v == null ? '—' : Number(v).toLocaleString();
+    const pc = (v, dgt = 1) => v == null ? '—' : `<span style="font-family:var(--font-mono);">${Number(v).toFixed(dgt)}%</span>`;
+    const sg = (v, dgt = 1, suf = '%') => v == null ? '—' : `<span style="color:${v >= 0 ? '#22c55e' : '#f87171'};font-family:var(--font-mono);">${v >= 0 ? '+' : ''}${Number(v).toFixed(dgt)}${suf}</span>`;
+    const mc = v => v == null ? '' : v >= 1 ? v.toFixed(1) + '조' : Math.round(v * 10000) + '억';
+    const shares = v => v == null ? '—' : `<span style="color:${v >= 0 ? '#22c55e' : '#f87171'};font-family:var(--font-mono);">${v >= 0 ? '+' : '-'}${Math.abs(v) >= 1e4 ? (Math.abs(v) / 1e4).toFixed(1) + '만' : Math.abs(v).toLocaleString()}</span>`;
+    const volCell = x => {
+      if (x.vol_ratio == null) return '—';
+      const col = x.vol_spike ? '#f87171' : x.vol_ratio >= (d.thresholds || {}).vol_high ? '#fbbf24' : 'var(--text)';
+      const base = x.vol_avg5 != null ? `5일평균 ${x.vol_avg5}%` : x.vol_avg40 != null ? `40일평균 ${x.vol_avg40}%` : '';
+      return `<span style="color:${col};font-family:var(--font-mono);font-weight:${x.vol_spike ? 700 : 400};" title="${base}">${x.vol_ratio.toFixed(1)}%${x.vol_spike ? ' ⚡' : ''}</span>${base ? `<div style="font-size:0.48rem;color:var(--text-muted);">${base}</div>` : ''}`;
+    };
+    const balCell = x => x.bal_ratio == null ? '<span style="color:var(--text-muted);" title="KRX는 시장별 잔고 상위 50만 공개 — 그 밖은 알 수 없음">상위50 밖</span>'
+      : `<span style="color:${x.bal_ratio >= 5 ? '#f87171' : x.bal_ratio >= 3 ? '#fbbf24' : 'var(--text)'};font-family:var(--font-mono);font-weight:${x.bal_ratio >= 5 ? 700 : 400};">${x.bal_ratio.toFixed(2)}%</span>${x.bal_chg5 != null ? `<div style="font-size:0.48rem;">5일 ${sg(x.bal_chg5, 2, '%p')}</div>` : ''}`;
+    const rows = lists[tab].slice(0, 40);
+    const trs = rows.map((x, i) => {
+      const detail = picked === x.code ? `<tr><td colspan="11" style="padding:8px 8px 10px;background:rgba(255,255,255,0.03);border-bottom:1px solid rgba(255,255,255,0.15);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;flex-wrap:wrap;gap:6px;">
+            <b style="font-size:0.66rem;color:var(--text-bright);">${h(x.name)} <span style="font-size:0.52rem;color:var(--text-muted);">${x.code}</span></b>
+            <span><a href="https://m.stock.naver.com/domestic/stock/${x.code}/total" target="_blank" rel="noopener" style="font-size:0.54rem;color:#22d3ee;margin-right:8px;">네이버 상세 ↗</a><button onclick="event.stopPropagation();__spPick('${x.code}')" style="font-size:0.52rem;padding:1px 7px;border-radius:7px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:var(--text-muted);cursor:pointer;">닫기</button></span></div>
+          ${(x.reasons && x.reasons.length) ? `<div style="font-size:0.58rem;color:${accent};margin-bottom:5px;">근거: ${x.reasons.map(h).join(' · ')}</div>` : ''}
+          ${typeof window.__mgTvChart === 'function' ? window.__mgTvChart(x.code) : '<div style="font-size:0.56rem;color:var(--text-muted);">차트는 시장폭 게이트 섹션이 로드된 뒤 표시됩니다.</div>'}
+          ${(x.vol_series && x.vol_series.length > 1) ? `<div style="font-size:0.52rem;color:var(--text-muted);margin-top:4px;">거래비중 추이(%): ${x.vol_series.map(v => v.toFixed(1)).join(' → ')}</div>` : ''}
+          ${(x.bal_series && x.bal_series.length > 1) ? `<div style="font-size:0.52rem;color:var(--text-muted);">잔고비율 추이(%): ${x.bal_series.map(v => v.toFixed(2)).join(' → ')}</div>` : ''}
+        </td></tr>` : '';
+      return `<tr onclick="__spPick('${x.code}')" title="클릭: 차트·근거" style="border-bottom:1px solid rgba(255,255,255,0.05);cursor:pointer;${picked === x.code ? 'background:rgba(255,255,255,0.05);' : ''}">
+          <td style="padding:4px 6px;font-size:0.58rem;color:var(--text-muted);">${i + 1}</td>
+          <td style="padding:4px 6px;font-size:0.64rem;color:var(--text-bright);white-space:nowrap;">${h(x.name)} <span style="font-size:0.5rem;color:var(--text-muted);">${x.market === 'KOSDAQ' ? '코스닥' : '코스피'}${x.mcap_b != null ? ' · ' + mc(x.mcap_b) : ''}</span></td>
+          <td style="padding:4px 6px;text-align:right;font-size:0.62rem;">${volCell(x)}</td>
+          <td style="padding:4px 6px;text-align:right;font-size:0.62rem;">${balCell(x)}</td>
+          <td style="padding:4px 6px;text-align:right;font-size:0.6rem;">${sg(x.d20)}</td>
+          <td style="padding:4px 6px;text-align:right;font-size:0.6rem;">${sg(x.d50)}</td>
+          <td style="padding:4px 6px;text-align:right;font-size:0.6rem;">${sg(x.d200)}</td>
+          <td style="padding:4px 6px;text-align:right;font-size:0.6rem;">${shares(x.frg5)}</td>
+          <td style="padding:4px 6px;text-align:right;font-family:var(--font-mono);font-size:0.6rem;color:${x.volume_x != null && x.volume_x >= 1.3 ? '#22c55e' : 'var(--text-muted)'};">${x.volume_x == null ? '—' : x.volume_x.toFixed(2) + '×'}</td>
+          <td style="padding:4px 6px;text-align:right;font-family:var(--font-mono);font-size:0.6rem;color:var(--text-muted);">${x.per == null ? '—' : Number(x.per).toFixed(1)}</td>
+          <td style="padding:4px 6px;font-size:0.54rem;color:${x.score != null ? accent : 'var(--text-muted)'};white-space:nowrap;">${x.score != null ? `<b>${x.score}</b> · ${(x.reasons || []).map(h).join(' · ')}` : '—'}</td>
+        </tr>${detail}`;
+    }).join('');
+    const docs = d.docs || {};
+    const docList = (title, items) => `<div style="flex:1 1 300px;min-width:260px;"><b style="font-size:0.6rem;color:var(--text-bright);">${title}</b><ul style="margin:4px 0 0;padding-left:14px;font-size:0.56rem;color:var(--text-muted);line-height:1.5;">${(items || []).map(t => `<li>${h(t)}</li>`).join('')}</ul></div>`;
+    const hd = c.history_days || 0;
+    const errs = (d.errors || []).length ? `<div style="font-size:0.54rem;color:#fbbf24;margin-bottom:5px;">수집 경고: ${d.errors.map(h).join(' / ')}</div>` : '';
+    const html = `<section class="section-wrap" id="short-pressure-section">
+      <div class="section-label" style="color:#f87171;">🩳 공매도 압력·숏커버 스크리너 <span style="font-size:0.62rem;color:var(--text-muted);">(KRX 거래비중 T+1 · 잔고 상위 50 T+2 × 시장폭·외국인 수급·거래량·PER — 시총 상위 800)</span>
+        <span style="font-size:0.6rem;color:var(--text-muted);margin-left:8px;">거래 ${h(d.asof_volume || '')} · 잔고 ${h(d.asof_balance || '')} · 갱신 ${h(d.generated_at || '')}</span></div>
+      <div class="glass-card" style="padding:14px 16px;">
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">${tabs.map(tabBtn).join('')}
+          <span style="margin-left:auto;font-size:0.54rem;color:var(--text-muted);">유니버스 ${c.universe || 0} · 잔고 공개 ${c.balance_rows || 0}종목 · 이력 ${hd}일${hd < 3 ? ' (5일 평균은 3일 쌓인 뒤 표시, 그때까지 KRX 40일 평균 사용)' : ''}</span></div>
+        ${errs}
+        <div style="font-size:0.58rem;color:var(--text-muted);background:rgba(255,255,255,0.03);border-left:2px solid ${accent};padding:5px 9px;border-radius:4px;margin-bottom:6px;line-height:1.5;">
+          ${tab === 'pressure' ? '공매도가 <b>이미 실행된</b> 종목 중 잔고·추세·외국인 수급까지 약한 종목입니다. 미래 공매도 유입을 예측하는 것이 아니라 "지금 압력이 쌓이는 곳"을 보여줍니다. 공매도가 많다고 반드시 내리지는 않습니다 — 밸류·실적과 교차 확인.'
+          : tab === 'cover' ? '잔고가 많은 종목이 20일선을 회복하고 외국인이 사며 거래량이 붙으면, 숏을 되갚는 환매수가 반등에 보태질 수 있습니다. 한국은 개인 공매도 제약이 커서 미국식 숏스퀴즈는 드뭅니다 — 단기 반등 보조 신호로만.'
+          : tab === 'top_volume' ? '그날 거래량 중 공매도 비율이 높은 순. 하루치 흐름이라 하루 만에 바뀝니다(T+1).'
+          : 'KRX가 공개하는 시장별 공매도 잔고 상위 50(코스피·코스닥 합산, T+2). 잔고비율 = 공매도 잔고 ÷ 상장주식수. 이 밖의 종목은 잔고를 알 수 없습니다.'}</div>
+        <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;min-width:820px;">
+          <thead><tr style="border-bottom:1px solid rgba(255,255,255,0.12);">
+            ${['#', '종목', '거래비중 (T+1)', '잔고비율 (T+2)', '20일선', '50일선', '200일선', '외인 5일', '거래량', 'PER', '점수 · 근거'].map((t, i) => `<th style="padding:4px 6px;text-align:${i < 2 || i === 10 ? 'left' : 'right'};font-size:0.54rem;color:var(--text-muted);font-weight:500;white-space:nowrap;">${t}</th>`).join('')}
+          </tr></thead><tbody>${trs || `<tr><td colspan="11" style="padding:12px;font-size:0.6rem;color:var(--text-muted);text-align:center;">해당 종목 없음</td></tr>`}</tbody></table></div>
+        <details style="margin-top:10px;"><summary style="cursor:pointer;font-size:0.64rem;color:#f87171;font-weight:700;">📋 점수 기준 — 압력 상승 · 숏커버 후보 ▾</summary>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;background:rgba(248,113,113,0.05);border-left:2px solid #f87171;padding:8px 11px;border-radius:5px;">
+            ${docList('▼ 압력 상승 (거래비중 조건 포함 2개 이상)', docs.pressure)}${docList('▲ 숏커버 후보 (잔고 3% 필수, 3개 이상)', docs.cover)}
+          </div></details>
+        <div style="font-size:0.54rem;color:var(--text-muted);margin-top:9px;line-height:1.5;">※ ${h(d.note || '')}</div>
+      </div>
+    </section>`;
+    const existing = document.getElementById('short-pressure-section');
+    if (existing) { existing.outerHTML = html; }
+    else {
+      const tmp = document.createElement('div'); tmp.innerHTML = html;
+      const node = tmp.firstElementChild;
+      const anchor = document.getElementById('minervini-section') || document.getElementById('market-gate-section') || document.getElementById('market-cap-tracker-section');
+      if (anchor) anchor.insertAdjacentElement('afterend', node);
+      else (document.getElementById('app') || document.body).appendChild(node);
+    }
+    scheduleNavRebuild();
+  }
+
   // ── 🌐 글로벌 시가총액 추세 — 카드 7개(국내 합계·코스피·코스닥·암호화폐·S&P500·나스닥100·미국 합계) + SVG 차트 ──
   //    quality: measured(정확) / estimated(지수 비례 추정) / stale(직전값) / unavailable. est 점은 점선(지수 일봉 역산 백필).
   //    암호화폐 카드는 CoinGecko 를 브라우저에서 직접 60초마다 갱신(CORS 허용) — 나머지는 Actions 주기.
@@ -14860,6 +14958,10 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
       fetch('./minervini.json?v=' + Date.now(), { cache: 'no-store' })
         .then(r => r.ok ? r.json() : null).catch(() => null)
         .then(d => { if (d) { try { renderMinervini(d); } catch (e) { } } });
+      // 공매도 압력·숏커버 스크리너 (KRX, 로컬 스케줄러 수집) — 미너비니 섹션 뒤
+      fetch('./short_pressure.json?v=' + Date.now(), { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null).catch(() => null)
+        .then(d => { if (d) { try { renderShortPressure(d); } catch (e) { } } });
       // 노후 준비 설계 — BTC 시세(비트코인 스탠다드)를 받아 수량 목표 계산
       fetch('./bitcoin_standard.json?v=' + Date.now(), { cache: 'no-store' })
         .then(r => r.ok ? r.json() : null).catch(() => null)
