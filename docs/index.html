@@ -9694,7 +9694,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
           <td style="padding:3px 5px;text-align:right;">${sgn(x[key])}</td>
           <td style="padding:3px 5px;text-align:right;font-size:0.52rem;color:var(--text-muted);white-space:nowrap;">${x.d20 != null ? '20일 ' + (x.d20 >= 0 ? '위' : '아래') : ''} · ${x.d50 != null ? '50일 ' + (x.d50 >= 0 ? '위' : '아래') : ''} · ${x.d200 != null ? '200일 ' + (x.d200 >= 0 ? '위' : '아래') : ''}</td>
         </tr>${detailRow(x.code, 5)}`).join('');
-      return `<div style="margin-top:9px;border-top:1px solid rgba(255,255,255,0.08);padding-top:7px;">
+      return `<div style="margin:4px 0 6px;border:1px solid rgba(34,211,238,0.35);border-radius:7px;padding:7px 9px;background:rgba(34,211,238,0.04);">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <b style="font-size:0.64rem;color:#22d3ee;">${lab} ${side === 'below' ? '아래' : '위'} 종목 ${rows.length.toLocaleString()}개</b>
           <span style="font-size:0.52rem;color:var(--text-muted);">(전체 ${all.length.toLocaleString()} 중 · ${side === 'below' ? '선에 가까운 순' : '선에서 먼 순'} · 상위 80)</span>
@@ -9758,14 +9758,14 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
         <div style="margin-top:8px;display:grid;grid-template-columns:1fr;gap:5px;">
           <div style="font-size:0.52rem;color:var(--text-muted);">막대 줄을 클릭하면 그 이동평균선 ${maSide === 'below' ? '아래' : '위'} 종목 목록이 아래에 열립니다</div>
           ${bar('20일선 위', br.pct_above_20, 'd20')}${bar('50일선 위', br.pct_above_50, 'd50')}${bar('200일선 위', br.pct_above_200, 'd200')}
+          ${maPanel(b, maKey, maSide)}
           <div style="font-size:0.6rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:2px;"><span style="color:var(--text-muted);width:88px;flex:none;white-space:nowrap;">신고가/신저가</span><b style="color:#22c55e;">${num(br.new_highs)}</b> vs <b style="color:#f87171;">${num(br.new_lows)}</b>
             <span style="color:var(--text-muted);margin-left:8px;white-space:nowrap;">상승/하락</span><b style="color:#22c55e;">${num(br.advancers)}</b> vs <b style="color:#f87171;">${num(br.decliners)}</b></div>
         </div>
         ${(b.by_market && b.by_market.KOSPI && b.by_market.KOSDAQ) ? `<div style="font-size:0.56rem;color:var(--text-muted);margin-top:5px;">코스피 50일선 위 ${pc(b.by_market.KOSPI.pct_above_50)} · 코스닥 50일선 위 ${pc(b.by_market.KOSDAQ.pct_above_50)}</div>` : ''}
         ${idxRow('코스피', (b.index || {}).KOSPI)}${idxRow('코스닥', (b.index || {}).KOSDAQ)}
         ${spark ? `<div style="margin-top:8px;"><div style="font-size:0.54rem;color:var(--text-muted);">종합 점수 추이 (최근 120일)</div>${spark}</div>` : ''}
-        <div style="font-size:0.54rem;color:var(--text-muted);margin-top:6px;line-height:1.45;">규칙: ${h(g.rule || '')}</div>
-        ${maPanel(b, maKey, maSide)}`;
+        <div style="font-size:0.54rem;color:var(--text-muted);margin-top:6px;line-height:1.45;">규칙: ${h(g.rule || '')}</div>`;
     }
     // ── 스크리너 표
     let scrHtml = '<div style="font-size:0.64rem;color:var(--text-muted);">수급 데이터 없음 (첫 실행 전)</div>';
