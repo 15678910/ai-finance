@@ -21,7 +21,8 @@ GitHub Pages 정적 대시보드(`docs/`). 수집기(`*.py`)가 `docs/*.json`을
 ## 로컬 전용 수집기
 
 KRX·INDEXerGO는 GitHub 데이터센터 IP를 막는다. 아래는 작업 스케줄러 "KOSPI Valuation Update"(매일 18:30)가 `update_kospi_valuation.bat`으로 실행한다:
-`kospi_valuation_monitor.py`, `short_interest_monitor.py`, `personal_buy_dist.py`, `stock_financials.py`, `stock_screener.py`.
+`kospi_valuation_monitor.py`, `short_interest_monitor.py`(끝에서 `short_pressure_screener.run()`을 같은 KRX 로그인으로 호출 → `docs/short_pressure.json`), `personal_buy_dist.py`, `stock_financials.py`, `stock_screener.py`.
+`.bat`은 수집 뒤에 pull하므로 새 수집기 코드는 **다음다음 실행**부터 돈다 (첫 실행이 pull, 그다음 실행이 새 코드).
 
 ## 배포 전 체크리스트
 

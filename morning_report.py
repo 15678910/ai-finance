@@ -284,6 +284,16 @@ def main():
         S.append(f"⚡ 공매도 거래 급증 (T+1 · {vasof})\n" + "\n".join(vlines)
                  + "\n  ※ 거래비중=그날 거래량 중 공매도 비율 — 잔고(누적)와 분모가 다름")
 
+    # ── 공매도 압력·숏커버 스크리너 (시총 상위 800, KRX × 시장폭·외인 수급) — 상위 3개씩만 ──
+    sp = L("short_pressure")
+    plines = [f"  ▼ {r.get('name')}: {' · '.join(r.get('reasons') or [])}" for r in (sp.get("pressure") or [])[:3]]
+    clines = [f"  ▲ {r.get('name')}: {' · '.join(r.get('reasons') or [])}" for r in (sp.get("cover") or [])[:3]]
+    if plines or clines:
+        cnt = sp.get("counts") or {}
+        S.append(f"🩳 공매도 압력 {cnt.get('pressure', 0)}종목 · 숏커버 후보 {cnt.get('cover', 0)}종목 (거래 {sp.get('asof_volume', '')} · 잔고 {sp.get('asof_balance', '')})\n"
+                 + "\n".join(plines + clines)
+                 + "\n  ※ 실행된 공매도의 결과를 보여줄 뿐 유입을 예측하지 않음 · 한국은 숏스퀴즈가 드묾")
+
     # ── 개인 수급 (감시 전 종목) ──
     # 이전엔 70% 이상만 보여줘서 보유·관심 종목이 통째로 빠졌다(SK하이닉스 45%·로보티즈 30% 등).
     # '물림이 적다'는 것도 매물대 부담이 가볍다는 유의미한 정보이므로 전 종목을 신호등으로 표시한다.

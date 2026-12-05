@@ -202,6 +202,13 @@ def main():
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     print(f"[OK] {OUTPUT_FILE}  ({len(stocks)}종목 · 기준 {out['asof']})")
+
+    # 전 종목 공매도 압력·숏커버 스크리너 — 같은 로그인 세션을 재사용 (로그인 횟수를 늘리지 않는다)
+    try:
+        import short_pressure_screener
+        short_pressure_screener.run(stock, now)
+    except Exception as e:
+        print(f"[WARN] 공매도 압력 스크리너 실패(관심종목 파일은 정상): {str(e)[:120]}")
     return 0
 
 

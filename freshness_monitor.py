@@ -46,12 +46,14 @@ MONITORED = [
     ("morning_report.json", 27), ("investor_flow.json", 30), ("market_investor_breakdown.json", 30),
     ("market_breadth.json", 30), ("flow_streak.json", 30),
     ("market_cap_tracker.json", 8), ("machine_economy.json", 8),
+    # 2026-12-05 추가: 공매도 압력 스크리너 — 로컬 PC(18:30)가 KRX 로그인으로 수집. PC 꺼짐·KRX 잠금이면 여기서 드러나야 한다.
+    ("short_pressure.json", 30),
     # kospi_valuation.json: 원천(INDEXerGO)이 GitHub 데이터센터 IP를 지역차단(403) → 자동갱신 불가.
     #   PER/PBR은 완만한 지표라 저빈도 허용 + 거짓 경보 방지 위해 감시 제외. (필요 시 수동 갱신)
 ]
 
 # 평일에만 생성되는 파일 — 주말·월요일 오전에는 금요일 자가 최신이므로 한계를 늘려 거짓 경보를 막는다
-WEEKDAY_ONLY = {"investor_flow.json", "market_investor_breakdown.json", "market_breadth.json", "flow_streak.json", "morning_report.json"}
+WEEKDAY_ONLY = {"investor_flow.json", "market_investor_breakdown.json", "market_breadth.json", "flow_streak.json", "morning_report.json", "short_pressure.json"}
 
 
 def weekend_allowance_h(now):
@@ -108,11 +110,16 @@ def _chk_machine_economy(d, now):
     return (len(st) < 2, f"stale {st}" if st else "정상")
 
 
+def _chk_short_pressure(d, now):
+    n = ((d.get("counts") or {}).get("universe")) or 0
+    return (n >= 100, f"유니버스 {n}")
+
+
 CONTENT_CHECKS = {
     "investor_flow.json": _chk_investor_flow, "market_investor_breakdown.json": _chk_breakdown,
     "market_breadth.json": _chk_breadth, "flow_streak.json": _chk_flow_streak,
     "morning_report.json": _chk_morning, "market_cap_tracker.json": _chk_market_cap,
-    "machine_economy.json": _chk_machine_economy,
+    "machine_economy.json": _chk_machine_economy, "short_pressure.json": _chk_short_pressure,
 }
 
 
