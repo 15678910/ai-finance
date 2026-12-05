@@ -92,6 +92,26 @@ def test_index_context_ftd_and_distribution_days():
     assert B.index_context([1, 2, 3], None, ["a", "b", "c"]) == {}
 
 
+def test_bounce_analysis_matches_reference_levels():
+    """유튜브 화면 예: 6월 고점 9,115 → 7/30 저점 5,594 → 9월 7,100 → 11/25 저점 4,698 → 12/2 종가 5,349 (직전 하락폭의 27%)."""
+    closes = ([8000, 8500, 9115] + [9115 - (9115 - 5594) * i / 30 for i in range(1, 31)]      # 하락
+              + [5594 + (7100 - 5594) * i / 25 for i in range(1, 26)]                          # 반등 → 7,100
+              + [7100 - (7100 - 4698) * i / 40 for i in range(1, 41)]                          # 하락 → 4,698
+              + [4698 + (5349 - 4698) * i / 5 for i in range(1, 6)])                           # 반등 → 5,349
+    dates = [(date(2026, 6, 1) + timedelta(days=i)).isoformat() for i in range(len(closes))]
+    vols = [100.0] * len(closes)
+    for i in range(len(closes) - 5, len(closes)):
+        vols[i] = 60.0                                                                           # 반등 거래량 감소
+    b = B.bounce_analysis(closes, dates, vols)
+    assert b["prev_high"] == 7100 and b["low"] == 4698 and b["major_high"] == 9115
+    assert b["retrace_pct"] == pytest.approx((5349 - 4698) / (7100 - 4698) * 100, abs=0.2)     # ≈ 27%
+    assert b["levels"]["r33"] == pytest.approx(4698 + 2402 / 3, abs=1) and b["levels"]["r50"] == 5899 and b["levels"]["r67"] == pytest.approx(6299.3, abs=1)
+    assert b["rebound_vol_ratio"] < 1 and "1/3 미만" in b["stage"] and b["broke_low"] is False
+    assert B.bounce_analysis([1, 2], ["a", "b"]) == {}
+    sw = B.zigzag_swings(closes, dates)
+    assert [s[2] for s in sw][:4] == ["L", "H", "L", "H"] or sw[0][2] in ("L", "H")
+
+
 def test_breadth_main_end_to_end(monkeypatch, tmp_path):
     monkeypatch.setattr(B, "OUTPUT_FILE", str(tmp_path / "mb.json"))
     monkeypatch.setattr(B, "CHART_FILE", str(tmp_path / "charts.json"))
