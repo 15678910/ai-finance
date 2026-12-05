@@ -107,6 +107,13 @@ def test_bounce_analysis_matches_reference_levels():
     assert b["retrace_pct"] == pytest.approx((5349 - 4698) / (7100 - 4698) * 100, abs=0.2)     # ≈ 27%
     assert b["levels"]["r33"] == pytest.approx(4698 + 2402 / 3, abs=1) and b["levels"]["r50"] == 5899 and b["levels"]["r67"] == pytest.approx(6299.3, abs=1)
     assert b["rebound_vol_ratio"] < 1 and "1/3 미만" in b["stage"] and b["broke_low"] is False
+    big = B.bounce_analysis(closes, dates, vols, threshold=0.15)                                # 큰 파동 기준도 같은 다리(7,100→4,698)
+    assert big["prev_high"] == 7100 and big["low"] == 4698
+    # 중간에 8% 반등이 있으면 8% 기준은 그 중간 고점을, 15% 기준은 큰 고점을 '직전 고점'으로 잡는다
+    closes2 = closes[:-5] + [4698 + 500 * i / 5 for i in range(1, 6)] + [5198 - 450 * i / 5 for i in range(1, 6)] + [4748 + 300 * i / 4 for i in range(1, 5)]
+    dates2 = [(date(2026, 6, 1) + timedelta(days=i)).isoformat() for i in range(len(closes2))]
+    small2, big2 = B.bounce_analysis(closes2, dates2, threshold=0.08), B.bounce_analysis(closes2, dates2, threshold=0.15)
+    assert small2["prev_high"] == pytest.approx(5198, abs=1) and big2["prev_high"] == 7100
     assert B.bounce_analysis([1, 2], ["a", "b"]) == {}
     sw = B.zigzag_swings(closes, dates)
     assert [s[2] for s in sw][:4] == ["L", "H", "L", "H"] or sw[0][2] in ("L", "H")

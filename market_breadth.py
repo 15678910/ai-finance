@@ -352,10 +352,11 @@ def main():
             vols = [vol_by_date.get(d, 0.0) for d in ih["dates"]]
             idx[m] = index_context(ih["close"], vols if eh else None, ih["dates"])
             idx[m]["volume_proxy"] = esym if eh else None
-            idx[m]["bounce"] = bounce_analysis(ih["close"], ih["dates"], vols if eh else None)
-            bz = idx[m]["bounce"]
-            if bz:
-                print(f"  {m} 반등 기준선: {bz['prev_high']:,.0f}({bz['prev_high_date']}) → {bz['low']:,.0f}({bz['low_date']}) · 현재 {bz['close']:,.0f} = {bz['retrace_pct']}% 회복 · 1/3 {bz['levels']['r33']:,.0f} · 1/2 {bz['levels']['r50']:,.0f} · 2/3 {bz['levels']['r67']:,.0f} · 반등 거래량비 {bz['rebound_vol_ratio']}")
+            idx[m]["bounce"] = bounce_analysis(ih["close"], ih["dates"], vols if eh else None)                    # 작은 파동(8% 되돌림 기준)
+            idx[m]["bounce_major"] = bounce_analysis(ih["close"], ih["dates"], vols if eh else None, threshold=0.15)  # 큰 파동(15% 기준, 영상의 7,100→4,698 식)
+            for lab, bz in (("8%", idx[m]["bounce"]), ("15%", idx[m]["bounce_major"])):
+                if bz:
+                    print(f"  {m} 반등 기준선({lab} 파동): {bz['prev_high']:,.0f}({bz['prev_high_date']}) → {bz['low']:,.0f}({bz['low_date']}) · 현재 {bz['close']:,.0f} = {bz['retrace_pct']}% 회복 · 1/3 {bz['levels']['r33']:,.0f} · 1/2 {bz['levels']['r50']:,.0f} · 2/3 {bz['levels']['r67']:,.0f} · 반등 거래량비 {bz['rebound_vol_ratio']}")
             print(f"  {m}: 고점대비 {idx[m].get('drawdown_from_high_pct')}% · 저점대비 +{idx[m].get('rebound_from_low_pct')}% ({idx[m].get('days_since_low')}일차)"
                   f" · FTD {idx[m].get('ftd') and idx[m]['ftd']['date'] or '없음'} · 분배일 {idx[m].get('distribution_days_25')}")
 
