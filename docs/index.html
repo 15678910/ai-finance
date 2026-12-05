@@ -9694,7 +9694,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
           <td style="padding:3px 5px;text-align:right;">${sgn(x[key])}</td>
           <td style="padding:3px 5px;text-align:right;font-size:0.52rem;color:var(--text-muted);white-space:nowrap;">${x.d20 != null ? '20일 ' + (x.d20 >= 0 ? '위' : '아래') : ''} · ${x.d50 != null ? '50일 ' + (x.d50 >= 0 ? '위' : '아래') : ''} · ${x.d200 != null ? '200일 ' + (x.d200 >= 0 ? '위' : '아래') : ''}</td>
         </tr>${detailRow(x.code, 5)}`).join('');
-      return `<div style="margin:4px 0 6px;border:1px solid rgba(34,211,238,0.35);border-radius:7px;padding:7px 9px;background:rgba(34,211,238,0.04);">
+      return `<div style="margin:4px 0 6px;border:1px solid rgba(34,211,238,0.35);border-radius:7px;padding:7px 9px;background:rgba(34,211,238,0.04);min-width:0;max-width:100%;box-sizing:border-box;">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <b style="font-size:0.64rem;color:#22d3ee;">${lab} ${side === 'below' ? '아래' : '위'} 종목 ${rows.length.toLocaleString()}개</b>
           <span style="font-size:0.52rem;color:var(--text-muted);">(전체 ${all.length.toLocaleString()} 중 · ${side === 'below' ? '선에 가까운 순' : '선에서 먼 순'} · 상위 80)</span>
@@ -9755,7 +9755,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
             <div style="font-size:0.56rem;color:var(--text-muted);">${h(g.reason || '')}</div></div>
           <div style="margin-left:auto;font-size:0.54rem;color:var(--text-muted);text-align:right;">기준일 ${h(b.as_of || '')}<br>${h((b.universe || {}).basis || '')} · ${(b.universe || {}).fetched || 0}종목</div>
         </div>
-        <div style="margin-top:8px;display:grid;grid-template-columns:1fr;gap:5px;">
+        <div style="margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0;">
           <div style="font-size:0.52rem;color:var(--text-muted);">막대 줄을 클릭하면 그 이동평균선 ${maSide === 'below' ? '아래' : '위'} 종목 목록이 아래에 열립니다</div>
           ${bar('20일선 위', br.pct_above_20, 'd20')}${bar('50일선 위', br.pct_above_50, 'd50')}${bar('200일선 위', br.pct_above_200, 'd200')}
           ${maPanel(b, maKey, maSide)}
