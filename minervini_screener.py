@@ -75,13 +75,20 @@ def rs_raw(closes):
 
 
 def rs_ranks(raw_by_code):
-    """{code: raw} → {code: 1~99 백분위}."""
+    """{code: raw} → {code: 1~99 백분위}. 같은 값은 같은 순위(그룹의 가장 높은 위치)."""
     items = [(c, r) for c, r in raw_by_code.items() if r is not None]
     items.sort(key=lambda x: x[1])
     n = len(items)
     out = {}
-    for i, (c, _) in enumerate(items):
-        out[c] = max(1, min(99, int(round((i + 1) / n * 99)))) if n else None
+    i = 0
+    while i < n:
+        j = i
+        while j + 1 < n and items[j + 1][1] == items[i][1]:
+            j += 1
+        rank = max(1, min(99, int(round((j + 1) / n * 99)))) if n else None
+        for k in range(i, j + 1):
+            out[items[k][0]] = rank
+        i = j + 1
     return out
 
 
@@ -218,8 +225,12 @@ def vcp_analyze(d):
 # ====================================================================
 def screen(charts, info_by_code):
     """charts {code: {d,o,h,l,c,v,cpre}}, info {code: {name, market, mcap_b}} → 결과 dict."""
-    closes_all = {code: (d.get("cpre") or []) + d["c"] for code, d in charts.items() if d.get("c")}
-    ranks = rs_ranks({code: rs_raw(cl) for code, cl in closes_all.items()})
+    def is_halted(d):
+        v5, c5 = (d.get("v") or [])[-5:], (d.get("c") or [])[-5:]
+        return len(v5) == 5 and (all(x == 0 for x in v5) or len(set(c5)) == 1)
+    halted = [code for code, d in charts.items() if d.get("c") and is_halted(d)]
+    closes_all = {code: (d.get("cpre") or []) + d["c"] for code, d in charts.items() if d.get("c") and code not in halted}
+    ranks = rs_ranks({code: rs_raw(cl) for code, cl in closes_all.items()})   # RS 백분위는 거래정지 종목을 뺀 유니버스 기준
     rows = []
     for code, d in charts.items():
         if code not in closes_all:
@@ -237,9 +248,9 @@ def screen(charts, info_by_code):
     near = sorted([r for r in rows if not r["tt_all"] and r["tt_passed"] >= 6], key=lambda r: (-r["tt_passed"], -(r["rs"] or 0)))
     setups = sorted([r for r in rows if r["tt_passed"] >= 7 and r["vcp"].get("pass")], key=lambda r: (-r["vcp"]["score"], -(r["rs"] or 0)))
     breakouts = [r for r in setups if r["vcp"].get("breakout")]
-    counts = {"universe": len(rows), "template_pass": len(template_pass), "near": len(near), "setups": len(setups), "breakouts": len(breakouts),
+    counts = {"universe": len(rows), "halted_excluded": len(halted), "template_pass": len(template_pass), "near": len(near), "setups": len(setups), "breakouts": len(breakouts),
               "tt_hist": {str(k): sum(1 for r in rows if r["tt_passed"] == k) for k in range(9)}}
-    return {"counts": counts, "template_pass": template_pass[:TOP_N], "near": near[:TOP_N], "setups": setups[:TOP_N], "breakouts": breakouts[:TOP_N]}
+    return {"counts": counts, "halted": halted, "template_pass": template_pass[:TOP_N], "near": near[:TOP_N], "setups": setups[:TOP_N], "breakouts": breakouts[:TOP_N]}
 
 
 CRITERIA_DOC = [

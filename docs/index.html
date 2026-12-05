@@ -9483,6 +9483,40 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
   window.__mgTab = window.__mgTab || 'buy';
   // onclick 속성은 전역을 찾는다 — 이 스크립트는 IIFE 안이라 function 선언만으로는 안 보인다 (2026-11-02: 탭 클릭 무반응 원인)
   window.__mgSetTab = function (t) { window.__mgTab = t; if (window.__mgData) { try { renderMarketGate(window.__mgData[0], window.__mgData[1]); } catch (e) { } } };
+  // 차트 마우스 오버: 봉 위에서 날짜·시고저종·등락·거래량·이동평균·RSI·스토캐스틱 툴팁 + 세로 십자선
+  window.__mgChartHover = function (ev, svg) {
+    try {
+      const code = svg.getAttribute('data-code'), hv = window.__mgHover && window.__mgHover[code];
+      if (!hv) return;
+      const rect = svg.getBoundingClientRect();
+      const xv = (ev.clientX - rect.left) / rect.width * hv.W;
+      const gw = (hv.W - hv.L - hv.R) / hv.n;
+      let i = Math.floor((xv - hv.L) / gw);
+      if (i < 0 || i >= hv.n) { window.__mgChartHoverOff(svg); return; }
+      const xc = hv.L + gw * (i + 0.5);
+      const xh = svg.querySelector('.mg-xh'); if (xh) { xh.setAttribute('x1', xc.toFixed(1)); xh.setAttribute('x2', xc.toFixed(1)); }
+      let tip = document.getElementById('mg-chart-tip');
+      if (!tip) { tip = document.createElement('div'); tip.id = 'mg-chart-tip'; tip.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;background:rgba(10,14,20,0.96);border:1px solid rgba(255,255,255,0.18);border-radius:7px;padding:7px 9px;font-size:0.6rem;line-height:1.55;color:#e2e8f0;font-family:var(--font-mono);box-shadow:0 4px 16px rgba(0,0,0,0.5);white-space:nowrap;'; document.body.appendChild(tip); }
+      const f = v => v == null || Number.isNaN(v) ? '—' : Math.round(v).toLocaleString();
+      const vf = v => v == null ? '—' : v >= 1e8 ? (v / 1e8).toFixed(2) + '억' : v >= 1e4 ? (v / 1e4).toFixed(1) + '만' : String(v);
+      const chg = i > 0 && hv.c[i - 1] ? (hv.c[i] / hv.c[i - 1] - 1) * 100 : null;
+      const vchg = i > 0 && hv.v[i - 1] ? (hv.v[i] / hv.v[i - 1] - 1) * 100 : null;
+      const up = hv.c[i] >= hv.o[i];
+      tip.innerHTML = `<div style="color:#fff;font-weight:700;">${hv.d[i]}</div>
+        <div>시 ${f(hv.o[i])} · 고 ${f(hv.h[i])} · 저 ${f(hv.l[i])} · 종 <b style="color:${up ? '#22c55e' : '#f87171'};">${f(hv.c[i])}</b> <span style="color:${(chg || 0) >= 0 ? '#22c55e' : '#f87171'};">${chg == null ? '' : (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%'}</span></div>
+        <div>거래량 <b>${vf(hv.v[i])}</b> <span style="color:#94a3b8;">${vchg == null ? '' : '(전일 대비 ' + (vchg >= 0 ? '+' : '') + vchg.toFixed(0) + '%)'}</span></div>
+        <div style="color:#94a3b8;"><span style="color:#fbbf24;">MA20</span> ${f(hv.ma20[i])} · <span style="color:#a78bfa;">MA50</span> ${f(hv.ma50[i])} · <span style="color:#ef4444;">MA200</span> ${f(hv.ma200[i])}</div>
+        <div style="color:#94a3b8;"><span style="color:#60a5fa;">BB</span> ${f(hv.bbU[i])} / ${f(hv.bbL[i])} · <span style="color:#c084fc;">RSI</span> ${hv.rsi[i] == null ? '—' : hv.rsi[i].toFixed(1)} · <span style="color:#38bdf8;">%K</span> ${hv.k[i] == null ? '—' : hv.k[i].toFixed(1)} <span style="color:#fb923c;">%D</span> ${hv.dd[i] == null ? '—' : hv.dd[i].toFixed(1)}</div>`;
+      const tw = tip.offsetWidth || 240, th = tip.offsetHeight || 90;
+      let lx = ev.clientX + 14, ly = ev.clientY + 14;
+      if (lx + tw > window.innerWidth - 8) lx = ev.clientX - tw - 14;
+      if (ly + th > window.innerHeight - 8) ly = ev.clientY - th - 14;
+      tip.style.left = lx + 'px'; tip.style.top = ly + 'px'; tip.style.display = 'block';
+    } catch (e) { }
+  };
+  window.__mgChartHoverOff = function (svg) {
+    try { const xh = svg && svg.querySelector('.mg-xh'); if (xh) { xh.setAttribute('x1', '-10'); xh.setAttribute('x2', '-10'); } const tip = document.getElementById('mg-chart-tip'); if (tip) tip.style.display = 'none'; } catch (e) { }
+  };
   window.__mgPick = function (code) {
     window.__mgPicked = (window.__mgPicked === code) ? null : code;
     // 차트 데이터(캔들·거래량·지표용 OHLCV)는 처음 클릭할 때만 내려받는다 (~수 MB, 하루 1회 갱신)
@@ -9532,7 +9566,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
       const kArr = d.c.map((c, i) => { if (i < 13) return null; const hs = d.h.slice(i - 13, i + 1), ls = d.l.slice(i - 13, i + 1); const hh = Math.max(...hs), ll = Math.min(...ls); return hh === ll ? 50 : (c - ll) / (hh - ll) * 100; });
       const dArr = kArr.map((_, i) => (i >= 2 && kArr[i] != null && kArr[i - 1] != null && kArr[i - 2] != null) ? (kArr[i] + kArr[i - 1] + kArr[i - 2]) / 3 : null);
       // 레이아웃
-      const W = 380, L = 4, R = 54, PH = 170, VH = 38, SH = 48, RH = 48, G = 6;
+      const W = 380, L = 4, R = 54, PH = 260, VH = 56, SH = 64, RH = 64, G = 6;
       const yV = PH + G, yS = yV + VH + G, yR = yS + SH + G, H = yR + RH + 4;
       const X = i => L + (W - L - R) * (i + 0.5) / n, cw = Math.max(1.5, (W - L - R) / n * 0.62);
       const ovVals = ov ? [ov.pivot, ov.stop, ov.target].filter(x => x != null && isFinite(x)) : [];
@@ -9559,7 +9593,11 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
       const head = `<div style="font-size:0.54rem;color:var(--text-muted);line-height:1.5;font-family:var(--font-mono);">
           <b style="color:var(--text-bright);">${h(code)} · 1일</b> 시 ${fmt(lastRow.o)} 고 ${fmt(lastRow.h)} 저 ${fmt(lastRow.l)} 종 <b style="color:${(lastRow.chg || 0) >= 0 ? '#22c55e' : '#f87171'};">${fmt(lastRow.c)} ${lastRow.chg == null ? '' : (lastRow.chg >= 0 ? '+' : '') + lastRow.chg.toFixed(2) + '%'}</b><br>
           <span style="color:#60a5fa;">BB 20 2</span> ${fmt(last(bbU[n - 1]))} / ${fmt(last(bbL[n - 1]))} · <span style="color:#fbbf24;">MA 20</span> ${fmt(last(ma20[n - 1]))} · <span style="color:#a78bfa;">MA 50</span> ${fmt(last(ma50[n - 1]))} · <span style="color:#ef4444;">MA 200</span> ${fmt(last(ma200[n - 1]))} · 거래량 ${vfmt(d.v[n - 1])}</div>`;
-      return head + `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:${H}px;display:block;margin-top:3px;">
+      // 마우스 오버용 봉별 데이터 (날짜·시고저종·거래량·지표) — __mgChartHover 가 읽는다
+      window.__mgHover = window.__mgHover || {};
+      window.__mgHover[code] = { n, W, L, R, d: d.d, o: d.o, h: d.h, l: d.l, c: d.c, v: d.v, ma20, ma50, ma200, bbU, bbL, rsi, k: kArr, dd: dArr, yTop: 0, yBot: PH };
+      return head + `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" data-code="${code}" onmousemove="__mgChartHover(event, this)" onmouseleave="__mgChartHoverOff(this)" style="width:100%;height:${H}px;display:block;margin-top:3px;cursor:crosshair;">
+        <line class="mg-xh" x1="-10" x2="-10" y1="0" y2="${H}" stroke="rgba(255,255,255,0.35)" stroke-width="1" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>
         <rect x="0" y="0" width="${W}" height="${H}" fill="rgba(0,0,0,0.18)"/>
         ${bbFill}<path d="${path(bbU, Y)}" fill="none" stroke="#60a5fa" stroke-width="0.9" vector-effect="non-scaling-stroke"/><path d="${path(bbL, Y)}" fill="none" stroke="#60a5fa" stroke-width="0.9" vector-effect="non-scaling-stroke"/>
         ${candles}
@@ -9618,7 +9656,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
           <b style="font-size:0.66rem;color:var(--text-bright);">${h(name)} <span style="font-size:0.52rem;color:var(--text-muted);">${code}</span></b>
           <span><a href="https://m.stock.naver.com/domestic/stock/${code}/total" target="_blank" rel="noopener" style="font-size:0.54rem;color:#22d3ee;margin-right:8px;">네이버 상세 ↗</a><button onclick="event.stopPropagation();__mgPick('${code}')" style="font-size:0.52rem;padding:1px 7px;border-radius:7px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:var(--text-muted);cursor:pointer;">닫기</button></span></div>
         <div style="display:flex;gap:12px;flex-wrap:wrap;">
-          <div style="flex:1 1 380px;min-width:300px;"><div style="font-size:0.54rem;color:var(--text-muted);margin-bottom:2px;">가격 차트 (캔들 · 볼린저밴드 · 20/50/200일선 · 거래량 · 스토캐스틱 · RSI)</div>${priceSvg(st)}</div>
+          <div style="flex:1 1 100%;min-width:300px;"><div style="font-size:0.54rem;color:var(--text-muted);margin-bottom:2px;">가격 차트 (캔들 · 볼린저밴드 · 20/50/200일선 · 거래량 · 스토캐스틱 · RSI)</div>${priceSvg(st)}</div>
           <div style="flex:1 1 300px;min-width:280px;"><div style="font-size:0.54rem;color:var(--text-muted);margin-bottom:2px;">외국인·기관 일별 순매수 (억원, 주식수×종가 근사)</div>${flowSvg(fl)}</div>
         </div></td></tr>`;
     };
@@ -9793,7 +9831,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
             <b style="font-size:0.66rem;color:var(--text-bright);">${h(x.name)} <span style="font-size:0.52rem;color:var(--text-muted);">${x.code}</span></b>
             <span><a href="https://m.stock.naver.com/domestic/stock/${x.code}/total" target="_blank" rel="noopener" style="font-size:0.54rem;color:#22d3ee;margin-right:8px;">네이버 상세 ↗</a><button onclick="event.stopPropagation();__mnPick('${x.code}')" style="font-size:0.52rem;padding:1px 7px;border-radius:7px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:var(--text-muted);cursor:pointer;">닫기</button></span></div>
           <div style="display:flex;gap:12px;flex-wrap:wrap;">
-            <div style="flex:1 1 380px;min-width:300px;"><div style="font-size:0.54rem;color:var(--text-muted);margin-bottom:2px;">차트 — 점선: <span style="color:#22d3ee;">피벗</span> · <span style="color:#f87171;">손절</span> · <span style="color:#22c55e;">목표 2R</span></div>
+            <div style="flex:1 1 100%;min-width:300px;"><div style="font-size:0.54rem;color:var(--text-muted);margin-bottom:2px;">차트 — 점선: <span style="color:#22d3ee;">피벗</span> · <span style="color:#f87171;">손절</span> · <span style="color:#22c55e;">목표 2R</span></div>
               ${typeof window.__mgTvChart === 'function' ? window.__mgTvChart(x.code, { pivot: v.pivot, stop: v.stop, target: v.target_2r }) : '<div style="font-size:0.56rem;color:var(--text-muted);">차트는 시장폭 게이트 섹션이 로드된 뒤 표시됩니다.</div>'}</div>
             <div style="flex:1 1 260px;min-width:240px;font-size:0.6rem;line-height:1.6;">
               <div style="color:var(--text-bright);font-weight:700;margin-bottom:3px;">트렌드 템플릿 ${x.tt_passed}/8</div>
