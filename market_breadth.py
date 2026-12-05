@@ -82,6 +82,74 @@ def ma_distances(closes):
     return out
 
 
+def zigzag_swings(closes, dates, threshold=0.08):
+    """종가 지그재그 — threshold(8%) 이상 되돌림마다 고점/저점 전환점을 남긴다. [(idx, price, 'H'|'L')]."""
+    if len(closes) < 3:
+        return []
+    swings = []
+    mode = None
+    ext_i, ext_p = 0, closes[0]
+    for i, p in enumerate(closes):
+        if mode is None:
+            if p >= ext_p * (1 + threshold):
+                swings.append((ext_i, ext_p, "L")); mode = "up"; ext_i, ext_p = i, p
+            elif p <= ext_p * (1 - threshold):
+                swings.append((ext_i, ext_p, "H")); mode = "down"; ext_i, ext_p = i, p
+        elif mode == "up":
+            if p > ext_p:
+                ext_i, ext_p = i, p
+            elif p <= ext_p * (1 - threshold):
+                swings.append((ext_i, ext_p, "H")); mode = "down"; ext_i, ext_p = i, p
+        else:
+            if p < ext_p:
+                ext_i, ext_p = i, p
+            elif p >= ext_p * (1 + threshold):
+                swings.append((ext_i, ext_p, "L")); mode = "up"; ext_i, ext_p = i, p
+    swings.append((ext_i, ext_p, "H" if mode == "up" else "L"))     # 진행 중 극점
+    return swings
+
+
+def bounce_analysis(closes, dates, volumes=None, threshold=0.08):
+    """'반등의 기준선' — 직전 하락(마지막 주요 고점 → 저점)을 1/3·1/2·2/3 되찾는 자리와 현재 회복률, 데드캣 판정 재료.
+    데드캣 바운스 = 급락 뒤의 반등이 직전 하락폭의 1/3~1/2 안에서 거래량 없이 끝나고 다시 저점을 깨는 것.
+    여기서는 '판정'이 아니라 '지금 어느 단계인지'를 표시한다: 초기 반등(1/3 미만) · 보통의 반등 범위(1/3~2/3) · 추세 전환 후보(2/3 초과)."""
+    if not closes or len(closes) < 30:
+        return {}
+    sw = zigzag_swings(closes, dates, threshold)
+    lows = [s for s in sw if s[2] == "L"]
+    if not lows:
+        return {}
+    lo_i, lo_p, _ = lows[-1]
+    prev_highs = [s for s in sw if s[2] == "H" and s[0] < lo_i]
+    if not prev_highs:
+        return {}
+    hi_i, hi_p, _ = prev_highs[-1]
+    major = max(sw[: sw.index(prev_highs[-1]) + 1], key=lambda s: s[1])
+    c = closes[-1]
+    drop = hi_p - lo_p
+    if drop <= 0:
+        return {}
+    retrace = (c - lo_p) / drop * 100
+    levels = {"r33": round(lo_p + drop / 3, 2), "r50": round(lo_p + drop / 2, 2), "r67": round(lo_p + drop * 2 / 3, 2), "prev_high": round(hi_p, 2)}
+    vol_ratio = None
+    if volumes and len(volumes) == len(closes):
+        dec = [v for v in volumes[hi_i:lo_i + 1] if v > 0]
+        reb = [v for v in volumes[lo_i + 1:] if v > 0]
+        if dec and reb:
+            vol_ratio = round((sum(reb) / len(reb)) / (sum(dec) / len(dec)), 2)
+    if retrace < 33.3:
+        stage = "초기 반등 — 직전 하락폭의 1/3 미만 회복"
+    elif retrace < 66.7:
+        stage = "보통의 반등 범위(1/3~2/3) — 데드캣 가능성 상존, 2/3 회복·거래량·FTD 확인 전까지 추세 전환으로 보지 않음"
+    else:
+        stage = "직전 하락의 2/3 이상 회복 — 추세 전환 후보 (직전 고점 돌파가 확인)"
+    return {"major_high": round(major[1], 2), "major_high_date": dates[major[0]],
+            "prev_high": round(hi_p, 2), "prev_high_date": dates[hi_i], "low": round(lo_p, 2), "low_date": dates[lo_i],
+            "close": round(c, 2), "retrace_pct": round(retrace, 1), "levels": levels, "rebound_vol_ratio": vol_ratio,
+            "days_since_low": len(closes) - 1 - lo_i, "broke_low": c < lo_p, "stage": stage,
+            "note": "선은 전망이 아니라 직전 하락폭을 3분의 1, 절반, 3분의 2 되찾는 자리. 반등 거래량 비율 < 1 이면 하락 때보다 적은 거래량으로 오르는 것(데드캣 특징)."}
+
+
 def compute_breadth(hist, stale=frozenset()):
     """{심볼: closes} → 집계. 비율은 해당 지표를 계산할 수 있었던 종목만 분모로 쓴다.
 
@@ -284,6 +352,10 @@ def main():
             vols = [vol_by_date.get(d, 0.0) for d in ih["dates"]]
             idx[m] = index_context(ih["close"], vols if eh else None, ih["dates"])
             idx[m]["volume_proxy"] = esym if eh else None
+            idx[m]["bounce"] = bounce_analysis(ih["close"], ih["dates"], vols if eh else None)
+            bz = idx[m]["bounce"]
+            if bz:
+                print(f"  {m} 반등 기준선: {bz['prev_high']:,.0f}({bz['prev_high_date']}) → {bz['low']:,.0f}({bz['low_date']}) · 현재 {bz['close']:,.0f} = {bz['retrace_pct']}% 회복 · 1/3 {bz['levels']['r33']:,.0f} · 1/2 {bz['levels']['r50']:,.0f} · 2/3 {bz['levels']['r67']:,.0f} · 반등 거래량비 {bz['rebound_vol_ratio']}")
             print(f"  {m}: 고점대비 {idx[m].get('drawdown_from_high_pct')}% · 저점대비 +{idx[m].get('rebound_from_low_pct')}% ({idx[m].get('days_since_low')}일차)"
                   f" · FTD {idx[m].get('ftd') and idx[m]['ftd']['date'] or '없음'} · 분배일 {idx[m].get('distribution_days_25')}")
 
