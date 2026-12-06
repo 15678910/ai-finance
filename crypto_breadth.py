@@ -37,7 +37,9 @@ CG = "https://api.coingecko.com/api/v3"
 UA = {"User-Agent": "Mozilla/5.0 (compatible; ai-finance-dashboard)", "Accept": "application/json"}
 TOP_N = 100
 FETCH_N = 130
-CALL_GAP = 2.5
+CALL_GAP = 6.5                    # CoinGecko 무료 한도(분당 약 10회) — 2.5초로는 429 가 쏟아져 첫 실행이 25분 제한에 걸렸다(2026-12-06)
+BUDGET_S = 18 * 60                # 한 실행의 일봉 호출 시간 상한 — 넘으면 이력 없는 코인은 다음 실행으로 미룬다
+SAVE_EVERY = 10                   # 코인 10개마다 상태 저장
 MIN_HISTORY = 200                 # 이보다 짧으면 market_chart 로 전체 이력을 다시 받는다
 MAX_HISTORY = 400
 MIN_COVERAGE = 0.5
@@ -203,11 +205,13 @@ def load_xref(docs=DOCS):
 
 
 # ── 수집 ──────────────────────────────────────────────────────────────────────
-def collect(state, now, get=None, sleep=None, log=print):
-    """markets 1회 + 이력 부족 코인만 market_chart. 반환 (universe, hist_closes{id:(dates, closes)}, hist_vols{id:{date:v}}, n_chart_calls)."""
+def collect(state, now, get=None, sleep=None, log=print, budget_s=BUDGET_S, save=None, clock=time.monotonic):
+    """markets 1회 + 이력 부족 코인만 market_chart. 반환 (universe, hist_closes{id:(dates, closes)}, hist_vols{id:{date:v}}, n_chart_calls).
+    budget_s 를 넘기면 남은 코인의 일봉은 다음 실행으로 미루고(deferred), save 가 있으면 코인 10개마다 상태를 저장한다."""
     get = get or _get_json                                          # 호출 시점에 찾는다 (테스트가 모듈 함수를 바꿔 끼울 수 있게)
     sleep = sleep or time.sleep
     today = now.astimezone(timezone.utc).strftime("%Y-%m-%d")
+    t0, deferred = clock(), 0
     payload = get_with_backoff(f"{CG}/coins/markets?vs_currency=usd&order=market_cap_desc&per_page={FETCH_N}&page=1&price_change_percentage=24h", get, sleep)
     universe = parse_markets(payload or [])
     if len(universe) < 50:
@@ -215,10 +219,14 @@ def collect(state, now, get=None, sleep=None, log=print):
     closes_state = state.setdefault("closes", {})
     vols_state = state.setdefault("volumes", {})
     calls = 0
-    for c in universe:
+    for i, c in enumerate(universe, 1):
         cid = c["id"]
         have = closes_state.get(cid) or {}
-        if len(have) < MIN_HISTORY or cid in ("bitcoin", "ethereum") and len(vols_state.get(cid) or {}) < MIN_HISTORY:
+        need = len(have) < MIN_HISTORY or cid in ("bitcoin", "ethereum") and len(vols_state.get(cid) or {}) < MIN_HISTORY
+        if need and clock() - t0 > budget_s:
+            deferred += 1
+            need = False
+        if need:
             data = get_with_backoff(f"{CG}/coins/{cid}/market_chart?vs_currency=usd&days=365", get, sleep)
             calls += 1
             sleep(CALL_GAP)
@@ -235,6 +243,11 @@ def collect(state, now, get=None, sleep=None, log=print):
             v = vols_state.setdefault(cid, {})
             v[today] = c["vol24h_b"] * 1e9
             vols_state[cid] = {d: v[d] for d in sorted(v)[-MAX_HISTORY:]}
+        if save and i % SAVE_EVERY == 0:
+            save(state)
+    state["deferred_last_run"] = deferred
+    if deferred:
+        log(f"  [WARN] 시간 예산 초과 — 코인 {deferred}개 일봉은 다음 실행에서")
     # 유니버스에서 빠진 코인의 이력은 90일 뒤 정리(재진입 대비 보관)
     keep = {c["id"] for c in universe}
     for cid in list(closes_state):
@@ -254,7 +267,7 @@ def main():
     today = now.astimezone(timezone.utc).strftime("%Y-%m-%d")
     state = load_state(STATE_NAME)
     try:
-        universe, hist_closes, hist_vols, calls = collect(state, now)
+        universe, hist_closes, hist_vols, calls = collect(state, now, save=lambda st: save_state(STATE_NAME, st))
     except Exception as e:
         print(f"[ERROR] 수집 실패: {e} — 기존 파일 보존")
         save_state(STATE_NAME, state)
@@ -271,6 +284,7 @@ def main():
     state["history"] = hist[-400:]
     save_state(STATE_NAME, state)
     out["history"] = state["history"]
+    out["counts"]["deferred"] = state.get("deferred_last_run", 0)
     out["xref"] = load_xref()
     out["generated_at"] = now.strftime("%Y-%m-%d %H:%M:%S KST")
     out["note"] = ("CoinGecko 시총 상위 100 코인(스테이블코인·래핑 제외)의 20/50/200일선 위 비율·신고가/신저가·상승/하락으로 한국 시장과 같은 규칙의 게이트를 만든다. "

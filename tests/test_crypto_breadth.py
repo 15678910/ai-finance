@@ -106,3 +106,18 @@ def test_main_writes_output_and_history(monkeypatch, tmp_path):
     out = json.load(open(docs / "crypto_breadth.json", encoding="utf-8"))
     assert out["universe"]["n"] == 62 and out["history"] and out["history"][-1][1] == out["score"] and "xref" in out
     assert out["coins"][0]["id"] == "bitcoin" and out["counts"]["above20"] + out["counts"]["below20"] == 62
+
+
+def test_collect_budget_and_periodic_save():
+    cg = FakeCG()
+    t = [0.0]
+    saves = []
+    state = {}
+    u, hc, hv, calls = CB.collect(state, NOW, get=cg, sleep=lambda s: t.__setitem__(0, t[0] + 30.0), log=lambda *a: None,
+                                  budget_s=100, save=lambda st: saves.append(len(st["closes"])), clock=lambda: t[0])
+    assert 1 <= calls <= 5 and state["deferred_last_run"] >= 55 and saves          # 예산 100초 → 서너 코인만 받고 나머지는 미룸, 중간 저장 호출
+    out = CB.analyze(u, hc, hv, TODAY)
+    assert out["universe"]["with_history"] == calls                                   # 받은 코인만 이력 보유
+    t[0] = 0.0
+    _, hc2, _, calls2 = CB.collect(state, NOW, get=cg, sleep=lambda s: t.__setitem__(0, t[0] + 30.0), log=lambda *a: None, budget_s=100, clock=lambda: t[0])
+    assert calls2 >= 1 and len(hc2) >= len(hc)                                       # 다음 실행이 이어서 받는다
