@@ -56,6 +56,15 @@ jobs:
         run: |
           python minervini_screener.py
 
+      # 미너비니 펀더멘털 — 후보 종목만 DART 분기 손익(캐시) → 이익 가속 점수. 키 없으면 스킵.
+      - name: Run Minervini fundamentals (DART)
+        if: always()
+        env:
+          PYTHONIOENCODING: utf-8
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: |
+          python minervini_fundamentals.py
+
       # 저녁 시장 보고 — 위 세 결과(+ 로컬 수집 공매도)를 텔레그램 한 메시지로. 같은 기준일은 한 번만 보낸다(state).
       - name: Send evening report (Telegram)
         if: always()
