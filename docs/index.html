@@ -9841,6 +9841,31 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
     const num = v => v == null ? '—' : Number(v).toLocaleString();
     const sg = (v, dgt = 1) => v == null ? '—' : `<span style="color:${v >= 0 ? '#22c55e' : '#f87171'};font-family:var(--font-mono);">${v >= 0 ? '+' : ''}${Number(v).toFixed(dgt)}%</span>`;
     const mc = v => v == null ? '' : v >= 1 ? v.toFixed(1) + '조' : Math.round(v * 10000) + '억';
+    // ── 교차 확인: 공매도 압력 상승(🩳 제외 권고)·숏커버 후보, 수급 연속 순매수(💰 가점)·동반 순매도 — 다른 섹션 JSON을 코드로 맞춘다
+    const spd = window.__spData || {}, fsd = (window.__mgData && window.__mgData[1]) || {};
+    const spP = {}, spC = {}, fsB = {}, fsS = {};
+    (spd.pressure || []).forEach(r => { spP[r.code] = r; });
+    (spd.cover || []).forEach(r => { spC[r.code] = r; });
+    [...(fsd.buy || []), ...(fsd.joint2 || [])].forEach(r => { fsB[r.code] = r; });
+    (fsd.sell || []).forEach(r => { fsS[r.code] = r; });
+    const xref = code => {
+      const out = [];
+      if (spP[code]) out.push({ icon: '🩳', col: '#f87171', short: '공매도 압력', text: `공매도 압력 상승 ${spP[code].score}점: ${(spP[code].reasons || []).join(' · ')} → 제외 권고` });
+      else if (spC[code]) out.push({ icon: '🩳', col: '#22c55e', short: '숏커버 후보', text: `숏커버 후보 ${spC[code].score}점: ${(spC[code].reasons || []).join(' · ')}` });
+      if (fsB[code]) out.push({ icon: '💰', col: '#22c55e', short: `수급 +${fsB[code].f_streak || 0}/+${fsB[code].i_streak || 0}`, text: `수급 연속 순매수: 외인 +${fsB[code].f_streak || 0}일 · 기관 +${fsB[code].i_streak || 0}일 · 5일 ${Math.round(((fsB[code].f5_eok || 0) + (fsB[code].i5_eok || 0)))}억 → 가점` });
+      else if (fsS[code]) out.push({ icon: '💸', col: '#f87171', short: '동반 순매도', text: `외인·기관 동반 순매도 ${fsS[code].joint_sell || ''}일 → 감점` });
+      return out;
+    };
+    const badges = code => xref(code).map(b => `<span title="${h(b.text)}" style="font-size:0.5rem;color:${b.col};border:1px solid ${b.col};border-radius:6px;padding:0 4px;margin-left:4px;white-space:nowrap;">${b.icon} ${h(b.short)}</span>`).join('');
+    const xrefLoaded = !!(window.__spData || (window.__mgData && window.__mgData[1]));
+    // ── 1% 리스크 수량: 내 포트폴리오 원금(브라우저 저장)이 있으면 계산, 없으면 공식만
+    const principal = (typeof __pfLoad === 'function' && typeof __pfPrincipal === 'function') ? __pfPrincipal(__pfLoad()) : 0;
+    const sizing = v => {
+      if (!(v.pivot > 0) || !(v.stop > 0) || v.pivot <= v.stop) return '';
+      const risk = principal * 0.01, qty = Math.floor(risk / (v.pivot - v.stop)), amt = qty * v.pivot;
+      if (!(principal > 0)) return `<br><span style="color:#fbbf24;">내 포트폴리오에 원금을 입력하면 수량이 계산됩니다</span> (예: 원금 1,000만원이면 ${Math.floor(1e7 * 0.01 / (v.pivot - v.stop)).toLocaleString()}주)`;
+      return `<br>원금 ${Math.round(principal).toLocaleString()}원 기준 1% 리스크 ${Math.round(risk).toLocaleString()}원 → <b style="color:var(--text-bright);">${qty.toLocaleString()}주</b> (매수금 ${Math.round(amt).toLocaleString()}원 · 원금의 ${(amt / principal * 100).toFixed(1)}%)${amt / principal > 0.25 ? ' <span style="color:#fbbf24;">— 한 종목 25% 초과, 분할 권고</span>' : ''}`;
+    };
     const rows = lists[tab].slice(0, 40);
     const trs = rows.map((x, i) => {
       const v = x.vcp || {};
@@ -9864,12 +9889,14 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
               <div style="color:var(--text-muted);">베이스 ${v.base_days || 0}일 · 수축 ${v.n_contractions || 0}회 (${contr}) · 마지막 ${v.last_depth_pct == null ? '—' : v.last_depth_pct.toFixed(1) + '%'} · 거래량 ${v.dry_up_ratio == null ? '—' : v.dry_up_ratio + '× (50일 평균 대비)'}</div>
               <div style="color:var(--text-bright);font-weight:700;margin:6px 0 3px;">리스크 제안</div>
               <div style="color:var(--text-muted);">피벗 <b style="color:#22d3ee;">${num(v.pivot)}</b> · 손절 <b style="color:#f87171;">${num(v.stop)}</b> (피벗 대비 -${v.risk_pct == null ? '—' : v.risk_pct.toFixed(1)}%) · 목표(2R) <b style="color:#22c55e;">${num(v.target_2r)}</b><br>
-                계좌 1% 리스크 기준 수량 = 계좌 × 0.01 ÷ (${num(v.pivot)} − ${num(v.stop)})${v.risk_pct != null && v.risk_pct > 8 ? '<br><span style="color:#fbbf24;">손절폭이 8%를 넘음 — 셋업이 느슨함</span>' : ''}</div>
+                계좌 1% 리스크 기준 수량 = 계좌 × 0.01 ÷ (${num(v.pivot)} − ${num(v.stop)})${sizing(v)}${v.risk_pct != null && v.risk_pct > 8 ? '<br><span style="color:#fbbf24;">손절폭이 8%를 넘음 — 셋업이 느슨함</span>' : ''}</div>
+              <div style="color:var(--text-bright);font-weight:700;margin:6px 0 3px;">교차 확인 <span style="font-weight:400;color:var(--text-muted);">(공매도 스크리너 · 수급 연속)</span></div>
+              ${xref(x.code).length ? xref(x.code).map(b => `<div style="color:${b.col};">${b.icon} ${h(b.text)}</div>`).join('') : `<div style="color:var(--text-muted);">${xrefLoaded ? '공매도 압력·숏커버 목록과 수급 연속 목록 어디에도 없음 (중립)' : '공매도·수급 데이터 로드 전'}</div>`}
             </div>
           </div></td></tr>` : '';
       return `<tr onclick="__mnPick('${x.code}')" title="클릭: 차트·체크리스트" style="border-bottom:1px solid rgba(255,255,255,0.05);cursor:pointer;${picked === x.code ? 'background:rgba(245,158,11,0.08);' : ''}">
           <td style="padding:4px 6px;font-size:0.58rem;color:var(--text-muted);">${i + 1}</td>
-          <td style="padding:4px 6px;font-size:0.64rem;color:var(--text-bright);white-space:nowrap;">${h(x.name)} <span style="font-size:0.5rem;color:var(--text-muted);">${x.market === 'KOSDAQ' ? '코스닥' : '코스피'} · ${mc(x.mcap_b)}</span></td>
+          <td style="padding:4px 6px;font-size:0.64rem;color:var(--text-bright);white-space:nowrap;">${h(x.name)} <span style="font-size:0.5rem;color:var(--text-muted);">${x.market === 'KOSDAQ' ? '코스닥' : '코스피'} · ${mc(x.mcap_b)}</span>${badges(x.code)}</td>
           <td style="padding:4px 6px;text-align:right;font-family:var(--font-mono);font-size:0.62rem;color:${ttCol};" title="${h((x.tt_fail || []).join(', '))}">${x.tt_passed}/8</td>
           <td style="padding:4px 6px;text-align:right;font-family:var(--font-mono);font-size:0.62rem;color:var(--text);">${x.rs == null ? '—' : x.rs}</td>
           <td style="padding:4px 6px;text-align:right;font-family:var(--font-mono);font-size:0.62rem;color:${scoreCol};">${v.score == null ? '—' : v.score}</td>
@@ -9890,6 +9917,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
       <div class="glass-card" style="padding:14px 16px;">
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">${tabs.map(tabBtn).join('')}
           <span style="margin-left:auto;font-size:0.54rem;color:var(--text-muted);">템플릿 통과 분포 — ${histTxt} (전체 ${c.universe || 0}) · 시장폭 게이트 ${blocked ? '<b style="color:#f87171;">차단</b>' : d.gate && d.gate.open ? '<b style="color:#22c55e;">열림</b>' : '—'}</span></div>
+        <div style="font-size:0.52rem;color:var(--text-muted);margin-bottom:5px;">종목 옆 배지: <span style="color:#f87171;">🩳 공매도 압력</span>=제외 권고 · <span style="color:#22c55e;">🩳 숏커버 후보</span> · <span style="color:#22c55e;">💰 수급 +외인/+기관 연속일</span>=가점 · <span style="color:#f87171;">💸 동반 순매도</span>=감점${xrefLoaded ? '' : ' (공매도·수급 데이터 로드 전)'}</div>
         ${blocked ? `<div style="font-size:0.6rem;color:#f87171;background:rgba(248,113,113,0.1);border-left:2px solid #f87171;padding:5px 9px;border-radius:4px;margin-bottom:6px;">시장폭 게이트 차단 중 — 미너비니 원칙상 약세장에서는 신규 진입하지 않습니다. 아래 목록은 관찰용(워치리스트)입니다.</div>` : ''}
         <div style="overflow-x:auto;${blocked ? 'opacity:0.6;' : ''}"><table style="width:100%;border-collapse:collapse;min-width:720px;">
           <thead><tr style="border-bottom:1px solid rgba(255,255,255,0.12);">
@@ -14953,7 +14981,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
       Promise.all([
         fetch('./market_breadth.json?v=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
         fetch('./flow_streak.json?v=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
-      ]).then(([b, s]) => { if (b || s) { try { renderMarketGate(b, s); } catch (e) { } } });
+      ]).then(([b, s]) => { if (b || s) { try { renderMarketGate(b, s); } catch (e) { } try { if (window.__mnData) renderMinervini(window.__mnData); } catch (e) { } } });   // 미너비니 배지(수급) 갱신
       // 미너비니 스크리너 (트렌드 템플릿 + VCP) — 게이트 섹션 뒤
       fetch('./minervini.json?v=' + Date.now(), { cache: 'no-store' })
         .then(r => r.ok ? r.json() : null).catch(() => null)
@@ -14961,7 +14989,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
       // 공매도 압력·숏커버 스크리너 (KRX, 로컬 스케줄러 수집) — 미너비니 섹션 뒤
       fetch('./short_pressure.json?v=' + Date.now(), { cache: 'no-store' })
         .then(r => r.ok ? r.json() : null).catch(() => null)
-        .then(d => { if (d) { try { renderShortPressure(d); } catch (e) { } } });
+        .then(d => { if (d) { try { renderShortPressure(d); } catch (e) { } try { if (window.__mnData) renderMinervini(window.__mnData); } catch (e) { } } });   // 미너비니 배지(공매도) 갱신
       // 노후 준비 설계 — BTC 시세(비트코인 스탠다드)를 받아 수량 목표 계산
       fetch('./bitcoin_standard.json?v=' + Date.now(), { cache: 'no-store' })
         .then(r => r.ok ? r.json() : null).catch(() => null)
