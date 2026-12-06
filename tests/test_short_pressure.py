@@ -134,3 +134,22 @@ def test_run_writes_output_and_state(tmp_path):
             raise RuntimeError("LOGOUT")
     assert SP.run(Dead(), NOW, docs=str(docs), output=str(out_file)) == 1
     assert json.load(open(out_file, encoding="utf-8"))["generated_at"].startswith("2026-12-05")   # 기존 파일 보존
+
+
+def test_telegram_summary_sent_once_per_asof(monkeypatch, tmp_path):
+    docs = tmp_path / "docs"; docs.mkdir()
+    x = _xref()
+    (docs / "market_breadth.json").write_text(json.dumps({"stocks": list(x["breadth"].values())}), encoding="utf-8")
+    (docs / "flow_streak_state.json").write_text(json.dumps({"as_of": "2026-12-04", "flows": x["flows"]}), encoding="utf-8")
+    (docs / "stock_charts.json").write_text(json.dumps(x["charts"]), encoding="utf-8")
+    sent = []
+    import core
+    monkeypatch.setattr(core, "send_message", lambda text: sent.append(text) or True)
+    monkeypatch.setattr(core, "get_secret", lambda k: "token")
+    out_file = docs / "short_pressure.json"
+    assert SP.run(FakeStock(), NOW, docs=str(docs), output=str(out_file)) == 0
+    assert len(sent) == 1 and sent[0].startswith("🩳 공매도 압력·숏커버 (거래 2026-12-04") and "한미반도체 4점" in sent[0] and "로보티즈" in sent[0]
+    assert json.load(open(docs / "short_pressure_state.json", encoding="utf-8"))["telegram_asof"] == "2026-12-04"
+    assert SP.run(FakeStock(), NOW, docs=str(docs), output=str(out_file)) == 0 and len(sent) == 1   # 같은 기준일 재실행 → 재발송 없음
+    monkeypatch.setattr(core, "get_secret", lambda k: None)
+    assert SP.telegram_text(json.load(open(out_file, encoding="utf-8"))).count("\n") > 5

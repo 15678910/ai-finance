@@ -429,7 +429,52 @@ def run(stock_mod, now=None, docs=DOCS, output=OUTPUT_FILE):
         print(f"    ▼ {r['name']}: {' · '.join(r['reasons'])}")
     for r in out["cover"][:5]:
         print(f"    ▲ {r['name']}: {' · '.join(r['reasons'])}")
+    notify(out, state, docs=docs)
     return 0
+
+
+def telegram_text(out, top_n=5):
+    """텔레그램 요약 — 압력 상승·숏커버 후보 상위 N + 거래비중·잔고 상위 3. 4096자 제한 안."""
+    c = out.get("counts") or {}
+    lines = [f"🩳 공매도 압력·숏커버 (거래 {out.get('asof_volume', '')} · 잔고 {out.get('asof_balance', '')})",
+             f"유니버스 {c.get('universe', 0)} · 압력 상승 {c.get('pressure', 0)} · 숏커버 후보 {c.get('cover', 0)} · 이력 {c.get('history_days', 0)}일"]
+    p = (out.get("pressure") or [])[:top_n]
+    if p:
+        lines.append("\n▼ 압력 상승 (실행된 공매도 + 약한 추세·수급)")
+        lines += [f"  {i}. {r['name']} {r.get('score', '')}점 — {' · '.join(r.get('reasons') or [])}" for i, r in enumerate(p, 1)]
+    cv = (out.get("cover") or [])[:top_n]
+    if cv:
+        lines.append("\n▲ 숏커버 후보 (잔고 많은데 20일선 회복·외인 매수)")
+        lines += [f"  {i}. {r['name']} {r.get('score', '')}점 — {' · '.join(r.get('reasons') or [])}" for i, r in enumerate(cv, 1)]
+    tv = (out.get("top_volume") or [])[:3]
+    if tv:
+        lines.append("\n거래비중 상위: " + " · ".join(f"{r['name']} {r.get('vol_ratio', 0):.1f}%" for r in tv))
+    tb = (out.get("top_balance") or [])[:3]
+    if tb:
+        lines.append("잔고비율 상위: " + " · ".join(f"{r['name']} {r.get('bal_ratio', 0):.2f}%" for r in tb))
+    lines.append("\n※ 공매도 통계는 T+1·T+2 지연 · 유입 예측 아님 · 한국은 숏스퀴즈 드묾 · 매수 추천 아님")
+    return "\n".join(lines)[:4000]
+
+
+def notify(out, state, docs=DOCS):
+    """같은 거래 기준일은 한 번만 텔레그램 발송(state.telegram_asof). 토큰 없으면 생략. 실패해도 수집은 성공으로 남긴다."""
+    asof = out.get("asof_volume") or ""
+    if not asof or state.get("telegram_asof") == asof:
+        return False
+    try:
+        from core import send_message, get_secret
+        if not get_secret("TELEGRAM_FINANCE_BOT_TOKEN"):
+            print("[INFO] 텔레그램 토큰 없음 — 공매도 요약 발송 생략.")
+            return False
+        ok = bool(send_message(telegram_text(out)))
+    except Exception as e:
+        print(f"[WARN] 공매도 요약 발송 실패: {str(e)[:100]}")
+        return False
+    if ok:
+        state["telegram_asof"] = asof
+        save_state(STATE_NAME, state, state_dir=docs)
+    print(f"[{'OK' if ok else 'WARN'}] 공매도 요약 텔레그램 {'발송' if ok else '발송 실패'} ({asof})")
+    return ok
 
 
 def main():
