@@ -32,3 +32,15 @@ def test_crypto_section_partial_and_empty():
     assert MR.crypto_section({}, {}, {}) == ""
     s = MR.crypto_section({"dominance": {"total_market_cap_billion": 1635.44}}, {}, {})   # 시총 카드 없으면 도미넌스 파일의 시총
     assert "전체 시총 $1.64T" in s and "BTC $" not in s
+
+
+def test_us_section():
+    ub = {"as_of": "2026-12-05", "score": 52.3, "grade": "중립", "gate": {"open": True},
+          "breadth": {"pct_above_20": 60.1, "pct_above_50": 48.2, "pct_above_200": 55.0, "new_highs": 12, "new_lows": 4, "advancers": 300, "decliners": 210},
+          "index": {"SPX": {"close": 6012.3, "change_pct": 0.42, "drawdown_from_high_pct": -3.1, "rebound_from_low_pct": 5.2, "distribution_days_25": 3, "bounce_major": {"retrace_pct": 61.0, "levels": {"r33": 1}}}},
+          "momentum": [{"code": "NVDA", "streak": 5}, {"code": "AAPL", "streak": 3}]}
+    mu = {"counts": {"template_pass": 40, "setups": 6, "breakouts": 1}, "setups": [{"name": "NVIDIA", "code": "NVDA", "vcp": {"score": 85}}]}
+    s = MR.us_section(ub, mu)
+    assert s.startswith("🇺🇸 미국 시장폭 게이트 (기준 2026-12-05)") and "게이트 열림 52.3점 (중립)" in s
+    assert "S&P 500 6,012 (+0.42%)" in s and "큰 파동 61.0% 회복 · 분배일 3/25" in s and "NVDA +5일" in s and "NVIDIA VCP 85" in s
+    assert MR.us_section({}, {}) == ""

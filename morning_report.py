@@ -115,6 +115,34 @@ def crypto_section(bs, fg, mct):
     return "₿ 암호화폐 (24시간 시장 · 주말 포함)\n" + "\n".join(lines)
 
 
+def us_section(ub, mu):
+    """🇺🇸 미국 시장폭 게이트 + 미너비니(미국) — us_breadth.json · minervini_us.json (화~토 07:20 KST 생성)."""
+    if not ub or not ub.get("breadth"):
+        return ""
+    g, br = ub.get("gate") or {}, ub["breadth"]
+    lines = [f"  게이트 {'열림' if g.get('open') else '차단'} {ub.get('score', '—')}점 ({ub.get('grade', '')}) · 20일선 위 {br.get('pct_above_20', '—')}% · 50일선 위 {br.get('pct_above_50', '—')}% · 200일선 위 {br.get('pct_above_200', '—')}%",
+             f"  신고가 {br.get('new_highs', '—')} / 신저가 {br.get('new_lows', '—')} · 상승 {br.get('advancers', '—')} / 하락 {br.get('decliners', '—')}"]
+    for key, lab in (("SPX", "S&P 500"), ("NDX", "나스닥 100")):
+        x = (ub.get("index") or {}).get(key) or {}
+        if x.get("close") is None:
+            continue
+        bm = x.get("bounce_major") or {}
+        s_ = f"  {lab} {x['close']:,.0f} ({pct(x.get('change_pct'))}) 고점 대비 {pct(x.get('drawdown_from_high_pct'))} · 저점 대비 {pct(x.get('rebound_from_low_pct'))}"
+        if bm.get("levels"):
+            s_ += f" · 큰 파동 {bm.get('retrace_pct', '—')}% 회복"
+        if x.get("distribution_days_25") is not None:
+            s_ += f" · 분배일 {x['distribution_days_25']}/25"
+        lines.append(s_)
+    mom = ub.get("momentum") or []
+    if mom:
+        lines.append("  모멘텀 연속: " + " · ".join(f"{r.get('code')} +{r.get('streak')}일" for r in mom[:5]))
+    c = (mu or {}).get("counts") or {}
+    if c:
+        lines.append(f"  미너비니(미국): 템플릿 8/8 {c.get('template_pass', 0)} · VCP 셋업 {c.get('setups', 0)} · 돌파 {c.get('breakouts', 0)}"
+                     + ("  → " + " · ".join(f"{r.get('name') or r.get('code')} VCP {(r.get('vcp') or {}).get('score', '—')}" for r in (mu.get("setups") or [])[:3]) if mu.get("setups") else ""))
+    return f"🇺🇸 미국 시장폭 게이트 (기준 {ub.get('as_of', '')})\n" + "\n".join(lines)
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         try:
@@ -214,6 +242,11 @@ def main():
         lines.append(f"  美 공포탐욕 {us['score']:.0f} ({us.get('rating', '')}) · 크립토 {cr.get('value', '—')} ({cr.get('rating', '')})")
     if lines:
         S.append("😱 시장 심리\n" + "\n".join(lines))
+
+    # ── 미국 시장폭 게이트 (2026-12-06 추가: 국내 게이트의 해외 짝) ──
+    us = us_section(L("us_breadth"), L("minervini_us"))
+    if us:
+        S.append(us)
 
     # ── 암호화폐 (2026-12-06 추가: 심리 한 줄뿐이었다 — BTC·시총·도미넌스·스테이블코인·ETF 흐름을 한 블록으로) ──
     cs = crypto_section(L("bitcoin_standard"), fg, L("market_cap_tracker"))

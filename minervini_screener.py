@@ -38,6 +38,20 @@ KST = timezone(timedelta(hours=9))
 CHART_FILE = os.path.join(BASE_DIR, "docs", "stock_charts.json")
 BREADTH_FILE = os.path.join(BASE_DIR, "docs", "market_breadth.json")
 OUTPUT_FILE = os.path.join(BASE_DIR, "docs", "minervini.json")
+PRICE_DEC = 0                      # 손절·목표가 반올림 자릿수 — 한국 0(원), 미국 2(달러·센트)
+MARKET_LABEL = "한국"
+
+# 해외(미국) 모드: us_breadth.py 가 만든 us_stock_charts.json·us_breadth.json 을 읽어 minervini_us.json 을 쓴다
+US_FILES = {"CHART_FILE": os.path.join(BASE_DIR, "docs", "us_stock_charts.json"), "BREADTH_FILE": os.path.join(BASE_DIR, "docs", "us_breadth.json"),
+            "OUTPUT_FILE": os.path.join(BASE_DIR, "docs", "minervini_us.json"), "PRICE_DEC": 2, "MARKET_LABEL": "미국"}
+
+
+def use_market(market):
+    """'us' 면 미국 파일·소수점으로 모듈 설정을 바꾼다 (테스트·main 공용)."""
+    g = globals()
+    if market == "us":
+        g.update(US_FILES)
+    return market
 
 RS_WEIGHTS = ((63, 0.4), (126, 0.2), (189, 0.2), (252, 0.2))
 MIN_BASE_DAYS = 15
@@ -214,8 +228,8 @@ def vcp_analyze(d):
             "base_days": base_days, "base_high_date_idx": i0, "contractions": depths, "n_contractions": len(depths),
             "contracting": contracting, "last_depth_pct": ld, "dry_up_ratio": round(dry, 2) if dry is not None else None,
             "pivot": pivot, "dist_to_pivot_pct": round(dist, 2) if dist is not None else None, "breakout": breakout, "extended": extended,
-            "stop": round(stop) if stop else None, "risk_pct": round(risk_pct, 2) if risk_pct is not None else None,
-            "target_2r": round(target) if target else None,
+            "stop": (round(stop, PRICE_DEC) if PRICE_DEC else round(stop)) if stop else None, "risk_pct": round(risk_pct, 2) if risk_pct is not None else None,
+            "target_2r": (round(target, PRICE_DEC) if PRICE_DEC else round(target)) if target else None,
             "parts": {"contracting": s_contract, "last_depth": s_last, "dry_up": s_dry, "near_pivot": s_near},
             "reason": "" if valid else (f"베이스 {base_days}일 < {MIN_BASE_DAYS}일" if base_days < MIN_BASE_DAYS else "수축 구간 없음")}
 
@@ -275,10 +289,13 @@ RISK_DOC = [
 ]
 
 
-def main():
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if "--market" in argv:
+        use_market(argv[argv.index("--market") + 1])
     now = datetime.now(KST)
     print("=" * 60)
-    print("  미너비니 스크리너 (트렌드 템플릿 + VCP)")
+    print(f"  미너비니 스크리너 (트렌드 템플릿 + VCP) — {MARKET_LABEL}")
     print(f"  KST: {now:%Y-%m-%d %H:%M:%S}")
     print("=" * 60)
     try:
@@ -300,11 +317,11 @@ def main():
     print(f"  유니버스 {c['universe']} · 템플릿 통과 {c['template_pass']} · 근접(6~7) {c['near']} · VCP 셋업 {c['setups']} · 돌파 {c['breakouts']} · 게이트 {'열림' if gate['open'] else '차단' if gate['open'] is False else '?'}")
     for r in res["setups"][:5]:
         v = r["vcp"]
-        print(f"    {r['name']:10} 템플릿 {r['tt_passed']}/8 RS {r['rs']} VCP {v['score']} 수축 {'→'.join(f'{x:.0f}%' for x in v['contractions'])} 피벗 {v['pivot']:,.0f} 손절 {v['stop']:,}")
+        print(f"    {r['name'][:14]:14} 템플릿 {r['tt_passed']}/8 RS {r['rs']} VCP {v['score']} 수축 {'→'.join(f'{x:.0f}%' for x in v['contractions'])} 피벗 {v['pivot']:,} 손절 {v['stop']:,}")
     as_of = max((d["d"][-1] for d in charts.values() if d.get("d")), default=now.strftime("%Y-%m-%d"))
     out = {
         "generated_at": now.strftime("%Y-%m-%d %H:%M:%S KST"), "as_of": as_of,
-        "gate": gate, "gate_blocked": gate["open"] is False,
+        "gate": gate, "gate_blocked": gate["open"] is False, "market": MARKET_LABEL, "price_dec": PRICE_DEC,
         "counts": c, "setups": res["setups"], "breakouts": res["breakouts"], "template_pass": res["template_pass"], "near": res["near"],
         "docs": {"criteria": CRITERIA_DOC, "vcp": VCP_DOC, "risk": RISK_DOC},
         "note": ("규칙 기반 근사: VCP 검출은 일봉 지그재그 휴리스틱이라 사람이 차트로 확인하는 것을 대신하지 못한다. "
