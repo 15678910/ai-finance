@@ -77,7 +77,7 @@ def breadth_divergence(mb, today):
     return out
 
 
-def crypto_section(bs, fg, mct):
+def crypto_section(bs, fg, mct, cb=None):
     """₿ 암호화폐 블록 — bitcoin_standard.json(BTC·도미넌스·스테이블코인·ETF)·fear_greed.json·market_cap_tracker.json(전체 시총).
     암호화폐는 주말에도 움직이므로 브리핑에 매일 넣는다. 데이터가 하나도 없으면 ''."""
     btc = (bs or {}).get("btc") or {}
@@ -106,7 +106,7 @@ def crypto_section(bs, fg, mct):
         lines.append(f"  크립토 공포탐욕 {cr['value']} ({cr.get('rating', '')}) · 어제 {cr.get('yesterday', '—')} · 1주 전 {cr.get('week', '—')}")
     for a in ((bs or {}).get("alerts") or [])[:2]:
         lines.append(f"  ⚠️ {a if isinstance(a, str) else a.get('text') or a.get('message') or ''}")
-    cb = L("crypto_breadth")
+    cb = cb or {}
     if cb.get("breadth"):
         gb, cbr = cb.get("gate") or {}, cb["breadth"]
         lines.append(f"  시장폭 게이트 {'열림' if gb.get('open') else '차단'} {cb.get('score', '—')}점 ({cb.get('grade', '')}) · 상위 100 중 50일선 위 {cbr.get('pct_above_50', '—')}% · 200일선 위 {cbr.get('pct_above_200', '—')}%")
@@ -249,7 +249,7 @@ def main():
         S.append(us)
 
     # ── 암호화폐 (2026-12-06 추가: 심리 한 줄뿐이었다 — BTC·시총·도미넌스·스테이블코인·ETF 흐름을 한 블록으로) ──
-    cs = crypto_section(L("bitcoin_standard"), fg, L("market_cap_tracker"))
+    cs = crypto_section(L("bitcoin_standard"), fg, L("market_cap_tracker"), L("crypto_breadth"))
     if cs:
         S.append(cs)
 

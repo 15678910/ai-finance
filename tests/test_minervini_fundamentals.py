@@ -133,7 +133,7 @@ def test_collect_respects_time_budget_and_saves_periodically():
     res = MF.collect("k", codes, cmap, state, NOW, get=fake_get, sleep=sleep, budget_s=100, save=lambda s: saves.append(len(s["reports"])), clock=clock)
     fetched = [c for c, r in res.items() if r.get("score") is not None]
     deferred = [c for c, r in res.items() if r.get("score") is None and "예산" in (r.get("reason") or "")]
-    assert 1 <= len(fetched) <= 3 and len(deferred) >= 25 and state["deferred_last_run"] > 0   # 예산 100초 → 한두 종목만 받고 나머지는 미룸
+    assert 1 <= len(fetched) <= 12 and len(deferred) >= 15 and state["deferred_last_run"] > 0   # 예산 100초(종목당 10초) → 열 종목쯤 받고 나머지는 미룸
     assert saves and saves[-1] >= 1                                       # 중간 저장이 호출됐다
     # 다음 실행: 받아 둔 종목은 캐시로 바로 채점, 나머지를 이어서 받는다
     n = len(calls)

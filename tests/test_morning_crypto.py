@@ -26,6 +26,8 @@ def test_crypto_section_full():
     assert "BTC 도미넌스 53.1% · ETH 9.8%" in s and "USDT+USDC $241B" in s
     assert "현물 ETF 🟢 약함: IBIT 1주 -18.6%" in s and "공포탐욕 9 (Extreme Fear) · 어제 6 · 1주 전 10" in s
     assert "⚠️ BTC 200일선 이탈" in s
+    s2 = MR.crypto_section(bs, fg, mct, {"breadth": {"pct_above_50": 14.9, "pct_above_200": 19.4}, "gate": {"open": False}, "score": 12.8, "grade": "극약세"})
+    assert "시장폭 게이트 차단 12.8점 (극약세) · 상위 100 중 50일선 위 14.9% · 200일선 위 19.4%" in s2
 
 
 def test_crypto_section_partial_and_empty():

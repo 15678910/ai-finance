@@ -33,6 +33,7 @@ import sys
 import time
 import zipfile
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -281,8 +282,9 @@ def candidate_codes(mn, limit=MAX_STOCKS):
     return out[:limit]
 
 
-BUDGET_S = 12 * 60                   # 한 실행에서 DART 를 부르는 시간 상한 — 워크플로 작업 제한(25분) 안에 끝나야 캐시가 저장된다
+BUDGET_S = 12 * 60                   # 한 실행에서 DART 를 부르는 시간 상한 — 워크플로 작업 제한(35분) 안에 끝나야 캐시가 저장된다
 SAVE_EVERY = 10                      # 종목 10개마다 상태 저장 (중간에 끊겨도 받은 보고서는 남긴다)
+WORKERS = 4                          # 종목 하나의 보고서(최대 7개)를 동시에 받는 스레드 수 — DART 일일 한도(2만)에는 영향 없음
 
 
 def collect(key, codes, cmap, state, now, get=_get, sleep=time.sleep, budget_s=BUDGET_S, save=None, clock=time.monotonic):
@@ -299,11 +301,11 @@ def collect(key, codes, cmap, state, now, get=_get, sleep=time.sleep, budget_s=B
         if not corp:
             results[code] = {"name": name, "error": "DART 고유번호 없음"}
             continue
-        reports = {}
+        reports, todo = {}, []
         over_budget = clock() - t0 > budget_s
+        cc = cache.setdefault(corp, {})
         for (year, reprt) in expected_reports(now):
             ck = f"{year}-{reprt}"
-            cc = cache.setdefault(corp, {})
             if ck in cc:
                 reports[(year, reprt)] = cc[ck]
                 continue
@@ -313,17 +315,26 @@ def collect(key, codes, cmap, state, now, get=_get, sleep=time.sleep, budget_s=B
             if over_budget:
                 deferred += 1
                 continue
-            rep = fetch_report(key, corp, year, reprt, get=get)
-            calls += 1
+            todo.append((year, reprt))
+        # 한 종목의 보고서 7개를 동시에 받는다 — DART 응답이 건당 수 초라 직렬로는 12분에 130건뿐이었다(2026-12-06 첫 실행)
+        def _one(yr):
+            year, reprt = yr
+            return yr, fetch_report(key, corp, year, reprt, get=get)
+        if todo:
+            with ThreadPoolExecutor(max_workers=min(WORKERS, len(todo))) as ex:
+                fetched = list(ex.map(_one, todo))
+            calls += len(todo)
             sleep(CALL_GAP)
-            if rep:
-                parsed = parse_annual_report(rep) if reprt == "11011" else parse_quarter_report(rep)
-                parsed["fs_div"] = rep["fs_div"]
-                cc[ck] = parsed
-                reports[(year, reprt)] = parsed
-                misses.pop(f"{corp}:{ck}", None)
-            else:
-                misses[f"{corp}:{ck}"] = today
+            for (year, reprt), rep in fetched:
+                ck = f"{year}-{reprt}"
+                if rep:
+                    parsed = parse_annual_report(rep) if reprt == "11011" else parse_quarter_report(rep)
+                    parsed["fs_div"] = rep["fs_div"]
+                    cc[ck] = parsed
+                    reports[(year, reprt)] = parsed
+                    misses.pop(f"{corp}:{ck}", None)
+                else:
+                    misses[f"{corp}:{ck}"] = today
         quarters = build_quarters(reports)
         fund = score_fundamentals(quarters)
         if not quarters and over_budget:
