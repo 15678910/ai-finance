@@ -48,6 +48,7 @@ MONITORED = [
     ("market_cap_tracker.json", 8), ("machine_economy.json", 8),
     # 2026-12-05 추가: 공매도 압력 스크리너 — 로컬 PC(18:30)가 KRX 로그인으로 수집. PC 꺼짐·KRX 잠금이면 여기서 드러나야 한다.
     ("short_pressure.json", 30),
+    ("crypto_breadth.json", 30),    # 매일 09:25 KST (주말 포함)
     # kospi_valuation.json: 원천(INDEXerGO)이 GitHub 데이터센터 IP를 지역차단(403) → 자동갱신 불가.
     #   PER/PBR은 완만한 지표라 저빈도 허용 + 거짓 경보 방지 위해 감시 제외. (필요 시 수동 갱신)
 ]
@@ -115,7 +116,13 @@ def _chk_short_pressure(d, now):
     return (n >= 100, f"유니버스 {n}")
 
 
+def _chk_crypto_breadth(d, now):
+    n = ((d.get("universe") or {}).get("with_history")) or 0
+    return (n >= 50, f"코인 {n}")
+
+
 CONTENT_CHECKS = {
+    "crypto_breadth.json": _chk_crypto_breadth,
     "investor_flow.json": _chk_investor_flow, "market_investor_breakdown.json": _chk_breakdown,
     "market_breadth.json": _chk_breadth, "flow_streak.json": _chk_flow_streak,
     "morning_report.json": _chk_morning, "market_cap_tracker.json": _chk_market_cap,

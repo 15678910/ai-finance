@@ -1,0 +1,59 @@
+name: Crypto Breadth Gate
+
+# 암호화폐 시장폭 게이트 — CoinGecko 시총 상위 100 코인 이동평균 폭 + BTC·ETH 반등 기준선 + 모멘텀 연속.
+# UTC 일봉이 닫힌 직후(00:25 UTC = KST 09:25) 하루 1회. 첫 실행은 코인별 일봉 100회(약 5분), 이후는 markets 1회.
+on:
+  schedule:
+    - cron: '25 0 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      TZ: Asia/Seoul
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # 의도적으로 `|| echo` 를 붙이지 않는다 — 실패는 빨갛게 보여야 한다.
+      - name: Run crypto breadth gate
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          python crypto_breadth.py
+
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "GitHub Actions Bot"
+          git config user.email "actions@github.com"
+          git add docs/crypto_breadth.json docs/crypto_breadth_state.json 2>/dev/null || true
+          if git diff --cached --quiet 2>/dev/null; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "Update crypto breadth gate [automated]"
+          for i in 1 2 3 4 5; do
+            if git push 2>/dev/null; then
+              echo "Pushed on attempt $i"
+              exit 0
+            fi
+            git pull --rebase --strategy-option=theirs || git rebase --abort
+            sleep $((i * 5))
+          done
+          echo "push failed after retries"
+          exit 1

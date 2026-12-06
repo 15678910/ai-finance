@@ -137,6 +137,26 @@ def short_block(sp, now):
     return "\n".join(lines)
 
 
+def crypto_block(cb):
+    """🪙 암호화폐 게이트 — crypto_breadth.json (같은 날 09:25 KST 생성)."""
+    if not cb or not cb.get("breadth"):
+        return ""
+    g, br = cb.get("gate") or {}, cb["breadth"]
+    lines = [f"🪙 암호화폐 게이트 {'열림' if g.get('open') else '차단'} · {cb.get('score', '—')}점 ({cb.get('grade', '')}) — 20일선 위 {br.get('pct_above_20', '—')}% · 50일선 위 {br.get('pct_above_50', '—')}% · 200일선 위 {br.get('pct_above_200', '—')}%"]
+    btc = (cb.get("index") or {}).get("BTC") or {}
+    bm = btc.get("bounce_major") or {}
+    if btc.get("close") is not None:
+        s = f"  BTC ${btc['close']:,.0f} 고점 대비 {pct(btc.get('drawdown_from_high_pct'))} · 저점 대비 {pct(btc.get('rebound_from_low_pct'))}"
+        if bm.get("levels"):
+            lv = bm["levels"]
+            s += f" · 큰 파동 {bm.get('retrace_pct', '—')}% 회복 (⅓ ${lv.get('r33', 0):,.0f} · ½ ${lv.get('r50', 0):,.0f})"
+        lines.append(s)
+    mom = cb.get("momentum") or []
+    if mom:
+        lines.append("  모멘텀 연속: " + " · ".join(f"{r.get('symbol')} +{r.get('streak')}일" for r in mom[:5]))
+    return "\n".join(lines)
+
+
 def verdict(gate_open, grade, kospi):
     """한 줄 해석 — 규칙 기반(게이트 등급 + 반등 단계)."""
     if gate_open is None:
@@ -168,7 +188,7 @@ def build_message(mb, fs, mn, sp, now):
     idx = (mb.get("index") or {})
     parts = [f"🌆 저녁 시장 보고 — {mb.get('as_of', '')} 종가 기준 ({now.strftime('%m-%d %H:%M')} 발송)", gb,
              index_block("코스피", idx.get("KOSPI")), index_block("코스닥", idx.get("KOSDAQ")),
-             flow_block(fs), minervini_block(mn), short_block(sp, now), verdict(gate_open, grade, idx.get("KOSPI")),
+             flow_block(fs), minervini_block(mn), short_block(sp, now), crypto_block(L("crypto_breadth")), verdict(gate_open, grade, idx.get("KOSPI")),
              "※ 수급·스크리너는 보조 신호이며 매수 추천이 아닙니다 · 대시보드 한국 시장 메뉴에서 종목별 차트 확인"]
     return "\n\n".join(p for p in parts if p)
 
