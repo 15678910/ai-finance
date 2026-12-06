@@ -9598,12 +9598,13 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
   }
 
   // ── 🪙 암호화폐 시장폭 게이트 — crypto_breadth.json (CoinGecko 상위 100 · 20/50/200일선 폭 · BTC/ETH 반등 기준선 · 모멘텀 연속) ──
-  window.__cbTab = window.__cbTab || 'momentum';
+  window.__cbTab = window.__cbTab || 'all';     // 기본 탭 = 전체(시총순) — 약세장에서는 모멘텀 탭이 비어 BTC·ETH 가 안 보였다 (2026-12-06)
   window.__cbSetTab = function (t) { window.__cbTab = t; if (window.__cbData) { try { renderCryptoBreadth(window.__cbData); } catch (e) { } } };
   function renderCryptoBreadth(d) {
     if (!d || !d.breadth) return;
     window.__cbData = d;
-    const tab = window.__cbTab || 'momentum';
+    const tab = window.__cbTab || 'all';
+    const deferred = (d.counts || {}).deferred || 0;          // 시간 예산에 밀려 일봉을 못 받은 코인 수 (게이트 카드·표 둘 다 표시)
     const g = d.gate || {}, br = d.breadth || {}, open = g.open;
     const gc = open === true ? '#22c55e' : open === false ? '#f87171' : '#94a3b8';
     const gl = open === true ? '열림' : open === false ? '차단' : '판단 불가';
@@ -9628,7 +9629,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
         <div style="font-size:1.6rem;font-weight:900;color:${gc};">🚦 ${gl}</div>
         <div><div style="font-size:1.05rem;font-weight:800;font-family:var(--font-mono);color:var(--text-bright);">${d.score == null ? '—' : d.score + '점'} <span style="font-size:0.7rem;color:${gc};">${h(d.grade || '')}</span></div>
           <div style="font-size:0.56rem;color:var(--text-muted);">${h(g.reason || '')}</div></div>
-        <div style="margin-left:auto;font-size:0.54rem;color:var(--text-muted);text-align:right;">기준일 ${h(d.as_of || '')} (UTC)<br>${h((d.universe || {}).basis || '')} · ${(d.universe || {}).with_history || 0}개</div>
+        <div style="margin-left:auto;font-size:0.54rem;color:var(--text-muted);text-align:right;">기준일 ${h(d.as_of || '')} (UTC)<br>${h((d.universe || {}).basis || '')} · ${(d.universe || {}).with_history || 0}개${deferred ? `<br><span style="color:#fbbf24;">일봉 미수집 ${deferred}개 — 다음 실행에서 채움</span>` : ''}</div>
       </div>
       <div style="margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0;">
         ${bar('20일선 위', br.pct_above_20)}${bar('50일선 위', br.pct_above_50)}${bar('200일선 위', br.pct_above_200)}
@@ -9647,7 +9648,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
       below20: coins.filter(r => (r.d20 || 0) <= 0).sort((a, b) => (b.d20 || 0) - (a.d20 || 0)),
       all: coins,
     };
-    const tabs = [['momentum', `모멘텀 연속 ${(d.momentum || []).length}`], ['rs', 'BTC 대비 강세 15'], ['above20', `20일선 위 ${(d.counts || {}).above20 || 0}`], ['below20', `20일선 아래 ${(d.counts || {}).below20 || 0}`], ['all', `전체 ${coins.length}`]];
+    const tabs = [['all', `전체 ${coins.length} (시총순)`], ['momentum', `모멘텀 연속 ${(d.momentum || []).length}`], ['rs', 'BTC 대비 강세 15'], ['above20', `20일선 위 ${(d.counts || {}).above20 || 0}`], ['below20', `20일선 아래 ${(d.counts || {}).below20 || 0}`]];
     const tabBtn = ([k, lab]) => `<button onclick="__cbSetTab('${k}')" style="font-size:0.58rem;padding:3px 9px;border-radius:9px;border:1px solid ${tab === k ? '#f59e0b' : 'rgba(255,255,255,0.15)'};background:${tab === k ? 'rgba(245,158,11,0.15)' : 'transparent'};color:${tab === k ? '#f59e0b' : 'var(--text-muted)'};cursor:pointer;">${lab}</button>`;
     const rows = lists[tab].slice(0, 40);
     const trs = rows.map((r, i) => `<tr style="border-bottom:1px solid rgba(255,255,255,0.05);">
