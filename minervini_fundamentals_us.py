@@ -187,8 +187,8 @@ def collect(codes, cmap, state, now, get=_get, sleep=time.sleep, yf_fetch=fetch_
     for i, (code, name) in enumerate(codes, 1):
         ent = cache.get(code)
         fresh = ent and (datetime.strptime(today, "%Y-%m-%d") - datetime.strptime(ent.get("fetched", "2000-01-01"), "%Y-%m-%d")).days < CACHE_DAYS
-        if fresh and cmap and ent.get("source") != "sec":
-            fresh = False                                       # SEC 가 열렸으면 yfinance 로 받아 둔 캐시는 버리고 전체 이력으로 다시 받는다
+        if fresh and cmap and ent.get("source") != "sec" and not ent.get("sec_available"):
+            fresh = False                                       # SEC 가 막혀 있을 때 yfinance 로 받아 둔 캐시는 SEC 가 열리면 버리고 전체 이력으로 다시 받는다
         if not fresh:
             if clock() - t0 > budget_s:
                 deferred += 1
@@ -209,7 +209,7 @@ def collect(codes, cmap, state, now, get=_get, sleep=time.sleep, yf_fetch=fetch_
                         quarters = yf_fetch(code); source = "yfinance" if quarters else None
                     except Exception as e:
                         log(f"  [WARN] yfinance {code}: {str(e)[:80]}")
-                ent = {"fetched": today, "quarters": quarters[:10], "source": source}
+                ent = {"fetched": today, "quarters": quarters[:10], "source": source, "sec_available": bool(cmap)}
                 cache[code] = ent
         fund = score_fundamentals(ent.get("quarters") or [])
         if not ent.get("quarters") and deferred and not fresh:

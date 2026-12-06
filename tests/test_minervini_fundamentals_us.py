@@ -85,3 +85,17 @@ def test_user_agent_uses_secret_email_only_when_set(monkeypatch):
     assert "@" not in MU.user_agent()["User-Agent"] and not MU.sec_enabled()
     monkeypatch.setenv("SEC_CONTACT_EMAIL", " someone@example.com ")
     assert MU.user_agent()["User-Agent"] == "ai-finance-dashboard/1.0 (someone@example.com)" and MU.sec_enabled()
+
+
+def test_yf_cache_is_refetched_once_sec_becomes_available():
+    calls = []
+    def get(url, timeout=30):
+        calls.append(url); return json.dumps(_facts())
+    yf = lambda t: [{"q": "2026Q3", "year": 2026, "qn": 3, "rev": 10, "rev_prev": 8, "op": 2, "op_prev": 1, "ni": 1.5, "ni_prev": 1, "eps": 0.3, "eps_prev": 0.2, "ni_owner": None, "ni_owner_prev": None}]
+    state = {}
+    r1 = MU.collect([("AAPL", "Apple")], {}, state, NOW, get=get, sleep=lambda s: None, yf_fetch=yf, log=lambda *a: None)      # SEC 막힘(cmap 비어 있음)
+    assert r1["AAPL"]["source"] == "yfinance" and not calls
+    r2 = MU.collect([("AAPL", "Apple")], {"AAPL": "0000000001"}, state, NOW + timedelta(days=1), get=get, sleep=lambda s: None, yf_fetch=yf, log=lambda *a: None)
+    assert r2["AAPL"]["source"] == "sec" and len(calls) == 1                                                                    # 열리자마자 다시 받음
+    r3 = MU.collect([("AAPL", "Apple")], {"AAPL": "0000000001"}, state, NOW + timedelta(days=2), get=get, sleep=lambda s: None, yf_fetch=yf, log=lambda *a: None)
+    assert r3["AAPL"]["source"] == "sec" and len(calls) == 1                                                                    # 이후엔 캐시
