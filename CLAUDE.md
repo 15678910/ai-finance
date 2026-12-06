@@ -16,6 +16,9 @@ GitHub Pages 정적 대시보드(`docs/`). 수집기(`*.py`)가 `docs/*.json`을
 | 2026-11-16 | KRX 비밀번호 만료("패스워드 변경 필요") → 로컬 수집기 4개가 `KRX 로그인 거부`로 매일 중단 | 사용자가 krx.co.kr에서 변경 후 `KRX_PW` 재설정. Claude는 자격증명을 입력하지 않는다 |
 | 2026-11-16 | 비밀번호를 바꾼 뒤 확인 없이 전체 실행 + 단일 수집기 시험을 돌려 실패가 약 7번 쌓임 → KRX가 아이디/비밀번호 로그인을 잠금(카카오 로그인은 정상) | 자격증명을 바꾼 뒤에는 `python krx_login_check.py --registry`로 **한 번만** 확인하고 CD001일 때만 수집기를 돌린다. `.bat`은 이제 사전 점검 1회 후 실패하면 KRX 로그인 없이 진행하고 알린다 |
 | 2026-11-17 | 이전 세션이 "한국 시장 폭 지표가 없다"며 새 KRX 수집기를 제안했지만 `market_breadth.py`(시총 상위 800, GitHub Actions)가 이미 있었다 | 새 지표를 계획하기 전에 `grep -rli <주제> --include=*.py .`와 `docs/*.json`부터 확인한다 |
+| 2026-12-06 | 네이버 링크를 공용 함수 `extLink()`로 바꾸며 문자열을 전역 치환했더니 함수 자신의 본문까지 치환돼 무한 재귀 → 국내 종목 클릭이 전부 무반응(렌더 try/catch가 예외를 삼킴). 미국 종목만 확인하고 국내 클릭은 재확인하지 않음 | `docs/index.html` 전역 치환 뒤에는 헤드리스 브라우저로 **기존 경로(국내 종목 클릭)**까지 다시 확인한다. 렌더 함수의 `catch (e) {}`는 조용히 삼키므로 디버그 때는 `window.__dbgErr`에 담아 본다 |
+| 2026-12-06 | `python3 -m pytest … \| tail -1 && git commit …` 은 tail의 종료 코드(0)만 보므로 테스트가 실패해도 커밋·병합이 진행됨 (PR #50) | 병합 전 검사는 `set -o pipefail` 또는 파이프 없이 실행해 pytest 종료 코드를 그대로 본다 |
+| 2026-12-06 | 첫 실행이 긴 수집기(DART 900회·CoinGecko 100회)가 상태를 끝에서만 저장 → 작업 제한(25분)에 걸리면 받은 것 전부 유실 | 수집기는 시간 예산(`BUDGET_S`)·N건마다 `save_state`·`deferred` 카운트를 기본으로 둔다 (`minervini_fundamentals.py`·`crypto_breadth.py` 참고) |
 | 2026-11-16 | pykrx는 사용자 site-packages에 있어 `python -I`로는 안 보이고, import 시점에 이모지를 출력해 cp949 콘솔에서 죽는다 | `C:\Python313\python.exe` + `PYTHONIOENCODING=utf-8 PYTHONUTF8=1` |
 
 ## 로컬 전용 수집기
@@ -29,3 +32,4 @@ KRX·INDEXerGO는 GitHub 데이터센터 IP를 막는다. 아래는 작업 스�
 - [ ] `git status -sb`가 브랜치 위인가 (detached HEAD 아님)
 - [ ] `git rev-list --left-right --count origin/master...HEAD`가 `0 0`인가 (push 후)
 - [ ] 수정한 수집기를 실제로 실행해 JSON이 생성됐는가
+- [ ] 외부 API 비밀값: `TELEGRAM_FINANCE_*`, `DART_API_KEY`, `SEC_CONTACT_EMAIL`(SEC는 연락처 없는 User-Agent를 403으로 막음) — 저장소 Settings › Secrets, 코드에 적지 않는다
