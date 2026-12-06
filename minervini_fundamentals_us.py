@@ -37,7 +37,19 @@ OUTPUT_FILE = os.path.join(DOCS, "minervini_fundamentals_us.json")
 STATE_NAME = "minervini_fundamentals_us"
 SEC_TICKERS = "https://www.sec.gov/files/company_tickers.json"
 SEC_FACTS = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
-UA = {"User-Agent": "ai-finance-dashboard/1.0 (+https://github.com/15678910/ai-finance)", "Accept": "application/json"}
+# SEC 는 User-Agent 에 연락처 이메일이 없으면 403 으로 막는다(2026-12-06 확인). 이메일은 공개 저장소에 적지 않고
+# GitHub secret SEC_CONTACT_EMAIL 로 넣는다 — 없으면 SEC 를 부르지 않고 yfinance 폴백만 쓴다.
+def user_agent(email=None):
+    email = (email if email is not None else os.environ.get("SEC_CONTACT_EMAIL", "")).strip()
+    return {"User-Agent": f"ai-finance-dashboard/1.0 ({email})" if email else "ai-finance-dashboard/1.0 (+https://github.com/15678910/ai-finance)",
+            "Accept": "application/json", "Accept-Encoding": "identity"}
+
+
+def sec_enabled():
+    return bool(os.environ.get("SEC_CONTACT_EMAIL", "").strip())
+
+
+UA = user_agent()
 CALL_GAP = 0.15                      # SEC 권고: 초당 10회 이하
 CACHE_DAYS = 7
 MAX_STOCKS = 150
@@ -55,7 +67,7 @@ NOTE = ("SEC XBRL(companyfacts) 분기 손익 기반 이익 가속 점검 — �
 
 
 def _get(url, timeout=30):
-    return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout).read().decode("utf-8", "replace")
+    return urllib.request.urlopen(urllib.request.Request(url, headers=user_agent()), timeout=timeout).read().decode("utf-8", "replace")
 
 
 # ── 파싱 (순수) ───────────────────────────────────────────────────────────────
@@ -175,6 +187,8 @@ def collect(codes, cmap, state, now, get=_get, sleep=time.sleep, yf_fetch=fetch_
     for i, (code, name) in enumerate(codes, 1):
         ent = cache.get(code)
         fresh = ent and (datetime.strptime(today, "%Y-%m-%d") - datetime.strptime(ent.get("fetched", "2000-01-01"), "%Y-%m-%d")).days < CACHE_DAYS
+        if fresh and cmap and ent.get("source") != "sec":
+            fresh = False                                       # SEC 가 열렸으면 yfinance 로 받아 둔 캐시는 버리고 전체 이력으로 다시 받는다
         if not fresh:
             if clock() - t0 > budget_s:
                 deferred += 1
@@ -230,11 +244,14 @@ def main():
         return 0
     state = load_state(STATE_NAME)
     cmap = {}
-    try:
-        cmap = parse_ticker_map(json.loads(_get(SEC_TICKERS)))
-        state["ticker_map_n"] = len(cmap)
-    except Exception as e:
-        print(f"  [WARN] SEC 티커 목록 실패 — yfinance 폴백만 사용: {str(e)[:80]}")
+    if not sec_enabled():
+        print("  [INFO] SEC_CONTACT_EMAIL 미설정 — SEC 는 연락처 없는 요청을 403 으로 막으므로 yfinance 폴백만 사용 (가속 판정 자료 부족)")
+    else:
+        try:
+            cmap = parse_ticker_map(json.loads(_get(SEC_TICKERS)))
+            state["ticker_map_n"] = len(cmap)
+        except Exception as e:
+            print(f"  [WARN] SEC 티커 목록 실패 — yfinance 폴백만 사용: {str(e)[:80]}")
     results = collect(codes, cmap, state, now, save=lambda s: save_state(STATE_NAME, s))
     save_state(STATE_NAME, state)
     scored = [r for r in results.values() if r.get("score") is not None]
@@ -242,7 +259,7 @@ def main():
     out = {"generated_at": now.strftime("%Y-%m-%d %H:%M:%S KST"), "as_of": mn.get("as_of"), "market": "미국",
            "counts": {"candidates": len(codes), "scored": len(scored), "passed": sum(1 for r in scored if r.get("passed")),
                       "calls": state.get("calls_last_run", 0), "deferred": state.get("deferred_last_run", 0), "sec_fail": state.get("sec_fail_last_run", 0), "source": src},
-           "stocks": results, "docs": DOC, "note": NOTE}
+           "sec_enabled": sec_enabled() and bool(cmap), "stocks": results, "docs": DOC, "note": NOTE}
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     c = out["counts"]

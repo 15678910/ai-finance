@@ -78,3 +78,10 @@ def test_collect_cache_sec_then_fallback_and_budget():
     res3 = MU.collect([("A", "a"), ("B", "b"), ("C", "c")], {"A": "0000000001", "B": "0000000001", "C": "0000000001"}, state3, NOW,
                       get=get, sleep=lambda s: t.__setitem__(0, t[0] + 100), yf_fetch=yf_fetch, budget_s=150, clock=lambda: t[0], log=lambda *a: None)
     assert state3["deferred_last_run"] >= 1 and res3["A"]["score"] is not None
+
+
+def test_user_agent_uses_secret_email_only_when_set(monkeypatch):
+    monkeypatch.delenv("SEC_CONTACT_EMAIL", raising=False)
+    assert "@" not in MU.user_agent()["User-Agent"] and not MU.sec_enabled()
+    monkeypatch.setenv("SEC_CONTACT_EMAIL", " someone@example.com ")
+    assert MU.user_agent()["User-Agent"] == "ai-finance-dashboard/1.0 (someone@example.com)" and MU.sec_enabled()
