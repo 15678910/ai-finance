@@ -77,6 +77,40 @@ def breadth_divergence(mb, today):
     return out
 
 
+def crypto_section(bs, fg, mct):
+    """₿ 암호화폐 블록 — bitcoin_standard.json(BTC·도미넌스·스테이블코인·ETF)·fear_greed.json·market_cap_tracker.json(전체 시총).
+    암호화폐는 주말에도 움직이므로 브리핑에 매일 넣는다. 데이터가 하나도 없으면 ''."""
+    btc = (bs or {}).get("btc") or {}
+    dom = (bs or {}).get("dominance") or {}
+    stb = (bs or {}).get("stablecoins") or {}
+    etf = (bs or {}).get("etf_flow") or {}
+    cr = (fg or {}).get("crypto") or {}
+    card = next((c for c in ((mct or {}).get("cards") or []) if c.get("key") == "crypto"), {})
+    lines = []
+    if btc.get("current") is not None:
+        ma = "" if btc.get("above_ma200") is None else (" · 200일선 위" if btc.get("above_ma200") else f" · 200일선({btc.get('ma200'):,.0f}) 아래")
+        lines.append(f"  BTC ${btc['current']:,.0f} 1일 {pct(btc.get('change_1d'))} · 1주 {pct(btc.get('change_1w'))} · 1개월 {pct(btc.get('change_1m'))}{ma}")
+    if card.get("value_krw_t") is not None:
+        lines.append(f"  전체 시총 {card['value_krw_t']:,.0f}조원 (${card.get('value_usd_t', 0):.2f}T) 1일 {pct(card.get('chg_1d_pct'))}")
+    elif dom.get("total_market_cap_billion") is not None:
+        lines.append(f"  전체 시총 ${dom['total_market_cap_billion'] / 1000:.2f}T")
+    if dom.get("btc_dominance_pct") is not None:
+        lines.append(f"  BTC 도미넌스 {dom['btc_dominance_pct']:.1f}% · ETH {dom.get('eth_dominance_pct', 0):.1f}%")
+    usdt, usdc = stb.get("tether") or {}, stb.get("usd-coin") or {}
+    if usdt.get("market_cap_billion") is not None:
+        tot = usdt["market_cap_billion"] + (usdc.get("market_cap_billion") or 0)
+        lines.append(f"  스테이블코인 USDT+USDC ${tot:,.0f}B (USDT 24h {pct(usdt.get('change_24h_pct'))}) — 늘면 대기 매수력, 줄면 이탈")
+    if etf.get("signals"):
+        lines.append(f"  현물 ETF {etf.get('level', '')}: {' · '.join(etf['signals'][:2])}")
+    if cr.get("value") is not None:
+        lines.append(f"  크립토 공포탐욕 {cr['value']} ({cr.get('rating', '')}) · 어제 {cr.get('yesterday', '—')} · 1주 전 {cr.get('week', '—')}")
+    for a in ((bs or {}).get("alerts") or [])[:2]:
+        lines.append(f"  ⚠️ {a if isinstance(a, str) else a.get('text') or a.get('message') or ''}")
+    if not lines:
+        return ""
+    return "₿ 암호화폐 (24시간 시장 · 주말 포함)\n" + "\n".join(lines)
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         try:
@@ -176,6 +210,11 @@ def main():
         lines.append(f"  美 공포탐욕 {us['score']:.0f} ({us.get('rating', '')}) · 크립토 {cr.get('value', '—')} ({cr.get('rating', '')})")
     if lines:
         S.append("😱 시장 심리\n" + "\n".join(lines))
+
+    # ── 암호화폐 (2026-12-06 추가: 심리 한 줄뿐이었다 — BTC·시총·도미넌스·스테이블코인·ETF 흐름을 한 블록으로) ──
+    cs = crypto_section(L("bitcoin_standard"), fg, L("market_cap_tracker"))
+    if cs:
+        S.append(cs)
 
     # ── 글로벌 매크로 ──
     # 지금까지 브리핑은 '한국 증시'에만 붙어 있었다. 그런데 국내 시초가를 흔드는 것은
