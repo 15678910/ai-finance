@@ -110,3 +110,33 @@ def test_collect_uses_cache_and_retries_missing_after_week(monkeypatch):
     MF.collect("k", [("000001", "가속주")], {"000001": "00000001"}, state, later, get=fake_get, sleep=lambda s: None)
     assert len(calls) == n1 + 2                                           # 결측 보고서만 재시도
     assert MF.candidate_codes({"setups": [{"code": "A", "name": "a"}], "near": [{"code": "A"}, {"code": "B", "name": "b"}]}) == [("A", "a"), ("B", "b")]
+
+
+def test_collect_respects_time_budget_and_saves_periodically():
+    calls, saves = [], []
+    def fake_get(url, timeout=25):
+        calls.append(url)
+        import re as _re
+        m = _re.search(r"bsns_year=(\d+)&reprt_code=(\d+)&fs_div=(\w+)", url)
+        y, rc, fs = int(m.group(1)), m.group(2), m.group(3)
+        if (y, rc) == (2026, "11014") or fs == "OFS":
+            return json.dumps({"status": "013"}).encode()
+        return json.dumps({"status": "000", "list": ACCEL[(y, rc)]["rows"]}).encode()
+    t = [0.0]
+    def clock():
+        return t[0]
+    def sleep(s):
+        t[0] += 10.0                                                      # 호출마다 10초 흐른다고 치면
+    codes = [(f"{i:06d}", f"종목{i}") for i in range(1, 31)]
+    cmap = {c: f"{i:08d}" for i, (c, _) in enumerate(codes, 1)}
+    state = {}
+    res = MF.collect("k", codes, cmap, state, NOW, get=fake_get, sleep=sleep, budget_s=100, save=lambda s: saves.append(len(s["reports"])), clock=clock)
+    fetched = [c for c, r in res.items() if r.get("score") is not None]
+    deferred = [c for c, r in res.items() if r.get("score") is None and "예산" in (r.get("reason") or "")]
+    assert 1 <= len(fetched) <= 3 and len(deferred) >= 25 and state["deferred_last_run"] > 0   # 예산 100초 → 한두 종목만 받고 나머지는 미룸
+    assert saves and saves[-1] >= 1                                       # 중간 저장이 호출됐다
+    # 다음 실행: 받아 둔 종목은 캐시로 바로 채점, 나머지를 이어서 받는다
+    n = len(calls)
+    t[0] = 0.0
+    res2 = MF.collect("k", codes, cmap, state, NOW, get=fake_get, sleep=sleep, budget_s=100, clock=clock)
+    assert len([c for c, r in res2.items() if r.get("score") is not None]) > len(fetched) and len(calls) > n

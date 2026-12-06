@@ -281,18 +281,26 @@ def candidate_codes(mn, limit=MAX_STOCKS):
     return out[:limit]
 
 
-def collect(key, codes, cmap, state, now, get=_get, sleep=time.sleep):
-    """종목별 보고서 수집(캐시 사용) → {code: {name, corp, fs_div, quarters, fund}}. state['reports'][corp][f'{year}-{reprt}'] 에 파싱 결과 캐시."""
+BUDGET_S = 12 * 60                   # 한 실행에서 DART 를 부르는 시간 상한 — 워크플로 작업 제한(25분) 안에 끝나야 캐시가 저장된다
+SAVE_EVERY = 10                      # 종목 10개마다 상태 저장 (중간에 끊겨도 받은 보고서는 남긴다)
+
+
+def collect(key, codes, cmap, state, now, get=_get, sleep=time.sleep, budget_s=BUDGET_S, save=None, clock=time.monotonic):
+    """종목별 보고서 수집(캐시 사용) → {code: {name, corp, fs_div, quarters, fund}}. state['reports'][corp][f'{year}-{reprt}'] 에 파싱 결과 캐시.
+    budget_s 를 넘기면 남은 종목은 캐시에 있는 보고서만으로 채점하고(없으면 '이번 실행 미수집'), 다음 실행이 이어서 받는다.
+    2026-12-06 첫 실행이 25분 제한에 걸려 죽을 뻔했다 — 상태를 끝에서만 저장했다면 900회 호출이 전부 날아갔을 것."""
     cache = state.setdefault("reports", {})
     misses = state.setdefault("missing", {})                 # 못 받은 보고서는 날짜를 적어 두고 7일 뒤 재시도
-    results, calls = {}, 0
+    results, calls, deferred = {}, 0, 0
     today = now.strftime("%Y-%m-%d")
-    for code, name in codes:
+    t0 = clock()
+    for i, (code, name) in enumerate(codes, 1):
         corp = cmap.get(code)
         if not corp:
             results[code] = {"name": name, "error": "DART 고유번호 없음"}
             continue
         reports = {}
+        over_budget = clock() - t0 > budget_s
         for (year, reprt) in expected_reports(now):
             ck = f"{year}-{reprt}"
             cc = cache.setdefault(corp, {})
@@ -301,6 +309,9 @@ def collect(key, codes, cmap, state, now, get=_get, sleep=time.sleep):
                 continue
             last_miss = misses.get(f"{corp}:{ck}")
             if last_miss and (datetime.strptime(today, "%Y-%m-%d") - datetime.strptime(last_miss, "%Y-%m-%d")).days < 7:
+                continue
+            if over_budget:
+                deferred += 1
                 continue
             rep = fetch_report(key, corp, year, reprt, get=get)
             calls += 1
@@ -315,9 +326,14 @@ def collect(key, codes, cmap, state, now, get=_get, sleep=time.sleep):
                 misses[f"{corp}:{ck}"] = today
         quarters = build_quarters(reports)
         fund = score_fundamentals(quarters)
+        if not quarters and over_budget:
+            fund["reason"] = "이번 실행 시간 예산 초과 — 다음 실행에서 수집"
         fs = next((p.get("fs_div") for p in reports.values() if p), None)
         results[code] = {"name": name, "corp": corp, "fs_div": fs, "quarters": quarters[:6], **fund}
+        if save and i % SAVE_EVERY == 0:
+            save(state)
     state["calls_last_run"] = calls
+    state["deferred_last_run"] = deferred
     return results
 
 
@@ -349,7 +365,7 @@ def main():
         return 1
     state = load_state(STATE_NAME)
     try:
-        results = collect(key, codes, cmap, state, now)
+        results = collect(key, codes, cmap, state, now, save=lambda s: save_state(STATE_NAME, s))
     except RuntimeError as e:
         print(f"[ERROR] {e} — 지금까지 캐시만 저장")
         save_state(STATE_NAME, state)
@@ -359,13 +375,13 @@ def main():
     out = {
         "generated_at": now.strftime("%Y-%m-%d %H:%M:%S KST"), "as_of": mn.get("as_of"),
         "counts": {"candidates": len(codes), "scored": len(scored), "passed": sum(1 for r in scored if r.get("passed")),
-                   "calls": state.get("calls_last_run", 0)},
+                   "calls": state.get("calls_last_run", 0), "deferred": state.get("deferred_last_run", 0)},
         "stocks": results, "docs": DOC, "note": NOTE,
     }
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     c = out["counts"]
-    print(f"[OK] {OUTPUT_FILE}  (후보 {c['candidates']} · 채점 {c['scored']} · 통과 {c['passed']} · DART 호출 {c['calls']})")
+    print(f"[OK] {OUTPUT_FILE}  (후보 {c['candidates']} · 채점 {c['scored']} · 통과 {c['passed']} · DART 호출 {c['calls']} · 예산 초과로 미룸 {c['deferred']}건)")
     for code, r in results.items():
         if r.get("passed"):
             print(f"    ✅ {r['name']} {r['score']}점 · {r.get('latest_q')} · {' / '.join(ch['value'] for ch in r['checks'][:3])}")
