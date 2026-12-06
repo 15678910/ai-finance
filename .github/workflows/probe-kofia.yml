@@ -1,0 +1,21 @@
+name: Probe KOFIA reachability
+
+# 일회성 점검: GitHub 데이터센터 IP 에서 KOFIA(금융투자협회) 통계 포털에 닿는지. 결과는 로그로만 확인, 커밋 없음.
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe freesis.kofia.or.kr
+        run: |
+          for u in "https://freesis.kofia.or.kr/" "https://freesis.kofia.or.kr/meta/getMetaDataList.do" "https://www.kofia.or.kr/" "https://seibro.or.kr/"; do
+            code=$(curl -s -o /tmp/body -w "%{http_code}" -m 20 -A "Mozilla/5.0" "$u" || echo "ERR")
+            echo "$code  $u  ($(wc -c < /tmp/body 2>/dev/null || echo 0) bytes)"
+          done
+          echo "--- POST meta (대차거래 통계 메뉴 추정) ---"
+          curl -s -m 20 -A "Mozilla/5.0" -H "Content-Type: application/json" -X POST "https://freesis.kofia.or.kr/meta/getMetaDataList.do" \
+            -d '{"dmSearch":{"OBJ_NM":"STATSCU0100000060BO","tmpV40":"1000000","tmpV41":"1"}}' -o /tmp/post -w "POST %{http_code}\n" || echo "POST ERR"
+          head -c 400 /tmp/post; echo

@@ -243,3 +243,16 @@ def test_screener_main_end_to_end(monkeypatch, tmp_path):
     monkeypatch.setattr(F, "fetch_naver_flow", lambda code: [])
     os.remove(tmp_path / "fs.json")
     assert F.main() == 1 and not (tmp_path / "fs.json").exists()
+
+
+def test_bounce_completed_when_retrace_far_above_prev_high():
+    MB = __import__("market_breadth")
+    # 100 → 80 (−20%) → 저점 뒤 130 까지 상승: 회복률 250% → 끝난 파동
+    closes = [100.0] * 5 + [100 - 2 * i for i in range(1, 11)] + [80 + 2.5 * i for i in range(1, 21)]
+    dates = [f"2026-{1 + i // 28:02d}-{1 + i % 28:02d}" for i in range(len(closes))]
+    b = MB.bounce_analysis(closes, dates, threshold=0.08)
+    assert b["completed"] is True and b["retrace_pct"] > 150 and "반등 단계 종료" in b["stage"]
+    # 100~150% 는 '직전 고점 돌파' 단계로 남는다
+    closes2 = [100.0] * 5 + [100 - 2 * i for i in range(1, 11)] + [80 + 1.2 * i for i in range(1, 21)]
+    b2 = MB.bounce_analysis(closes2, dates, threshold=0.08)
+    assert b2["completed"] is False and 100 <= b2["retrace_pct"] < 150 and "직전 고점 돌파" in b2["stage"]
