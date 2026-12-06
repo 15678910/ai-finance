@@ -39,6 +39,7 @@ MIN_COVERAGE = 0.5
 INDEX_PROXY = {"KOSPI": ("^KS11", "069500.KS"), "KOSDAQ": ("^KQ11", "229200.KS")}   # (지수, 거래량 대용 ETF)
 MAX_HISTORY = 400
 DIST_DAY_WARN = 6
+COMPLETED_RETRACE = 150.0     # 반등 회복률이 이 이상이면 "끝난 파동" — 2026-12-06 S&P 500 큰 파동이 211% 로 오래된 스윙을 가리켰다
 
 
 # ====================================================================
@@ -137,13 +138,18 @@ def bounce_analysis(closes, dates, volumes=None, threshold=0.08):
         reb = [v for v in volumes[lo_i + 1:] if v > 0]
         if dec and reb:
             vol_ratio = round((sum(reb) / len(reb)) / (sum(dec) / len(dec)), 2)
-    if retrace < 33.3:
+    completed = retrace >= COMPLETED_RETRACE                    # 직전 하락폭을 한참 넘어 올라감 — 이 기준선은 끝난 파동이다
+    if completed:
+        stage = "직전 하락을 모두 되찾고 더 올라감 — 반등 단계 종료 (새 하락이 생기면 기준선을 다시 계산)"
+    elif retrace >= 100:
+        stage = "직전 고점 돌파 — 추세 전환 후보 (되돌림 없이 유지되는지 확인)"
+    elif retrace < 33.3:
         stage = "초기 반등 — 직전 하락폭의 1/3 미만 회복"
     elif retrace < 66.7:
         stage = "보통의 반등 범위(1/3~2/3) — 데드캣 가능성 상존, 2/3 회복·거래량·FTD 확인 전까지 추세 전환으로 보지 않음"
     else:
         stage = "직전 하락의 2/3 이상 회복 — 추세 전환 후보 (직전 고점 돌파가 확인)"
-    return {"major_high": round(major[1], 2), "major_high_date": dates[major[0]],
+    return {"completed": completed, "major_high": round(major[1], 2), "major_high_date": dates[major[0]],
             "prev_high": round(hi_p, 2), "prev_high_date": dates[hi_i], "low": round(lo_p, 2), "low_date": dates[lo_i],
             "close": round(c, 2), "retrace_pct": round(retrace, 1), "levels": levels, "rebound_vol_ratio": vol_ratio,
             "days_since_low": len(closes) - 1 - lo_i, "broke_low": c < lo_p, "stage": stage,

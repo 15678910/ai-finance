@@ -73,3 +73,11 @@ def test_main_sends_once_per_as_of(monkeypatch, tmp_path):
     assert ER.main() == 0 and len(sent) == 1                                   # 같은 기준일 → 건너뜀
     monkeypatch.setattr(sys, "argv", ["evening_report.py", "--force"])
     assert ER.main() == 0 and len(sent) == 2
+
+
+def test_short_block_collapses_when_local_summary_already_sent():
+    full = ER.short_block(SP, NOW)
+    assert "▼ 명신산업" in full
+    one = ER.short_block(SP, NOW, sent_asof="2026-12-03")
+    assert one.startswith("🩳 공매도 (거래 2026-12-03): 압력 상승 20 · 숏커버 후보 41") and "▼" not in one and "18:30 공매도 요약 참조" in one
+    assert "▼ 명신산업" in ER.short_block(SP, NOW, sent_asof="2026-12-02")                 # 다른 기준일이면 전체

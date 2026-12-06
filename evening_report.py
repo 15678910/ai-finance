@@ -118,10 +118,13 @@ def minervini_block(mn):
     return "\n".join(lines)
 
 
-def short_block(sp, now):
-    """🩳 공매도 압력·숏커버 — 로컬 PC 수집본이 2일 이내일 때만."""
+def short_block(sp, now, sent_asof=None):
+    """🩳 공매도 압력·숏커버 — 로컬 PC 수집본이 2일 이내일 때만. 같은 기준일의 요약이 로컬(18:30)에서 이미 텔레그램으로 나갔으면 한 줄로 줄인다."""
     if not sp or not sp.get("counts"):
         return ""
+    if sent_asof and sent_asof == sp.get("asof_volume"):
+        c = sp["counts"]
+        return f"🩳 공매도 (거래 {sp.get('asof_volume', '')}): 압력 상승 {c.get('pressure', 0)} · 숏커버 후보 {c.get('cover', 0)} — 종목은 18:30 공매도 요약 참조"
     try:
         gen = datetime.strptime(sp.get("generated_at", "")[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=KST)
         if now - gen > timedelta(hours=48):
@@ -188,7 +191,7 @@ def build_message(mb, fs, mn, sp, now):
     idx = (mb.get("index") or {})
     parts = [f"🌆 저녁 시장 보고 — {mb.get('as_of', '')} 종가 기준 ({now.strftime('%m-%d %H:%M')} 발송)", gb,
              index_block("코스피", idx.get("KOSPI")), index_block("코스닥", idx.get("KOSDAQ")),
-             flow_block(fs), minervini_block(mn), short_block(sp, now), crypto_block(L("crypto_breadth")), verdict(gate_open, grade, idx.get("KOSPI")),
+             flow_block(fs), minervini_block(mn), short_block(sp, now, (L("short_pressure_state") or {}).get("telegram_asof")), crypto_block(L("crypto_breadth")), verdict(gate_open, grade, idx.get("KOSPI")),
              "※ 수급·스크리너는 보조 신호이며 매수 추천이 아닙니다 · 대시보드 한국 시장 메뉴에서 종목별 차트 확인"]
     return "\n\n".join(p for p in parts if p)
 
