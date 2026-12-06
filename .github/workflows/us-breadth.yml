@@ -49,12 +49,20 @@ jobs:
         run: |
           python minervini_screener.py --market us
 
+      # 미너비니 펀더멘털(미국) — SEC XBRL 분기 손익(키 없음) → 이익 가속 점수. 후보 종목만, 7일 캐시.
+      - name: Run Minervini fundamentals (US, SEC)
+        if: always()
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          python minervini_fundamentals_us.py
+
       - name: Commit results
         if: always()
         run: |
           git config user.name "GitHub Actions Bot"
           git config user.email "actions@github.com"
-          git add docs/us_breadth.json docs/us_breadth_state.json docs/us_stock_charts.json docs/minervini_us.json 2>/dev/null || true
+          git add docs/us_breadth.json docs/us_breadth_state.json docs/us_stock_charts.json docs/minervini_us.json docs/minervini_fundamentals_us.json docs/minervini_fundamentals_us_state.json 2>/dev/null || true
           if git diff --cached --quiet 2>/dev/null; then
             echo "No changes"
             exit 0

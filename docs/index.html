@@ -10043,11 +10043,12 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
       return `<br>원금 ${Math.round(principal).toLocaleString()}원 기준 1% 리스크 ${Math.round(risk).toLocaleString()}원 → <b style="color:var(--text-bright);">${qty.toLocaleString()}주</b> (매수금 ${Math.round(amt).toLocaleString()}원 · 원금의 ${(amt / principal * 100).toFixed(1)}%)${amt / principal > 0.25 ? ' <span style="color:#fbbf24;">— 한 종목 25% 초과, 분할 권고</span>' : ''}`;
     };
     // ── 펀더멘털(DART 분기 이익 가속): minervini_fundamentals.json — 후보 종목만 채점, 없으면 '—'
-    const fund = (!usMode && window.__mnFund && window.__mnFund.stocks) || {};
-    const fundLoaded = usMode ? false : !!window.__mnFund;
+    const fundSrc = usMode ? window.__mnFundUs : window.__mnFund;      // 국내 DART · 미국 SEC — 같은 스키마
+    const fund = (fundSrc && fundSrc.stocks) || {};
+    const fundLoaded = !!fundSrc;
     const fundCell = code => {
       const f = fund[code];
-      if (!f || f.score == null) return `<span style="color:var(--text-muted);" title="${usMode ? '미국 종목은 DART 펀더멘털 미제공' : f && f.error ? h(f.error) : fundLoaded ? '후보 종목이 아니거나 DART 분기 데이터 없음' : 'DART 데이터 로드 전'}">—</span>`;
+      if (!f || f.score == null) return `<span style="color:var(--text-muted);" title="${f && f.error ? h(f.error) : f && f.reason ? h(f.reason) : fundLoaded ? (usMode ? '후보 종목이 아니거나 SEC 분기 데이터 없음' : '후보 종목이 아니거나 DART 분기 데이터 없음') : (usMode ? 'SEC 데이터 로드 전 (첫 실행 뒤 표시)' : 'DART 데이터 로드 전')}">—</span>`;
       const col = f.passed ? '#22c55e' : f.score >= 3 ? '#fbbf24' : '#f87171';
       const g0 = (f.growth || [])[0];
       const gtxt = g0 === 'turn' ? '흑전' : g0 === 'loss' ? '적자' : typeof g0 === 'number' ? (g0 >= 0 ? '+' : '') + Math.round(g0) + '%' : '—';
@@ -10055,16 +10056,18 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
     };
     const fundDetail = code => {
       const f = fund[code];
-      if (!f || f.score == null) return `<div style="color:var(--text-muted);">${usMode ? '미국 종목은 DART(한국 공시) 기반 펀더멘털을 제공하지 않습니다' : f && f.error ? h(f.error) : fundLoaded ? '후보 종목이 아니거나 DART 분기보고서가 아직 없음 (분기 말 + 45일 뒤 제출)' : 'DART 데이터 로드 전'}</div>`;
-      const fmtB = v => v == null ? '—' : (Math.abs(v) >= 1e12 ? (v / 1e12).toFixed(2) + '조' : Math.abs(v) >= 1e8 ? Math.round(v / 1e8).toLocaleString() + '억' : Math.round(v).toLocaleString());
+      if (!f || f.score == null) return `<div style="color:var(--text-muted);">${f && f.error ? h(f.error) : f && f.reason ? h(f.reason) : fundLoaded ? (usMode ? '후보 종목이 아니거나 SEC 분기 자료 없음 (10-Q 제출은 분기 말 + 40~45일)' : '후보 종목이 아니거나 DART 분기보고서가 아직 없음 (분기 말 + 45일 뒤 제출)') : (usMode ? 'SEC 데이터 로드 전' : 'DART 데이터 로드 전')}</div>`;
+      const fmtB = v => v == null ? '—' : usMode
+        ? (Math.abs(v) >= 1e9 ? '$' + (v / 1e9).toFixed(2) + 'B' : Math.abs(v) >= 1e6 ? '$' + (v / 1e6).toFixed(0) + 'M' : '$' + Math.round(v).toLocaleString())
+        : (Math.abs(v) >= 1e12 ? (v / 1e12).toFixed(2) + '조' : Math.abs(v) >= 1e8 ? Math.round(v / 1e8).toLocaleString() + '억' : Math.round(v).toLocaleString());
       const yoyTxt = (c, p) => { if (c == null || p == null) return '—'; if (c <= 0) return '<span style="color:#f87171;">적자</span>'; if (p <= 0) return '<span style="color:#22c55e;">흑전</span>'; const g = (c / p - 1) * 100; return `<span style="color:${g >= 0 ? '#22c55e' : '#f87171'};">${g >= 0 ? '+' : ''}${g.toFixed(0)}%</span>`; };
       const pk = f.profit_key || 'ni';
       const qrows = (f.quarters || []).slice(0, 6).map(q => `<tr><td style="padding:2px 5px;color:var(--text-bright);">${h(q.q)}</td>
           <td style="padding:2px 5px;text-align:right;">${fmtB(q.rev)} ${yoyTxt(q.rev, q.rev_prev)}</td>
           <td style="padding:2px 5px;text-align:right;">${fmtB(q.op)} ${yoyTxt(q.op, q.op_prev)}</td>
-          <td style="padding:2px 5px;text-align:right;">${pk === 'eps' ? (q.eps == null ? '—' : Math.round(q.eps).toLocaleString() + '원') : fmtB(q[pk])} ${yoyTxt(q[pk], q[pk + '_prev'])}</td>
+          <td style="padding:2px 5px;text-align:right;">${pk === 'eps' ? (q.eps == null ? '—' : usMode ? '$' + Number(q.eps).toFixed(2) : Math.round(q.eps).toLocaleString() + '원') : fmtB(q[pk])} ${yoyTxt(q[pk], q[pk + '_prev'])}</td>
           <td style="padding:2px 5px;text-align:right;color:var(--text-muted);">${q.op != null && q.rev ? (q.op / q.rev * 100).toFixed(1) + '%' : '—'}</td></tr>`).join('');
-      return `<div style="color:${f.passed ? '#22c55e' : '#fbbf24'};margin-bottom:3px;">${f.passed ? '✅ 통과' : '⚠️ 미달'} ${f.score}/5 · 기준 ${h(f.latest_q || '')} · ${f.fs_div === 'OFS' ? '별도' : '연결'} 재무제표</div>
+      return `<div style="color:${f.passed ? '#22c55e' : '#fbbf24'};margin-bottom:3px;">${f.passed ? '✅ 통과' : '⚠️ 미달'} ${f.score}/5 · 기준 ${h(f.latest_q || '')} · ${usMode ? (f.source === 'yfinance' ? 'yfinance (최근 4~5분기)' : 'SEC XBRL') : (f.fs_div === 'OFS' ? '별도' : '연결') + ' 재무제표'}</div>
         ${(f.checks || []).map(c => `<div style="color:${c.ok ? 'var(--text)' : 'var(--text-muted)'};">${c.ok ? '✅' : '❌'} ${h(c.label)} <span style="font-family:var(--font-mono);color:${c.ok ? '#22c55e' : '#f87171'};">${h(c.value)}</span></div>`).join('')}
         <div style="overflow-x:auto;margin-top:5px;"><table style="border-collapse:collapse;font-size:0.54rem;font-family:var(--font-mono);min-width:420px;">
           <thead><tr style="color:var(--text-muted);border-bottom:1px solid rgba(255,255,255,0.12);">${['분기', '매출 (YoY)', '영업이익 (YoY)', (pk === 'eps' ? 'EPS' : pk === 'ni_owner' ? '지배주주 순이익' : '순이익') + ' (YoY)', 'OPM'].map((t, i) => `<th style="padding:2px 5px;text-align:${i ? 'right' : 'left'};font-weight:500;">${t}</th>`).join('')}</tr></thead>
@@ -10094,7 +10097,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
               <div style="color:var(--text-bright);font-weight:700;margin:6px 0 3px;">리스크 제안</div>
               <div style="color:var(--text-muted);">피벗 <b style="color:#22d3ee;">${num(v.pivot)}</b> · 손절 <b style="color:#f87171;">${num(v.stop)}</b> (피벗 대비 -${v.risk_pct == null ? '—' : v.risk_pct.toFixed(1)}%) · 목표(2R) <b style="color:#22c55e;">${num(v.target_2r)}</b><br>
                 계좌 1% 리스크 기준 수량 = 계좌 × 0.01 ÷ (${num(v.pivot)} − ${num(v.stop)})${sizing(v)}${v.risk_pct != null && v.risk_pct > 8 ? '<br><span style="color:#fbbf24;">손절폭이 8%를 넘음 — 셋업이 느슨함</span>' : ''}</div>
-              <div style="color:var(--text-bright);font-weight:700;margin:6px 0 3px;">펀더멘털 — 분기 이익 가속 <span style="font-weight:400;color:var(--text-muted);">(DART 분기보고서)</span></div>
+              <div style="color:var(--text-bright);font-weight:700;margin:6px 0 3px;">펀더멘털 — 분기 이익 가속 <span style="font-weight:400;color:var(--text-muted);">(${usMode ? 'SEC 10-Q/10-K' : 'DART 분기보고서'})</span></div>
               ${fundDetail(x.code)}
               <div style="color:var(--text-bright);font-weight:700;margin:6px 0 3px;">교차 확인 <span style="font-weight:400;color:var(--text-muted);">(공매도 스크리너 · 수급 연속)</span></div>
               ${xref(x.code).length ? xref(x.code).map(b => `<div style="color:${b.col};">${b.icon} ${h(b.text)}</div>`).join('') : `<div style="color:var(--text-muted);">${usMode ? '미국 종목은 공매도·수급 교차를 제공하지 않습니다' : xrefLoaded ? '공매도 압력·숏커버 목록과 수급 연속 목록 어디에도 없음 (중립)' : '공매도·수급 데이터 로드 전'}</div>`}
@@ -10129,11 +10132,11 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
         ${blocked ? `<div style="font-size:0.6rem;color:#f87171;background:rgba(248,113,113,0.1);border-left:2px solid #f87171;padding:5px 9px;border-radius:4px;margin-bottom:6px;">시장폭 게이트 차단 중 — 미너비니 원칙상 약세장에서는 신규 진입하지 않습니다. 아래 목록은 관찰용(워치리스트)입니다.</div>` : ''}
         <div style="overflow-x:auto;${blocked ? 'opacity:0.6;' : ''}"><table style="width:100%;border-collapse:collapse;min-width:720px;">
           <thead><tr style="border-bottom:1px solid rgba(255,255,255,0.12);">
-            ${['#', '종목', '템플릿', '펀더', 'RS', 'VCP', '수축 (고점 대비 하락폭)', '베이스', '피벗', '피벗 대비', '손절 (리스크)'].map((t, i) => `<th style="padding:4px 6px;text-align:${i < 2 ? 'left' : 'right'};font-size:0.54rem;color:var(--text-muted);font-weight:500;white-space:nowrap;" ${t === '펀더' ? 'title="DART 분기 이익 가속 5항목 — 후보 종목만 채점"' : ''}>${t}</th>`).join('')}
+            ${['#', '종목', '템플릿', '펀더', 'RS', 'VCP', '수축 (고점 대비 하락폭)', '베이스', '피벗', '피벗 대비', '손절 (리스크)'].map((t, i) => `<th style="padding:4px 6px;text-align:${i < 2 ? 'left' : 'right'};font-size:0.54rem;color:var(--text-muted);font-weight:500;white-space:nowrap;" ${t === '펀더' ? `title="${usMode ? 'SEC' : 'DART'} 분기 이익 가속 5항목 — 후보 종목만 채점"` : ''}>${t}</th>`).join('')}
           </tr></thead><tbody>${trs || `<tr><td colspan="11" style="padding:12px;font-size:0.6rem;color:var(--text-muted);text-align:center;">해당 종목 없음${tab === 'setups' || tab === 'breakouts' ? ' — 지금 장에서는 템플릿을 통과하는 주도주가 거의 없다는 뜻입니다 (미너비니: 기다림도 포지션)' : ''}</td></tr>`}</tbody></table></div>
         <details style="margin-top:10px;"><summary style="cursor:pointer;font-size:0.64rem;color:#f59e0b;font-weight:700;">📋 체크리스트 — 트렌드 템플릿 · VCP 차트 · 손절/리스크 ▾</summary>
           <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;background:rgba(245,158,11,0.05);border-left:2px solid #f59e0b;padding:8px 11px;border-radius:5px;">
-            ${docList('트렌드 템플릿 (8조건 모두 충족 = 2단계 상승 국면)', docs.criteria)}${docList('VCP 차트 체크리스트', docs.vcp)}${docList('손절 · 리스크 관리', docs.risk)}${window.__mnFund && window.__mnFund.docs ? docList('펀더멘털 — 분기 이익 가속 (DART)', window.__mnFund.docs) : ''}
+            ${docList('트렌드 템플릿 (8조건 모두 충족 = 2단계 상승 국면)', docs.criteria)}${docList('VCP 차트 체크리스트', docs.vcp)}${docList('손절 · 리스크 관리', docs.risk)}${fundSrc && fundSrc.docs ? docList(usMode ? '펀더멘털 — 분기 이익 가속 (SEC)' : '펀더멘털 — 분기 이익 가속 (DART)', fundSrc.docs) : ''}
           </div></details>
         <div style="font-size:0.54rem;color:var(--text-muted);margin-top:9px;line-height:1.5;">※ ${h(d.note || '')}</div>
       </div>
@@ -15197,6 +15200,9 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
       fetch('./minervini_us.json?v=' + Date.now(), { cache: 'no-store' })
         .then(r => r.ok ? r.json() : null).catch(() => null)
         .then(d => { if (d) { window.__mnUsData = d; if ((window.__mnRegion || 'kr') === 'us') { try { renderMinervini(); } catch (e) { } } } });
+      fetch('./minervini_fundamentals_us.json?v=' + Date.now(), { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null).catch(() => null)
+        .then(d => { if (d) { window.__mnFundUs = d; if ((window.__mnRegion || 'kr') === 'us') { try { renderMinervini(); } catch (e) { } } } });
       // 미너비니 펀더멘털 (DART 분기 이익 가속) — 도착하면 미너비니 표의 '펀더' 열 갱신
       fetch('./minervini_fundamentals.json?v=' + Date.now(), { cache: 'no-store' })
         .then(r => r.ok ? r.json() : null).catch(() => null)
