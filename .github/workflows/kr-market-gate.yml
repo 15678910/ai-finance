@@ -56,6 +56,16 @@ jobs:
         run: |
           python minervini_screener.py
 
+      # 저녁 시장 보고 — 위 세 결과(+ 로컬 수집 공매도)를 텔레그램 한 메시지로. 같은 기준일은 한 번만 보낸다(state).
+      - name: Send evening report (Telegram)
+        if: always()
+        env:
+          PYTHONIOENCODING: utf-8
+          TELEGRAM_FINANCE_BOT_TOKEN: ${{ secrets.TELEGRAM_FINANCE_BOT_TOKEN }}
+          TELEGRAM_FINANCE_CHAT_ID: ${{ secrets.TELEGRAM_FINANCE_CHAT_ID }}
+        run: |
+          python evening_report.py
+
       - name: Commit results
         if: always()
         run: |
