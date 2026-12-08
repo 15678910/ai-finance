@@ -176,3 +176,54 @@ def test_majorstock_failure_keeps_last_de():
 def test_list_page_cap():
     endless = {"status": "000", "total_page": 10_000, "list": []}
     assert NB.dart_list_norges("k", "20260101", "20260331", get=lambda u, timeout=30: endless) is None
+
+
+CORPS = [("005930", "삼성전자", "SAMSUNG ELECTRONICS CO.,LTD"), ("000660", "SK하이닉스", "SK hynix Inc."),
+         ("123450", "로보티즈", "ROBOTIS CO.,LTD."), ("111110", "가나", "Twin Co., Ltd"), ("111120", "다라", "TWIN Corp")]
+
+
+def test_norm_eng():
+    assert NB.norm_eng("Robotis Co Ltd") == NB.norm_eng("ROBOTIS CO.,LTD.") == "robotis"
+    assert NB.norm_eng("YooSung T&S Co Ltd") == "yoosungtands"
+
+
+def test_ensure_kr_names_codes_and_eng_match():
+    cache = {"d": NB.parse_kr_rows(_snap([_row("a1", "005930", "Samsung", 1, 1), _row("a2", "000660", "Hynix", 1, 1),
+                                          _row("a3", "", "Robotis Co Ltd", 1, 1), _row("a4", "", "Twin Co Ltd", 1, 1),
+                                          _row("a5", "", "Nowhere Inc", 1, 1)]))}
+    calls = []
+
+    def corp_list(key):
+        calls.append(key)
+        return CORPS
+    rs = {"kr_names": {"005930": "삼성전자"}}
+    assert NB.ensure_kr_names(rs, cache, "k", corp_list=corp_list, log=lambda *a: None)
+    assert rs["kr_names"]["000660"] == "SK하이닉스" and rs["kr_names"]["900000"] == ""   # 패딩 코드 — 못 찾음 표시
+    assert rs["eng_codes"]["robotis"] == "123450" and rs["kr_names"]["123450"] == "로보티즈"
+    assert rs["eng_codes"]["twin"] == "" and rs["eng_codes"]["nowhere"] == ""          # 동명 2개·없음 → 잇지 않음
+    assert not NB.ensure_kr_names(rs, cache, "k", corp_list=corp_list)                  # 두 번째는 호출 없음
+    assert len(calls) == 1
+    h, _ = NB.build_holdings(cache["d"], None, None, rs["kr_names"], rs["eng_codes"])
+    by = {x["id"]: x for x in h}
+    assert by["a3"]["code"] == "123450" and by["a3"]["name_kr"] == "로보티즈"
+    assert by["a4"]["code"] is None and by["a4"]["name_kr"] is None
+
+
+def test_ensure_kr_names_failure_and_no_key():
+    cache = {"d": NB.parse_kr_rows(_snap([_row("a1", "005930", "S", 1, 1)]))}
+    rs = {}
+    assert not NB.ensure_kr_names(rs, cache, None, corp_list=lambda k: CORPS)
+
+    def boom(k):
+        raise OSError("net")
+    assert not NB.ensure_kr_names(rs, cache, "k", corp_list=boom, log=lambda *a: None)
+    assert rs["kr_names"] == {}
+
+
+def test_build_holdings_name_kr():
+    cur = NB.parse_kr_rows(_snap([_row("a1", "005930", "Samsung", 1, 1)]))
+    yoy = NB.parse_kr_rows(_snap([_row("a1", "005930", "Samsung", 1, 1), _row("a9", "035420", "Naver", 1, 1)]))
+    h, ex = NB.build_holdings(cur, None, yoy, {"005930": "삼성전자", "035420": "NAVER", "900001": ""})
+    by = {x["id"]: x for x in h}
+    assert by["a1"]["name_kr"] == "삼성전자" and by["pad1"]["name_kr"] is None
+    assert ex[0]["name_kr"] == "NAVER"

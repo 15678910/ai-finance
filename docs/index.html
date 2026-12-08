@@ -14431,7 +14431,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
     const td = 'padding:5px 6px;border-bottom:1px solid rgba(255,255,255,0.05);';
     const rows = shown.map((x, i) => `<tr>
         <td style="${td}color:var(--text-muted);">${i + 1}</td>
-        <td style="${td}min-width:200px;"><span style="font-weight:600;color:var(--text-bright);">${h(x.name)}</span>
+        <td style="${td}min-width:200px;"><span style="font-weight:600;color:var(--text-bright);" title="${h(x.name)}">${h(x.name_kr || x.name)}</span>
           ${x.code ? `<span style="font-size:0.58rem;color:var(--text-muted);margin:0 4px;">${h(x.code)}</span>${extLink(x.code)}` : ''}</td>
         <td style="${td}color:var(--text-muted);white-space:nowrap;">${h(SEC[x.sector] || x.sector || '')}</td>
         <td style="${td}text-align:right;">${usd(x.value_usd)}</td>
@@ -14440,7 +14440,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
         <td style="${td}text-align:right;">${chg(x.yoy_value_pct)}</td>
         <td style="${td}text-align:center;">${badge(x.status)}</td></tr>`).join('');
     const exited = (d.exited || []).slice(0, 15).map(x =>
-      `<span style="display:inline-block;margin:2px 4px 2px 0;font-size:0.62rem;padding:2px 6px;border-radius:4px;background:rgba(248,113,113,0.1);color:#fca5a5;">${h(x.name)} ${pct(x.own_pct_prev)}</span>`).join('');
+      `<span style="display:inline-block;margin:2px 4px 2px 0;font-size:0.62rem;padding:2px 6px;border-radius:4px;background:rgba(248,113,113,0.1);color:#fca5a5;" title="${h(x.name)}">${h(x.name_kr || x.name)} ${pct(x.own_pct_prev)}</span>`).join('');
     const dartLink = rn => /^\d{14}$/.test(String(rn || '')) ? h(safeUrl('https://dart.fss.or.kr/dsaf001/main.do?rcpNo=' + rn)) : '#';
     const dart = (d.dart_recent || []).slice(0, 15).map(x => `<tr>
         <td style="${td}color:var(--text-muted);white-space:nowrap;">${h(x.rcept_dt)}</td>
