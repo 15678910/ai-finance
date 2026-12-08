@@ -70,6 +70,8 @@
 | T-D1 | XML 외부 엔티티(XXE) — DART XML 파싱 | A2, A4 | Low (이미 완화) | High | defusedxml 라이브러리 사용 (이미 적용) | test_d1_xxe_dart_xml |
 | T-D2 | Claude API prompt injection (분석 보고서 생성) | A3, A6 | Med | Med | 시스템 프롬프트 격리, 외부 데이터 샌드박싱 | test_d2_prompt_injection |
 | T-D3 | RSS 피드 악성 콘텐츠 파싱 | A4 | Low | Med | feedparser 안전 파싱, HTML 이스케이프 | test_d3_rss_malicious_content |
+| T-D4 | 대시보드 stored XSS: 수집 JSON(뉴스 제목·RSS·DART·SAO 메타데이터 등)이 `docs/index.html`의 innerHTML 템플릿에 그대로 삽입됨 | A5 | Med | High | 전역 `h()`가 HTML 이스케이프(null→'N/A'). 데이터 URL은 `h(safeUrl(x))`(http(s)·상대경로만), 인라인 on*="" 핸들러에 넘기는 문자열은 `jsArg(x)`. 2026-12-08 적용 | 브라우저 수동 검증(주입 페이로드 11종 미실행) |
+| T-D5 | 서드파티 CDN 스크립트 변조(chart.js·vis-network·d3·topojson·versor). 버전 고정·SRI·CSP가 없어 CDN이 뚫리면 이스케이프와 무관하게 XSS | A5 | Low | High | 미적용 → 6장 DEFER | — |
 
 ### E. Data Integrity
 
@@ -115,6 +117,8 @@
 | T-B2 | Telegram chat_id 화이트리스트 | 미구현 | 1h | Med |
 | T-C3 | 로그 마스킹 (`::add-mask::`) 전수 적용 | 다수 스크립트 점검 | 3h | High |
 | T-E1 | branch protection rule 설정 | GitHub 설정 레벨 | 0.5h | Med |
+| T-D5 | CDN 스크립트 버전 고정 + `integrity`/`crossorigin` + CSP `<meta>` (MEDIUM, 2026-12-08 security-review) | vis-network가 unpkg 최신 버전을 따라감. 고정 버전 선정과 회귀 확인 필요. 인라인 핸들러 약 760개라 CSP는 `'unsafe-inline'` 없이 불가 | 2h | Med |
+| T-D4r | 숫자 필드(가격·비율 등)는 h() 없이 삽입됨(잔여 위험). innerHTML 재주입(소스 패널 복제)은 `cloneNode`로 교체 권장 | 수집기가 숫자로 파싱해 기록하므로 현재 위험 낮음 | 1h | Low |
 | T-K1 | KRX 계정 잠금(로그인 실패 누적) | 사전 점검(`krx_login_check.py`)으로 실행당 실패를 약 10회→1회로 줄임. 다만 잠긴 동안에도 매일 1회 시도하므로, 잠김 중에는 작업 스케줄러 "KOSPI Valuation Update"를 꺼 둔다(2026-11-16 Disabled) | 0.5h(잠금 플래그) | Med |
 
 ---
@@ -140,3 +144,4 @@
 |------|----|----|
 | 2026-05-30 | 초기 작성 — Glasswing 영감 P1-D, defusedxml XXE 완화 반영 | P1-D |
 | 2026-11-16 | T-K1 추가: KRX 로그인 사전 점검, 잠금 중 작업 비활성화 | Claude |
+| 2026-12-08 | T-D4 완화(대시보드 stored XSS: h() 이스케이프, safeUrl, jsArg), T-D5·T-D4r DEFER 등록 | Claude |
