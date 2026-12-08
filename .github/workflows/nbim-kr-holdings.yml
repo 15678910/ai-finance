@@ -1,0 +1,43 @@
+name: Update NBIM Korea Holdings
+
+on:
+  schedule:
+    - cron: '0 10 * * 1-5'   # 평일 KST 19:00 (UTC 10:00) — NBIM 은 반기 스냅샷(새 날짜가 나올 때만 큰 파일), DART 5% 공시는 매일 증분
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nbim-kr-holdings
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Collect NBIM holdings + DART 5% filings
+        env:
+          PYTHONIOENCODING: utf-8
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python nbim_kr_holdings.py
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/nbim_kr_holdings.json docs/nbim_kr_holdings_state.json docs/nbim_kr_rows_state.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Update NBIM Korea holdings [automated]"
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull --rebase origin master || { git rebase --abort; exit 1; }   # 중단된 rebase 를 남기지 않는다(CLAUDE.md 2026-11-16)
+          done
+          exit 1

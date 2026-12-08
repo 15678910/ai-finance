@@ -14400,6 +14400,101 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
     });
   }
 
+  // ─── 🇳🇴 노르웨이 국부펀드(NBIM) 국내 보유 ─────────────────
+  // 데이터: nbim_kr_holdings.py → nbim_kr_holdings.json (NBIM 반기 스냅샷 + DART 5% 공시). 외부 문자열은 전부 h(), 링크는 h(safeUrl()).
+  window.__nbimView = window.__nbimView || { sort: 'value', filter: 'all', all: false };
+  window.__nbimSet = function (k, v) {
+    const s = window.__nbimView;
+    if (k === 'all') s.all = !s.all; else s[k] = v;
+    if (window.__nbimData) { try { renderNbimKr(window.__nbimData); } catch (e) { window.__dbgErr = e; } }
+  };
+  function renderNbimKr(d) {
+    if (!d || !Array.isArray(d.holdings)) return;
+    window.__nbimData = d;
+    const v = window.__nbimView, sm = d.summary || {};
+    const usd = x => x == null ? '–' : x >= 1e9 ? '$' + (x / 1e9).toFixed(2) + 'B' : x >= 1e6 ? '$' + (x / 1e6).toFixed(1) + 'M' : '$' + Math.round(x / 1e3) + 'K';
+    const pct = x => x == null ? '–' : Number(x).toFixed(2) + '%';
+    const pp = x => x == null ? '–' : `<span style="color:${x > 0 ? '#22c55e' : x < 0 ? '#f87171' : 'var(--text-muted)'};">${x > 0 ? '+' : ''}${Number(x).toFixed(2)}%p</span>`;
+    const chg = x => x == null ? '–' : `<span style="color:${x >= 0 ? '#22c55e' : '#f87171'};">${x > 0 ? '+' : ''}${Number(x).toFixed(1)}%</span>`;
+    const ST = { new: ['신규', '#22d3ee'], up: ['증가', '#22c55e'], down: ['감소', '#f87171'], flat: ['유지', '#94a3b8'] };
+    const badge = s => ST[s] ? `<span style="white-space:nowrap;font-size:0.58rem;padding:1px 6px;border-radius:4px;background:${ST[s][1]}22;color:${ST[s][1]};">${ST[s][0]}</span>` : '';
+    const SEC = { Technology: '기술', Financials: '금융', Industrials: '산업재', 'Health Care': '헬스케어', 'Consumer Discretionary': '경기소비재',
+      'Consumer Staples': '필수소비재', 'Basic Materials': '소재', Energy: '에너지', Utilities: '유틸리티', Telecommunications: '통신', 'Real Estate': '부동산' };
+    const btn = (k, val, label) => {
+      const on = k === 'all' ? v.all : v[k] === val;
+      return `<button onclick="__nbimSet(${jsArg(k)},${jsArg(val)})" style="padding:3px 10px;border-radius:14px;cursor:pointer;font-size:0.62rem;border:1px solid #60a5fa55;background:${on ? '#60a5fa22' : 'transparent'};color:${on ? '#60a5fa' : 'var(--text-muted)'};">${label}</button>`;
+    };
+    const SORTS = { value: x => -(x.value_usd || 0), own: x => -(x.own_pct || 0), yoy: x => -(x.yoy_own_pp == null ? -99 : x.yoy_own_pp), yoyd: x => (x.yoy_own_pp == null ? 99 : x.yoy_own_pp) };
+    let list = d.holdings.filter(x => v.filter === 'all' || x.status === v.filter);
+    list = list.slice().sort((a, b) => SORTS[v.sort](a) - SORTS[v.sort](b));
+    const shown = v.all ? list : list.slice(0, 50);
+    const td = 'padding:5px 6px;border-bottom:1px solid rgba(255,255,255,0.05);';
+    const rows = shown.map((x, i) => `<tr>
+        <td style="${td}color:var(--text-muted);">${i + 1}</td>
+        <td style="${td}"><span style="font-weight:600;color:var(--text-bright);">${h(x.name)}</span>
+          ${x.code ? `<span style="font-size:0.58rem;color:var(--text-muted);margin:0 4px;">${h(x.code)}</span>${extLink(x.code)}` : ''}</td>
+        <td style="${td}color:var(--text-muted);">${h(SEC[x.sector] || x.sector || '')}</td>
+        <td style="${td}text-align:right;">${usd(x.value_usd)}</td>
+        <td style="${td}text-align:right;font-weight:600;">${pct(x.own_pct)}</td>
+        <td style="${td}text-align:right;">${pp(x.yoy_own_pp)}</td>
+        <td style="${td}text-align:right;">${chg(x.yoy_value_pct)}</td>
+        <td style="${td}text-align:center;">${badge(x.status)}</td></tr>`).join('');
+    const exited = (d.exited || []).slice(0, 15).map(x =>
+      `<span style="display:inline-block;margin:2px 4px 2px 0;font-size:0.62rem;padding:2px 6px;border-radius:4px;background:rgba(248,113,113,0.1);color:#fca5a5;">${h(x.name)} ${pct(x.own_pct_prev)}</span>`).join('');
+    const dartLink = rn => /^\d{14}$/.test(String(rn || '')) ? h(safeUrl('https://dart.fss.or.kr/dsaf001/main.do?rcpNo=' + rn)) : '#';
+    const dart = (d.dart_recent || []).slice(0, 15).map(x => `<tr>
+        <td style="${td}color:var(--text-muted);">${h(x.rcept_dt)}</td>
+        <td style="${td}font-weight:600;color:var(--text-bright);">${h(x.name)}</td>
+        <td style="${td}text-align:right;font-weight:600;">${pct(x.stkrt)}</td>
+        <td style="${td}text-align:right;">${pp(x.stkrt_irds)}</td>
+        <td style="${td}color:var(--text-muted);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${h(x.report_resn || '')}">${h(x.report_resn || '')}</td>
+        <td style="${td}"><a href="${dartLink(x.rcept_no)}" target="_blank" rel="noopener" style="color:#22d3ee;font-size:0.6rem;">공시 ↗</a></td></tr>`).join('');
+    const tile = (label, val, sub) => `<div class="glass-card" style="padding:10px 12px;"><div style="font-size:0.6rem;color:var(--text-muted);">${label}</div>
+      <div style="font-size:1.05rem;font-weight:700;color:var(--text-bright);">${val}</div><div style="font-size:0.58rem;color:var(--text-muted);">${sub || ''}</div></div>`;
+    const snap = d.snapshot || {}, yoy = d.yoy_snapshot;
+    const th = 'padding:5px 6px;font-weight:600;color:var(--text-muted);border-bottom:1px solid rgba(255,255,255,0.1);';
+    const html = `<section class="section-wrap" id="nbim-kr-section">
+      <div class="section-label" style="color:#60a5fa;">🇳🇴 노르웨이 국부펀드(NBIM) 국내 보유
+        <span style="font-size:0.65rem;color:var(--text-muted);margin-left:8px;">기준 ${h(snap.label || '')} (${h(snap.date || '')}) · 갱신: ${h(d.generated_at || '')}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px;">
+        ${tile('보유 종목', h(sm.count), '지분 5% 이상 ' + h(sm.pct5) + '종목')}
+        ${tile('총 평가액', usd(sm.total_usd), '기준일 시가')}
+        ${tile('전년 대비', `<span style="color:#22d3ee;">신규 ${h(sm.new)}</span> · <span style="color:#f87171;">매도 ${h(sm.exited)}</span>`, yoy ? h(yoy.label) + ' 대비' : '비교 스냅샷 없음')}
+        ${tile('지분 증가 / 감소', `<span style="color:#22c55e;">${h(sm.up)}</span> / <span style="color:#f87171;">${h(sm.down)}</span>`, '±0.05%p 이상')}
+      </div>
+      <div class="glass-card anim-item" style="padding:12px 14px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+          <span style="font-size:0.62rem;color:var(--text-muted);">정렬</span>
+          ${btn('sort', 'value', '평가액')}${btn('sort', 'own', '지분율')}${btn('sort', 'yoy', '지분 증가')}${btn('sort', 'yoyd', '지분 감소')}
+          <span style="font-size:0.62rem;color:var(--text-muted);margin-left:8px;">보기</span>
+          ${btn('filter', 'all', '전체')}${btn('filter', 'new', '신규')}${btn('filter', 'up', '증가')}${btn('filter', 'down', '감소')}
+          ${list.length > 50 ? btn('all', '', v.all ? '상위 50' : `전체 ${list.length}종목`) : ''}
+        </div>
+        <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.68rem;">
+          <thead><tr><th style="${th}">#</th><th style="${th}text-align:left;">종목</th><th style="${th}text-align:left;">섹터</th>
+            <th style="${th}text-align:right;">평가액</th><th style="${th}text-align:right;">지분율</th>
+            <th style="${th}text-align:right;">지분 전년比</th><th style="${th}text-align:right;">평가액 전년比</th><th style="${th}">상태</th></tr></thead>
+          <tbody>${rows || `<tr><td colspan="8" style="${td}color:var(--text-muted);">해당 종목 없음</td></tr>`}</tbody></table></div>
+        ${exited ? `<div style="margin-top:10px;font-size:0.62rem;color:var(--text-muted);">전량 매도(${yoy ? h(yoy.label) : ''} 보유 → 현재 없음, 당시 지분율): ${exited}</div>` : ''}
+      </div>
+      ${dart ? `<div class="glass-card anim-item" style="padding:12px 14px;margin-top:12px;">
+        <div style="font-size:0.7rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;">📑 DART 5% 대량보유 공시 — 보고자 Norges Bank
+          <span style="font-size:0.6rem;font-weight:400;">(반기 스냅샷 사이 변동 · Norges Bank 전체 기준)</span></div>
+        <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.66rem;">
+          <thead><tr><th style="${th}text-align:left;">접수일</th><th style="${th}text-align:left;">종목</th><th style="${th}text-align:right;">지분율</th>
+            <th style="${th}text-align:right;">증감</th><th style="${th}text-align:left;">사유</th><th style="${th}"></th></tr></thead>
+          <tbody>${dart}</tbody></table></div></div>` : ''}
+      <div style="font-size:0.62rem;color:var(--text-muted);margin-top:6px;text-align:right;">
+        ${h(d.note || '')} 출처: <a href="${h(safeUrl(d.source_url))}" target="_blank" rel="noopener" style="color:#22d3ee;">NBIM All investments ↗</a> · DART
+      </div>
+    </section>`;
+    const existing = document.getElementById('nbim-kr-section');
+    if (existing) { existing.outerHTML = html; }
+    else { (document.getElementById('app') || document.body).insertAdjacentHTML('beforeend', html); }
+    scheduleNavRebuild();
+  }
+
   // ─── 🏆 시가총액 순위 ────────────────────────────────
   function renderMarketCapRankings(rc) {
     if (!rc) return;
@@ -15054,6 +15149,10 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
       fetch('./etf_holdings.json?v=' + Date.now(), { cache: 'no-store' })
         .then(r => r.ok ? r.json() : null).catch(() => null)
         .then(ed => { if (ed) renderEtfHoldings(ed); });
+      // Load NBIM (노르웨이 국부펀드) 국내 보유
+      fetch('./nbim_kr_holdings.json?v=' + Date.now(), { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null).catch(() => null)
+        .then(nb => { if (nb) { try { renderNbimKr(nb); } catch (e) { window.__dbgErr = e; } } });
       // Load Quant Signals
       fetch('./quant_signals.json?v=' + Date.now(), { cache: 'no-store' })
         .then(r => r.ok ? r.json() : null).catch(() => null)
