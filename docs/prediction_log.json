@@ -1,44 +1,9 @@
 {
-  "generated_at": "2026-12-08 08:36:13 KST",
+  "generated_at": "2026-12-08 15:45:29 KST",
   "models": "개장 전(07:00 KST) 고정 예측 — 회귀(미국 1일 시차) · 선물(NQ 야간) · 앙상블. 장중 보정 없음.",
   "window": 20,
   "fut_window": 20,
   "entries": [
-    {
-      "date": "2026-11-17",
-      "base": 5100.5,
-      "actual": 4968.48,
-      "actual_pct": -2.59,
-      "reg": {
-        "pred": 5029.0,
-        "pct": -1.41,
-        "err": -1.2,
-        "abs_err": 1.2,
-        "dir": true,
-        "beta": {
-          "sox": 0.92,
-          "ndx": -1.29
-        }
-      },
-      "fut": {
-        "pred": 5014.0,
-        "pct": -1.69,
-        "err": -0.91,
-        "abs_err": 0.91,
-        "dir": true,
-        "beta_f": 1.01
-      },
-      "ens": {
-        "pred": 5022.0,
-        "pct": -1.55,
-        "err": -1.06,
-        "abs_err": 1.06,
-        "dir": true
-      },
-      "sox_ret": -5.28,
-      "ndx_ret": -2.67,
-      "fut_overnight": -1.68
-    },
     {
       "date": "2026-11-18",
       "base": 4968.48,
@@ -512,51 +477,86 @@
       "sox_ret": -6.4,
       "ndx_ret": -2.59,
       "fut_overnight": -0.53
+    },
+    {
+      "date": "2026-12-08",
+      "base": 5223.94,
+      "actual": 5328.41,
+      "actual_pct": 2.0,
+      "reg": {
+        "pred": 5152.0,
+        "pct": -1.37,
+        "err": 3.42,
+        "abs_err": 3.42,
+        "dir": false,
+        "beta": {
+          "sox": -0.2,
+          "ndx": 1.31
+        }
+      },
+      "fut": {
+        "pred": 5157.0,
+        "pct": -1.27,
+        "err": 3.32,
+        "abs_err": 3.32,
+        "dir": false,
+        "beta_f": 1.26
+      },
+      "ens": {
+        "pred": 5154.0,
+        "pct": -1.33,
+        "err": 3.37,
+        "abs_err": 3.37,
+        "dir": false
+      },
+      "sox_ret": -3.96,
+      "ndx_ret": -1.64,
+      "fut_overnight": -1.01
     }
   ],
   "accuracy": {
     "reg": {
-      "mae_pct": 2.38,
-      "dir_hit_rate": 64,
+      "mae_pct": 2.54,
+      "dir_hit_rate": 57,
       "n": 14,
-      "dir_hit_strong": 86,
+      "dir_hit_strong": 71,
       "n_strong": 7
     },
     "fut": {
-      "mae_pct": 2.25,
-      "dir_hit_rate": 73,
+      "mae_pct": 2.41,
+      "dir_hit_rate": 67,
       "n": 15,
-      "dir_hit_strong": 100,
+      "dir_hit_strong": 86,
       "n_strong": 7
     },
     "ens": {
-      "mae_pct": 2.22,
-      "dir_hit_rate": 79,
+      "mae_pct": 2.38,
+      "dir_hit_rate": 71,
       "n": 14,
-      "dir_hit_strong": 100,
+      "dir_hit_strong": 86,
       "n_strong": 7
     }
   },
   "today": {
-    "base": 5223.94,
-    "locked_at": "2026-12-08 07:36 KST",
+    "base": 5328.41,
+    "locked_at": "2026-12-08 15:45 KST",
     "reg": {
-      "pred": 5152.0,
-      "pct": -1.37,
+      "pred": 5257.0,
+      "pct": -1.34,
       "sox_ret": -3.96,
       "ndx_ret": -1.64
     },
     "fut": {
-      "pred": 5157.0,
-      "pct": -1.27,
-      "overnight": -1.01
+      "pred": 5328.0,
+      "pct": 0.0,
+      "overnight": 0.0
     },
     "ens": {
-      "pred": 5154.0,
-      "pct": -1.33
+      "pred": 5292.0,
+      "pct": -0.67
     },
-    "status": "locked",
-    "target_date": "2026-12-08",
+    "status": "provisional",
+    "target_date": "다음 거래일",
     "event_risk": {
       "flag": true,
       "events": [
@@ -573,8 +573,12 @@
       ],
       "note": "FOMC·BOJ 등 HIGH 이벤트 ±1거래일 — 개장 전 선물 선행신호의 신뢰도가 낮습니다(디커플링·안도/실망 랠리로 방향까지 빗나갈 수 있음). 변동 확대 주의."
     },
-    "dir_confidence": "high",
-    "dir_conf_reason": "美 강신호 · SOX·선물 일치"
+    "semi_regime": {
+      "key": "high",
+      "text": "🔴 반도체 디커플링 큼 — 개장 전 선물·미 반도체 신호 신뢰도 낮음(한국 고유 수급 지배). 예측 빗나갈 위험."
+    },
+    "dir_confidence": "low",
+    "dir_conf_reason": "美 신호 약함 · SOX·선물 불일치"
   },
   "last_notified": "2026-12-07",
   "note": "개장 전 확정 정보(미국 마감·나스닥선물 07:00)만으로 당일 종가 예측 → 마감 후 실제로 채점. 장중 시가갭 보정 같은 정보 누출은 제외. 워크포워드(해당일 제외)라 과적합 없음. 통계 추정."
