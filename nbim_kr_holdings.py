@@ -141,13 +141,93 @@ def _chg_pct(a, b):
     return None if a is None or not b else round((a / b - 1) * 100, 1)
 
 
-def build_holdings(cur, prev, yoy):
+def _kr(names, code):
+    return (names or {}).get(code) or None if code else None
+
+
+_SUFFIX = re.compile(r"\b(co|ltd|inc|corp|corporation|company|limited)\b")
+
+
+def norm_eng(name):
+    """영문 회사명 비교용: 소문자 · 접미사(Co Ltd/Inc/Corp…)와 기호 제거."""
+    s = _SUFFIX.sub(" ", str(name or "").lower().replace("&", " and "))
+    return re.sub(r"[^a-z0-9]", "", s)
+
+
+def held_codes(cache):
+    return {r["code"] for rows in cache.values() for r in rows.values() if r.get("code")}
+
+
+def codeless_names(cache):
+    return {norm_eng(r["name"]) for rows in cache.values() for r in rows.values() if not r.get("code")} - {""}
+
+
+def fetch_corp_list(key):
+    """DART corpCode.xml → [(stock_code, 한글명, 영문명)] 상장사만."""
+    import io
+    import zipfile
+    import xml.etree.ElementTree as ET
+    req = urllib.request.Request(f"{DART}/corpCode.xml?crtfc_key={key}", headers=UA)
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        body = resp.read(MAX_BYTES + 1)
+    if len(body) > MAX_BYTES:
+        raise SchemaError("corpCode.xml 이 너무 큼")
+    cap = 10 * MAX_BYTES                      # ZIP 머리의 크기 값은 믿지 않고 실제로 읽은 양으로 자른다
+    with zipfile.ZipFile(io.BytesIO(body)) as zf:
+        names = zf.namelist()
+        member = "CORPCODE.xml" if "CORPCODE.xml" in names else names[0]
+        with zf.open(member) as xf:
+            data = xf.read(cap + 1)
+    if len(data) > cap:
+        raise SchemaError("corpCode.xml 압축 해제 크기 초과")
+    root = ET.fromstring(data)
+    out = []
+    for el in root.iter("list"):
+        sc = (el.findtext("stock_code") or "").strip()
+        if RE_CODE.fullmatch(sc):
+            out.append((sc, (el.findtext("corp_name") or "").strip()[:60], (el.findtext("corp_eng_name") or "").strip()))
+    return out
+
+
+def ensure_kr_names(rows_state, cache, key, corp_list=None, log=print):
+    """종목코드 → 한글 회사명, 코드 없는 행은 영문명이 딱 하나 맞을 때만 코드로 이어 준다(DART corpCode.xml).
+    처음 보는 코드·이름이 있을 때만 받는다. 상태가 바뀌었으면 True."""
+    names = rows_state.setdefault("kr_names", {})
+    eng_codes = rows_state.setdefault("eng_codes", {})
+    miss_codes = held_codes(cache) - set(names)
+    miss_eng = codeless_names(cache) - set(eng_codes)
+    if not (miss_codes or miss_eng) or not key:
+        return False
+    try:
+        corps = (corp_list or fetch_corp_list)(key)
+    except Exception as e:
+        log(f"  [WARN] 한글 종목명 조회 실패: {type(e).__name__} — 영문명으로 표시")
+        return False
+    kr_by_code = {c: kr for c, kr, _ in corps}
+    by_eng = {}
+    for c, _, en in corps:
+        n = norm_eng(en)
+        if n:
+            by_eng.setdefault(n, set()).add(c)
+    for n in miss_eng:                        # 동명이 여럿이면 잇지 않는다
+        hit = by_eng.get(n) or set()
+        eng_codes[n] = next(iter(hit)) if len(hit) == 1 else ""
+        if eng_codes[n]:
+            miss_codes.add(eng_codes[n])
+    for code in miss_codes:                   # 못 찾은 코드는 "" 로 적어 매일 다시 받지 않는다
+        names[code] = kr_by_code.get(code, "")
+    return True
+
+
+def build_holdings(cur, prev, yoy, names=None, eng_codes=None):
     """현재 보유 + 직전/전년 대비. id 로 조인하고 종목코드는 어느 스냅샷에서든 채운다."""
     code_by_id = {}
     for snap in (yoy or {}, prev or {}, cur):
         for rid, r in snap.items():
             if r["code"]:
                 code_by_id[rid] = r["code"]
+            elif rid not in code_by_id and (eng_codes or {}).get(norm_eng(r["name"])):
+                code_by_id[rid] = eng_codes[norm_eng(r["name"])]
     holdings = []
     for rid, r in cur.items():
         y = (yoy or {}).get(rid)
@@ -162,7 +242,7 @@ def build_holdings(cur, prev, yoy):
         else:
             status = "up" if yoy_pp > 0 else "down"
         holdings.append({
-            **r, "id": rid, "code": code_by_id.get(rid),
+            **r, "id": rid, "code": code_by_id.get(rid), "name_kr": _kr(names, code_by_id.get(rid)),
             "yoy_own_pp": yoy_pp,
             "yoy_value_pct": _chg_pct(r["value_usd"], y["value_usd"]) if y else None,
             "prev_own_pp": _pp(r["own_pct"], p["own_pct"]) if p else None,
@@ -172,7 +252,8 @@ def build_holdings(cur, prev, yoy):
     exited = []
     for rid, y in (yoy or {}).items():
         if rid not in cur:
-            exited.append({"id": rid, "code": code_by_id.get(rid), "name": y["name"], "sector": y["sector"],
+            exited.append({"id": rid, "code": code_by_id.get(rid), "name": y["name"], "name_kr": _kr(names, code_by_id.get(rid)),
+                           "sector": y["sector"],
                            "own_pct_prev": y["own_pct"], "value_usd_prev": y["value_usd"]})
     exited.sort(key=lambda e: -(e["value_usd_prev"] or 0))
     return holdings, exited
@@ -339,10 +420,10 @@ def build_dart(state):
 
 
 # ── 출력 ──────────────────────────────────────────────────────────────────────
-def build_output(cur, prev, yoy, cache, state, now):
+def build_output(cur, prev, yoy, cache, state, now, names=None, eng_codes=None):
     rows = cache[cur["date"]]
     holdings, exited = build_holdings(rows, cache.get(prev["date"]) if prev else None,
-                                      cache.get(yoy["date"]) if yoy else None)
+                                      cache.get(yoy["date"]) if yoy else None, names, eng_codes)
     dart_latest, dart_recent = build_dart(state)
     tot_usd = sum(h["value_usd"] or 0 for h in holdings)
     tot_nok = sum(h["value_nok"] or 0 for h in holdings)
@@ -383,9 +464,10 @@ def main():
     except Exception as e:
         print(f"[ERROR] NBIM 수집 실패: {type(e).__name__}: {e} — 기존 파일 보존")
         return 1
-    if sorted(cache) != before:
-        save_state(ROWS_STATE, rows_state)
     key = _dart_key()
+    named = ensure_kr_names(rows_state, cache, key)
+    if named or sorted(cache) != before:
+        save_state(ROWS_STATE, rows_state)
     if key:
         try:
             collect_dart(state, key, now.strftime("%Y%m%d"), save=lambda st: save_state(STATE_NAME, st))
@@ -394,7 +476,7 @@ def main():
         save_state(STATE_NAME, state)
     else:
         print("[SKIP] DART_API_KEY 미설정 — DART 5% 공시는 기존 상태 유지")
-    out = build_output(cur, prev, yoy, cache, state, now)
+    out = build_output(cur, prev, yoy, cache, state, now, rows_state.get("kr_names"), rows_state.get("eng_codes"))
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     s = out["summary"]
