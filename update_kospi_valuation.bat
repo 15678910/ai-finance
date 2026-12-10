@@ -64,6 +64,16 @@ REM 1) collect
 "%PY%" stock_financials.py >> "%LOG%" 2>&1
 "%PY%" stock_screener.py >> "%LOG%" 2>&1
 
+REM 1.5) Keep only files that exist. One missing pathspec makes "git add" and "git commit"
+REM      fail as a whole: 2026-12-07..09 published nothing because loan_balance.json was absent.
+set "HAVE="
+for %%p in (%PATHS%) do if exist "%%p" set "HAVE=!HAVE! %%p"
+if not defined HAVE (
+  echo [%date% %time%] no data files, skip >> "%LOG%"
+  goto end
+)
+set "PATHS=!HAVE!"
+
 REM 2) skip if nothing changed (porcelain covers modified + untracked)
 set "CHANGED="
 for /f %%i in ('"%GIT%" status --porcelain -- %PATHS%') do set "CHANGED=1"
