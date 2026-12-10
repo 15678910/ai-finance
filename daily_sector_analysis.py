@@ -32,6 +32,8 @@ import urllib.error
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
+import dashboard_push
+
 
 # ====================================================================
 # 0. 기본 상수
@@ -463,54 +465,28 @@ def print_dry_run(sectors, skip_macro, skip_portfolio, date_str):
 # ====================================================================
 # 7. GitHub Pages 자동 업데이트
 # ====================================================================
-def _auto_push_dashboard(date_str):
-    """docs/data.json을 자동 커밋하고 GitHub에 push합니다."""
+def _console_safe(value):
+    """cp949 콘솔에서 출력할 수 없는 글자를 바꿉니다 (git 오류 문구 출력용)."""
+    enc = getattr(sys.stdout, "encoding", None) or "utf-8"
+    return str(value).encode(enc, "replace").decode(enc)
+
+
+def _sync_dashboard_repo():
+    """대시보드 생성 전에 원격을 받아옵니다 (실패해도 분석은 계속)."""
     try:
-        # git이 초기화되어 있는지 확인
-        git_dir = os.path.join(BASE_DIR, ".git")
-        if not os.path.isdir(git_dir):
-            return
+        if dashboard_push.sync(BASE_DIR):
+            print("  [GitHub Pages] 원격 최신 데이터 받아오기 완료")
+    except Exception as e:
+        print(f"  [GitHub Pages] 원격 받아오기 실패: {_console_safe(e)}")
 
-        # remote가 설정되어 있는지 확인
-        check = subprocess.run(
-            ["git", "remote"],
-            capture_output=True, text=True, cwd=BASE_DIR, timeout=10
-        )
-        if not check.stdout.strip():
-            return
 
-        # docs/data.json 스테이징 및 커밋
-        subprocess.run(
-            ["git", "add", "docs/data.json"],
-            capture_output=True, text=True, cwd=BASE_DIR, timeout=10
-        )
-
-        # 변경사항이 있는지 확인
-        diff_check = subprocess.run(
-            ["git", "diff", "--cached", "--quiet"],
-            capture_output=True, text=True, cwd=BASE_DIR, timeout=10
-        )
-        if diff_check.returncode == 0:
-            # 변경사항 없음
-            return
-
-        formatted = f"{date_str[:4]}-{date_str[4:6]}-{date_str[6:]}"
-        subprocess.run(
-            ["git", "commit", "-m", f"Update dashboard data ({formatted})"],
-            capture_output=True, text=True, cwd=BASE_DIR, timeout=30
-        )
-
-        push_result = subprocess.run(
-            ["git", "push"],
-            capture_output=True, text=True, cwd=BASE_DIR, timeout=60
-        )
-        if push_result.returncode == 0:
-            print("  [GitHub Pages] 대시보드 업데이트 push 완료")
-        else:
-            print(f"  [GitHub Pages] push 실패: {push_result.stderr.strip()}")
-
-    except Exception:
-        print("  [GitHub Pages] 자동 push 중 오류 발생 (수동 push 필요)")
+def _auto_push_dashboard(date_str):
+    """원격을 받아온 뒤 대시보드 데이터를 커밋하고 GitHub에 push합니다."""
+    formatted = f"{date_str[:4]}-{date_str[4:6]}-{date_str[6:]}"
+    try:
+        print(f"  [GitHub Pages] {dashboard_push.publish(BASE_DIR, f'Update dashboard data ({formatted})')}")
+    except Exception as e:
+        print(f"  [GitHub Pages] push 실패: {_console_safe(e)}")
 
 
 # ====================================================================
@@ -889,6 +865,7 @@ def main():
     # 대시보드 데이터 생성 (docs/data.json)
     dashboard_script = os.path.join(BASE_DIR, "generate_dashboard_data.py")
     if os.path.exists(dashboard_script):
+        _sync_dashboard_repo()  # 대시보드는 docs/*.json을 모아 만들므로 먼저 받는다
         print(f"\n대시보드 데이터 생성 중...", end=" ", flush=True)
         dash_result = run_script(
             dashboard_script,
