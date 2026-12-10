@@ -1,16 +1,62 @@
 {
-  "generated_at": "2026-12-10 08:41:27 KST",
+  "generated_at": "2026-12-10 16:41:42 KST",
   "model_version": "v1.3",
-  "pqi_overall": 70.4,
+  "pqi_overall": 73.6,
   "grade": "🟢 우수",
   "grade_color": "green",
-  "trend": -13.9,
+  "trend": -2.4,
   "models": [
     {
       "name": "KOSPI(선물)",
-      "dir": 73,
-      "mae": 2.3,
+      "dir": 80,
+      "mae": 2.25,
       "range": null,
+      "n": 15,
+      "pqi": 79.3,
+      "significance": {
+        "n": 15,
+        "k": 12,
+        "p_value": 0.0176,
+        "null_pctile": 99.1,
+        "boot_ci": [
+          60.0,
+          93.3
+        ],
+        "verdict": "유의미한 엣지 ✅ (표본 적음) · n=15",
+        "verdict_color": "green"
+      },
+      "pqi_recent": 60.4,
+      "pqi_prev": 64.4,
+      "big_miss_frac": 33
+    },
+    {
+      "name": "SK하이닉스",
+      "dir": 67,
+      "mae": 4.23,
+      "range": 93,
+      "n": 15,
+      "pqi": 66.5,
+      "significance": {
+        "n": 15,
+        "k": 10,
+        "p_value": 0.1509,
+        "null_pctile": 89.8,
+        "boot_ci": [
+          46.7,
+          86.7
+        ],
+        "verdict": "우연과 구분 불가 · n=15",
+        "verdict_color": "red"
+      },
+      "pqi_recent": 68.1,
+      "pqi_prev": 63.4,
+      "big_miss_frac": 67
+    },
+    {
+      "name": "삼성전자",
+      "dir": 73,
+      "mae": 3.31,
+      "range": 100,
       "n": 15,
       "pqi": 75.1,
       "significance": {
@@ -25,59 +71,13 @@
         "verdict": "약한 신호 (관찰 지속) · n=15",
         "verdict_color": "yellow"
       },
-      "pqi_recent": 53.5,
-      "pqi_prev": 71.0,
-      "big_miss_frac": 33
-    },
-    {
-      "name": "SK하이닉스",
-      "dir": 60,
-      "mae": 4.27,
-      "range": 93,
-      "n": 15,
-      "pqi": 63.2,
-      "significance": {
-        "n": 15,
-        "k": 9,
-        "p_value": 0.3036,
-        "null_pctile": 77.9,
-        "boot_ci": [
-          40.0,
-          80.0
-        ],
-        "verdict": "우연과 구분 불가 · n=15",
-        "verdict_color": "red"
-      },
-      "pqi_recent": 60.9,
-      "pqi_prev": 68.1,
-      "big_miss_frac": 67
-    },
-    {
-      "name": "삼성전자",
-      "dir": 67,
-      "mae": 3.22,
-      "range": 100,
-      "n": 15,
-      "pqi": 72.9,
-      "significance": {
-        "n": 15,
-        "k": 10,
-        "p_value": 0.1509,
-        "null_pctile": 89.8,
-        "boot_ci": [
-          46.7,
-          86.7
-        ],
-        "verdict": "우연과 구분 불가 · n=15",
-        "verdict_color": "red"
-      },
-      "pqi_recent": 65.4,
-      "pqi_prev": 82.5,
+      "pqi_recent": 71.8,
+      "pqi_prev": 79.7,
       "big_miss_frac": 40
     }
   ],
   "diagnosis": {
-    "dir_avg": 66.7,
+    "dir_avg": 73.3,
     "mae_avg": 3.26,
     "range_avg": 96.5,
     "big_miss_avg": 46.7
@@ -89,13 +89,6 @@
       "cause": "차익실현·외인수급 급변을 선물신호가 못 봄",
       "fix": "composite 디커플링 경고일 예측 신뢰도 하향 표시 + 밴드 추가확대",
       "auto_safe": true
-    },
-    {
-      "priority": 1,
-      "issue": "PQI 하락 추세 (-13.9)",
-      "cause": "최근 레짐 변화(변동성 급등)로 성능 저하",
-      "fix": "밴드·베타 재추정 주기 단축 + 디커플링 보정 우선 적용",
-      "auto_safe": false
     }
   ],
   "version_table": [
