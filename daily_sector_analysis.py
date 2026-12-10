@@ -18,6 +18,7 @@
 """
 
 import os
+import re
 import sys
 import json
 import time
@@ -480,6 +481,27 @@ def _sync_dashboard_repo():
         print(f"  [GitHub Pages] 원격 받아오기 실패: {_console_safe(e)}")
 
 
+def _send_push_failure_alert(error):
+    """대시보드 push 실패를 텔레그램으로 알립니다. 알림이 실패해도 분석은 계속합니다."""
+    try:
+        env_vars = _parse_env_file(os.path.join(CONFIG_DIR, ".env"))
+        bot_token = env_vars.get("TELEGRAM_FINANCE_BOT_TOKEN")
+        chat_id = env_vars.get("TELEGRAM_FINANCE_CHAT_ID")
+        if not bot_token or not chat_id:
+            print("  [GitHub Pages] 실패 알림 생략 (텔레그램 설정 없음)")
+            return
+        # git 오류 문구의 원격 주소에 든 자격증명(https://user:token@...)은 가린다
+        reason = re.sub(r"://[^/\s]+@", "://***@", str(error))[:500]
+        _telegram_send_message(bot_token, chat_id, (
+            "[경고] 대시보드 push 실패\n"
+            f"시각: {datetime.now():%Y-%m-%d %H:%M}\n"
+            f"원인: {reason}\n"
+            "공개 대시보드에 이번 로컬 분석이 반영되지 않았습니다."))
+        print("  [GitHub Pages] 실패 알림 전송 완료")
+    except Exception as e:
+        print(f"  [GitHub Pages] 실패 알림 전송 실패: {_console_safe(e)}")
+
+
 def _auto_push_dashboard(date_str):
     """원격을 받아온 뒤 대시보드 데이터를 커밋하고 GitHub에 push합니다."""
     formatted = f"{date_str[:4]}-{date_str[4:6]}-{date_str[6:]}"
@@ -487,6 +509,7 @@ def _auto_push_dashboard(date_str):
         print(f"  [GitHub Pages] {dashboard_push.publish(BASE_DIR, f'Update dashboard data ({formatted})')}")
     except Exception as e:
         print(f"  [GitHub Pages] push 실패: {_console_safe(e)}")
+        _send_push_failure_alert(e)
 
 
 # ====================================================================

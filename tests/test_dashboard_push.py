@@ -208,3 +208,33 @@ def test_sync_replaces_stale_generated_files(repos):
     put(pc, "docs/macro_cache.json", {"v": "stale"})
     assert dp.sync(pc) is True
     assert get(pc, "docs/macro_cache.json") == {"v": 9}
+
+
+def _alerts(monkeypatch, publish, send=None):
+    import daily_sector_analysis as dsa
+    sent = []
+    monkeypatch.setattr(dsa, "_parse_env_file", lambda _: {"TELEGRAM_FINANCE_BOT_TOKEN": "t", "TELEGRAM_FINANCE_CHAT_ID": "1"})
+    monkeypatch.setattr(dsa, "_telegram_send_message", send or (lambda tok, chat, text: sent.append(text)))
+    monkeypatch.setattr(dsa.dashboard_push, "publish", publish)
+    dsa._auto_push_dashboard("20261210")
+    return sent
+
+
+def _fail(*_):
+    raise dp.PushError("fatal: https://user:SECRET@github.com/x 접근 실패")
+
+
+def test_push_failure_sends_alert_without_credentials(monkeypatch):
+    sent = _alerts(monkeypatch, _fail)
+    assert len(sent) == 1 and "push 실패" in sent[0] and "github.com/x" in sent[0]
+    assert "SECRET" not in sent[0]
+
+
+def test_push_success_sends_no_alert(monkeypatch):
+    assert _alerts(monkeypatch, lambda *_: "변경 없음") == []
+
+
+def test_alert_failure_does_not_stop_analysis(monkeypatch):
+    def broken(*_):
+        raise OSError("401")
+    _alerts(monkeypatch, _fail, send=broken)
