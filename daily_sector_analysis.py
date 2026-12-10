@@ -668,6 +668,7 @@ def main():
 
     # 결과 저장
     macro_info = None
+    prev_geo_score = None
     sector_results = {}
     portfolio_results = {}
 
@@ -935,7 +936,7 @@ def main():
     # ----------------------------------------------------------------
     # 텔레그램 전송
     # ----------------------------------------------------------------
-    send_telegram_report(daily_dir, date_str)
+    send_telegram_report(daily_dir, date_str, prev_geo_score)
 
 
 # ====================================================================
@@ -967,7 +968,7 @@ def _parse_env_file(env_path: str) -> dict:
 
 
 
-def send_telegram_report(daily_dir: str, date_str: str):
+def send_telegram_report(daily_dir: str, date_str: str, prev_geo=None):
     """분석 완료 후 텔레그램으로 요약 보고서를 전송합니다."""
     # .env에서 토큰/chat_id 로드
     env_path = os.path.join(CONFIG_DIR, ".env")
@@ -1003,6 +1004,9 @@ def send_telegram_report(daily_dir: str, date_str: str):
     except Exception as e:
         print(f"실패: {e}")
 
+    # 상세 보고 (AI 코멘트 · 주가 · 지정학 · 포트폴리오)
+    _send_telegram_detail(bot_token, chat_id, date_str, prev_geo)
+
     # Excel 파일도 전송
     excel_path = os.path.join(daily_dir, f"종합보고서_{date_str}.xlsx")
     if os.path.exists(excel_path):
@@ -1012,6 +1016,23 @@ def send_telegram_report(daily_dir: str, date_str: str):
             print("완료")
         except Exception as e:
             print(f"실패: {e}")
+
+
+def _send_telegram_detail(bot_token: str, chat_id: str, date_str: str, prev_geo=None):
+    """docs/data.json으로 만든 상세 보고를 전송합니다. 실패해도 나머지 전송은 계속합니다."""
+    print("  상세 보고 전송 중...", end=" ", flush=True)
+    try:
+        import telegram_detail
+        with open(os.path.join(BASE_DIR, "docs", "data.json"), "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if not telegram_detail.is_current(data, date_str):
+            print(f"건너뜀 (data.json이 {date_str} 것이 아님)")
+            return
+        for part in telegram_detail.build_messages(data, ensure_config(), prev_geo):
+            _telegram_send_message(bot_token, chat_id, part)
+        print("완료")
+    except Exception as e:
+        print(f"실패: {e}")
 
 
 def _telegram_send_message(bot_token: str, chat_id: str, text: str):
