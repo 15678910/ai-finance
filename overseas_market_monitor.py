@@ -30,6 +30,7 @@ from pathlib import Path
 
 from core import send_message, load_state, save_state, is_recent_alert, mark_alert_sent
 from core.market_hours import drop_incomplete
+from ewy_quote import ewy_change, last_session
 
 try:
     import yfinance as yf
@@ -161,6 +162,17 @@ def fetch_market_data(ticker_info: dict) -> dict:
         except Exception:
             pass  # fast_info 미지원 시 fallback
 
+        # ── 1-b) EWY: 일봉 종가 기준 + 분배락 보정 (ewy_quote.py 참고) ──────
+        ewy = None
+        if ticker_info.get("is_korea_proxy"):
+            try:
+                ewy = ewy_change(last_session(stock.history(period="10d", auto_adjust=False)),
+                                 last_session(yf.Ticker("FLKR").history(period="10d", auto_adjust=False)))
+            except Exception as e:
+                print(f"  [WARN] EWY 분배락 확인 실패: {type(e).__name__} — 단순 등락률 사용")
+            if ewy:
+                current, prev, change_pct = ewy["current"], ewy["previous"], ewy["change_pct"]
+
         # ── 2) history() fallback ─────────────────────────────────────────
         if current is None:
             hist = stock.history(period="5d")
@@ -195,6 +207,12 @@ def fetch_market_data(ticker_info: dict) -> dict:
             "is_vix":    ticker_info.get("is_vix", False),
             "is_futures": ticker_info.get("is_futures", False),
             "is_semi":   ticker_info.get("is_semi", False),
+            # 이 표시가 빠져 있어 시초가 예측이 EWY(20%)를 한 번도 쓰지 못했다 (2026-12-16 발견)
+            "is_korea_proxy": ticker_info.get("is_korea_proxy", False),
+            **({"ex_dividend": ewy["ex_dividend"],
+                "raw_change_pct": round(ewy["raw_change_pct"], 2),
+                "distribution": ewy["distribution"],
+                "flkr_change_pct": None if ewy["flkr_change_pct"] is None else round(ewy["flkr_change_pct"], 2)} if ewy and ewy["ex_dividend"] else {}),
         }
     except Exception as e:
         print(f"  [실패] {ticker_info['name']}: {e}")
@@ -264,7 +282,8 @@ OPEN_W_FUT = 1 - OPEN_W_EWY         # 미국 선물 비중
 def kospi_open_signal(markets: list):
     """합성 신호값(%) 반환 — 채점기(kospi_open_tracker)가 같은 값을 쓰도록 분리."""
     futures = [m for m in markets if m.get("is_futures") and m.get("change_pct") is not None]
-    ewy = next((m for m in markets if m.get("is_korea_proxy") and m.get("change_pct") is not None), None)
+    ewy = next((m for m in markets if m.get("is_korea_proxy") and m.get("change_pct") is not None
+                and m.get("ex_dividend") != "unconfirmed"), None)   # 분배락일 수 있는 값은 예측에 넣지 않는다
     fut_change = (sum(m["change_pct"] for m in futures) / len(futures)) if futures else None
     ewy_change = ewy["change_pct"] if ewy else None
     if ewy_change is not None and fut_change is not None:

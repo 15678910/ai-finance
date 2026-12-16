@@ -4,6 +4,8 @@
 #   :00대 -> sao-aggregator (data_refreshed_at 갱신원)
 #   :30대 -> overseas-market (KOSPI 장중 KST 09~15시는 건너뜀)
 #   평일 KST 18:40대 -> kr-market-gate
+#   KST 06:35 / 07:05 / 07:35 / 08:05 -> morning-report (오늘 자가 있거나 미국 마감 전이면 스크립트가 건너뜀)
+#   KST 09:35 / 16:35 / 18:35 / 20:35 -> dart-watchlist (원래 cron 4회와 같은 시간대)
 $ErrorActionPreference = 'Continue'
 $repo = '15678910/ai-finance'
 $gh   = 'C:\Users\lacoi\gh\bin\gh.exe'
@@ -18,6 +20,10 @@ if ($now.Minute -lt 30) {
 }
 # 평일 18:30~18:59 구간(= :30대 슬롯)에서 장 마감 게이트
 if ($now.DayOfWeek -in 1..5 -and $now.Hour -eq 18 -and $now.Minute -ge 30) { $kick += 'kr-market-gate.yml' }
+
+$hm = $now.Hour * 60 + $now.Minute
+if ($hm -ge 390 -and $hm -lt 510) { $kick += 'morning-report.yml' }
+if ($now.Hour -in 9, 16, 18, 20 -and $now.Minute -ge 30) { $kick += 'dart-watchlist.yml' }
 
 foreach ($wf in $kick) {
     $out = & $gh workflow run $wf --repo $repo 2>&1 | Out-String
