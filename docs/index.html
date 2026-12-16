@@ -2529,6 +2529,7 @@ body {
           html += `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
             <div style="font-size:0.8rem;color:var(--text);">
               ${h(m.region)} ${h(m.name)}${liveBadge}
+              ${m.ex_dividend ? `<div style="font-size:0.6rem;color:var(--text-muted);margin-top:2px;">${m.ex_dividend === 'confirmed' ? '분배락 $' + Number(m.distribution || 0).toFixed(2) + ' 보정 · 단순 ' + Number(m.raw_change_pct || 0).toFixed(2) : '분배락 여부 미확인 · FLKR ' + Number(m.flkr_change_pct || 0).toFixed(2)}%</div>` : ''}
             </div>
             <div style="text-align:right;">
               <div ${fxKey ? `id="fxval-${fxKey}" data-fx="${fxKey}"` : ''} style="font-size:0.85rem;font-weight:600;color:${isVix ? vixColor : 'var(--text-bright)'};">${m.current != null ? m.current.toLocaleString() : 'N/A'}</div>

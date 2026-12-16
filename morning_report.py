@@ -14,6 +14,7 @@ import json
 import os
 import sys
 from datetime import date, datetime, timezone, timedelta
+from zoneinfo import ZoneInfo
 
 KST = timezone(timedelta(hours=9))
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -35,6 +36,44 @@ def pct(v):
         return f"{float(v):+.2f}%"
     except Exception:
         return "—"
+
+
+# ── 생성 시각 조건 ──
+# GitHub 예약 실행이 18시간 밀려 00:03 KST(미국 개장 33분 뒤)에 돌면서 장중 값으로 그날 브리핑이 굳었다(2026-12-16).
+US_SETTLE_MIN = 15              # Yahoo 지수는 최대 15분 지연
+DEADLINE_HOUR = 8               # KST 08시부터는 해외 자료가 덜 됐어도 만든다 — 브리핑이 아예 빠지는 것보다 낫다
+
+
+def us_close_kst(now):
+    """오늘(KST) 아침의 미국 정규장 마감 시각 — 서머타임 05:00, 겨울 06:00."""
+    d = now.astimezone(KST).date() - timedelta(days=1)
+    return datetime(d.year, d.month, d.day, 16, 0, tzinfo=ZoneInfo("America/New_York")).astimezone(KST)
+
+
+def parse_kst(s):
+    try:
+        return datetime.strptime(str(s or "")[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=KST)
+    except ValueError:
+        return None
+
+
+def wait_reason(now, overseas_at):
+    """아직 만들면 안 되는 이유. 만들어도 되면 None."""
+    ready = us_close_kst(now) + timedelta(minutes=US_SETTLE_MIN)
+    if now < ready:
+        return f"미국장 마감 전 ({ready:%H:%M} KST 이후 생성)"
+    if now.hour < DEADLINE_HOUR and (overseas_at is None or overseas_at < ready):
+        return f"해외 자료가 아직 마감 전 값 ({overseas_at:%m-%d %H:%M} KST)" if overseas_at else "해외 자료 없음"
+    return None
+
+
+def ewy_tag(it):
+    """분배락 날 EWY 옆에 붙이는 설명 (ewy_quote.py 가 채운 값)."""
+    if it.get("ex_dividend") == "confirmed":
+        return f" (분배락 ${float(it.get('distribution') or 0):.2f} 보정 · 단순 {pct(it.get('raw_change_pct'))})"
+    if it.get("ex_dividend") == "unconfirmed":
+        return f" (분배락 여부 미확인 · 다른 한국 ETF FLKR {pct(it.get('flkr_change_pct'))})"
+    return ""
 
 
 # ── 시장 폭 괴리 (docs/market_breadth.json, 시총 상위 코스피·코스닥 각 400종목) ──
@@ -162,6 +201,10 @@ def main():
                 return 0
         except Exception:
             pass
+        why = wait_reason(now, parse_kst(L("overseas_market").get("generated_at")))
+        if why:
+            print(f"[SKIP] {why} — 다음 예비 실행에서 만든다. 지금 만들려면 --force")
+            return 0
     S = []                                              # 섹션 리스트 (섹션별 문자열)
 
     # 생성 시각은 실제 값을 쓴다 — GitHub Actions 예약 실행은 상습 지연되므로
@@ -198,13 +241,15 @@ def main():
         if ch is not None:
             arrow = "🔺" if float(ch) >= 0 else "🔻"
             if nm.startswith("iShares MSCI 한국"):
-                nm, tag = "한국 ETF(EWY) — 밤사이 한국", " 🇰🇷"   # 야간선물 대용
+                nm, tag = "한국 ETF(EWY) — 밤사이 한국", " 🇰🇷" + ewy_tag(it)   # 야간선물 대용
             else:
                 tag = " ⭐" if nm == "필라델피아 반도체" else ""    # 국내 반도체 직결 지표
             lines.append(f"  {arrow} {nm} {pct(ch)}{tag}")
     if lines:
         # 데이터가 오늘 것이 아니면 제목에 기준일을 박아 오해를 막는다.
-        _t = "🌎 밤사이 해외" + (f" (기준 {_ovg})" if _ovg and _ovg != now.strftime("%Y-%m-%d") else "")
+        _at = parse_kst(ov.get("generated_at"))
+        _t = "🌎 밤사이 해외" + (f" (기준 {_at:%m-%d %H:%M} — 미국 마감 전 값)" if _at and _at < us_close_kst(now)
+                             else f" (기준 {_ovg})" if _ovg and _ovg != now.strftime("%Y-%m-%d") else "")
         _note = ("\n  ※ EWY=미국 상장 한국 ETF. 국내 야간선물은 공개 시세 경로가 없어 "
                  "같은 시간대 거래되는 EWY로 대신 봅니다.") if kr_proxy else ""
         S.append(_t + "\n" + "\n".join(lines[:10]) + _note)

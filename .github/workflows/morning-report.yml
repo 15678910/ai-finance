@@ -19,12 +19,20 @@ on:
     # 2026-12-06: 예비 예약까지 밀려 실제 생성이 10:51·11:35 KST(12-04는 20:18)였다 — 둘 다 5시간 넘게 지연.
     #    → 05:30~07:50 KST 사이 30분 간격 예비를 더 둔다(혼잡한 정시·반시를 피한 분). 먼저 성공한 실행이 오늘 자를
     #      커밋하면 나머지는 [SKIP] 으로 몇 초 만에 끝나므로 비용은 거의 없다. 지연이 2시간을 넘지 않는 한 08시 전 도착.
+    # 2026-12-16: 예약이 18시간 밀려 00:03 KST 에 돌면서 미국 장중 값으로 그날 브리핑이 굳었다.
+    #    → morning_report.py 가 미국 마감(서머타임 05:00·겨울 06:00 KST) 전이면 [SKIP]. 로컬 kick_actions.ps1 도 06:35~08:05 에 호출한다.
     - cron: '5 21 * * *'    # UTC 21:05 = KST 06:05 예비
     - cron: '35 21 * * *'   # UTC 21:35 = KST 06:35 예비
     - cron: '5 22 * * *'    # UTC 22:05 = KST 07:05 예비
     - cron: '35 22 * * *'   # UTC 22:35 = KST 07:35 예비
     - cron: '50 22 * * *'   # UTC 22:50 = KST 07:50 예비 (첫 예약이 이미 돌았으면 스크립트가 스스로 종료)
+    - cron: '10 23 * * *'   # UTC 23:10 = KST 08:10 최후 예비 — 08시부터는 해외 자료가 늦어도 만든다
   workflow_dispatch:
+    inputs:
+      force:
+        description: '오늘 자 브리핑이 있어도 다시 만든다 (텔레그램도 다시 발송)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -51,7 +59,9 @@ jobs:
           TELEGRAM_FINANCE_BOT_TOKEN: ${{ secrets.TELEGRAM_FINANCE_BOT_TOKEN }}
           TELEGRAM_FINANCE_CHAT_ID: ${{ secrets.TELEGRAM_FINANCE_CHAT_ID }}
           PYTHONIOENCODING: utf-8
-        run: python morning_report.py
+          FORCE: ${{ inputs.force }}
+        run: |
+          if [ "$FORCE" = "true" ]; then python morning_report.py --force; else python morning_report.py; fi
 
       # 대시보드용 JSON 커밋 (충돌 시 재시도 — 다른 워크플로와 동시 실행 대비)
       - name: Commit report JSON
