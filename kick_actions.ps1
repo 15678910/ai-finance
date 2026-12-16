@@ -6,6 +6,7 @@
 #   평일 KST 18:40대 -> kr-market-gate
 #   KST 06:35 / 07:05 / 07:35 / 08:05 -> morning-report (오늘 자가 있거나 미국 마감 전이면 스크립트가 건너뜀)
 #   KST 09:35 / 16:35 / 18:35 / 20:35 -> dart-watchlist (원래 cron 4회와 같은 시간대)
+#   KST 01/05/09/13/17/21시 :05 -> freshness (정체 경고 갱신. 원래 4시간 cron이 실제로는 12~22시간 간격으로 돌았다)
 $ErrorActionPreference = 'Continue'
 $repo = '15678910/ai-finance'
 $gh   = 'C:\Users\lacoi\gh\bin\gh.exe'
@@ -24,6 +25,7 @@ if ($now.DayOfWeek -in 1..5 -and $now.Hour -eq 18 -and $now.Minute -ge 30) { $ki
 $hm = $now.Hour * 60 + $now.Minute
 if ($hm -ge 390 -and $hm -lt 510) { $kick += 'morning-report.yml' }
 if ($now.Hour -in 9, 16, 18, 20 -and $now.Minute -ge 30) { $kick += 'dart-watchlist.yml' }
+if ($now.Hour % 4 -eq 1 -and $now.Minute -lt 30) { $kick += 'freshness.yml' }
 
 foreach ($wf in $kick) {
     $out = & $gh workflow run $wf --repo $repo 2>&1 | Out-String
