@@ -7874,7 +7874,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
       ['해외 시장', /해외 시장 동향|코스피 밸류에이션|성장 대비 부채|일본 경제 위기|섹터별 종목 분석|차트 분석|AI 생태계 밸류에이션|Tactical Capital Map/],
       ['내 포트폴리오', /내 포트폴리오/],
       ['노후준비', /노후 준비/],
-      ['뉴스', /지정학 리스크|주요 일정|이벤트 캘린더|메모리 가격|증권사 리포트|시장 뉴스|핵심 논쟁/],
+      ['뉴스', /지정학 리스크|주요 인사 발언|주요 일정|이벤트 캘린더|메모리 가격|증권사 리포트|시장 뉴스|핵심 논쟁/],
       ['한국 시장', /투자자 매매|투자자별|장중|챌린저|시가총액|ETF|수출|무역|외국인 보유|평단가|관심종목|수주·투자 공시|공매도|VKOSPI|코스피 시나리오|KOSPI 시나리오|유통주|DART|아시아 반도체|디커플링 진단|(?<!암호화폐 )시장폭 게이트|수급 연속|미너비니/],
       ['미국·거시', /CLARITY|입법|비트코인|암호화폐 시장폭|신용 스프레드|미국|FRED|거시|M2|통화량|금융안정|외환위기|FX 스왑|엔\/달러|유동성|통화 저평가|외환개입|통화량·물가/],
       ['분석·평가', /IRR|DCF|저평가|실적|Forward|오토리서치|지식 그래프|민감도|퀀트|레버리지|변동성|패러다임|MV=PY|휴머노이드|CAPEX|시나리오|시뮬레이터|분봉|단타|감정지수|적중|평가지수|성적표|백테스트|OHLC|사이클 변곡점|이벤트 사전영향|이벤트 기반|기계 네이티브|논지 검증/],
@@ -14484,6 +14484,76 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
     });
   }
 
+  // ─── 🎙 주요 인사 발언 ─────────────────────────────────
+  // 데이터: speech_monitor.py(사용자 PC, 15분) → speech_digest.json. 외부·모델 문자열은 전부 h(), 링크는 h(safeUrl()) (T-D4).
+  window.__speechView = window.__speechView || { speaker: 'all' };
+  window.__speechSet = function (sp) {
+    window.__speechView.speaker = sp;
+    if (window.__speechData) { try { renderSpeechDigest(window.__speechData); } catch (e) { window.__dbgErr = e; } }
+  };
+  function renderSpeechDigest(d) {
+    if (!d || !Array.isArray(d.items)) return;
+    window.__speechData = d;
+    const v = window.__speechView;
+    const gen = d.generated_at ? new Date(d.generated_at) : null;
+    const stale = !gen || isNaN(gen) || (Date.now() - gen.getTime()) > 6 * 3600 * 1000;
+    const fmt = iso => { const t = new Date(iso); return isNaN(t) ? '' : t.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }); };
+    const speakers = [...new Map(d.items.map(it => [it.speaker, it.speaker_label])).entries()];
+    const chip = (sp, label) => {
+      const on = v.speaker === sp;
+      return `<button onclick="__speechSet(${jsArg(sp)})" style="padding:3px 10px;border-radius:14px;cursor:pointer;font-size:0.62rem;border:1px solid #f472b655;background:${on ? '#f472b622' : 'transparent'};color:${on ? '#f472b6' : 'var(--text-muted)'};">${h(label)}</button>`;
+    };
+    const list = d.items.filter(it => v.speaker === 'all' || it.speaker === v.speaker).slice(0, 40);
+    const ul = (arr, color) => (arr && arr.length) ? arr.map(x => `<div style="font-size:0.62rem;color:${color};margin-top:2px;">• ${h(x)}</div>`).join('') : '';
+    const cards = list.map(it => {
+      const tags = [...(it.themes || []), ...(it.tickers || [])];
+      return `<div style="padding:9px 10px;border-bottom:1px solid rgba(255,255,255,0.06);">
+        <div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;">
+          <span style="font-size:0.6rem;font-weight:700;color:#f472b6;">${h(it.speaker_label)}</span>
+          <span style="font-size:0.7rem;font-weight:700;color:var(--text-bright);">${h(it.headline)}</span>
+          ${it.notified ? '<span style="font-size:0.54rem;color:#fbbf24;">⚡ 즉시 알림</span>' : ''}
+          <span style="font-size:0.56rem;color:var(--text-muted);margin-left:auto;">${h(fmt(it.first_seen))}</span>
+        </div>
+        ${ul(it.summary, 'var(--text)')}
+        ${it.key_numbers && it.key_numbers.length ? `<div style="font-size:0.6rem;color:#22d3ee;margin-top:3px;">숫자: ${it.key_numbers.map(x => h(x)).join(' · ')}</div>` : ''}
+        ${it.checkpoints && it.checkpoints.length ? `<div style="font-size:0.6rem;color:#a78bfa;margin-top:2px;">체크: ${it.checkpoints.map(x => h(x)).join(' · ')}</div>` : ''}
+        ${tags.length ? `<div style="font-size:0.58rem;color:var(--text-muted);margin-top:2px;">${tags.map(x => h(x)).join(' · ')}</div>` : ''}
+        ${it.link ? `<a href="${h(safeUrl(it.link))}" target="_blank" rel="noopener noreferrer" style="font-size:0.58rem;color:#22d3ee;">원문 ↗</a>` : ''}
+      </div>`;
+    }).join('');
+    const dg = d.last_digest;
+    const digest = dg && Array.isArray(dg.sections) ? `<div class="glass-card anim-item" style="padding:12px 14px;margin-bottom:10px;">
+        <div style="font-size:0.68rem;font-weight:700;color:var(--text-bright);margin-bottom:6px;">🗞 최근 정리본 <span style="font-size:0.58rem;color:var(--text-muted);font-weight:400;">${h(fmt(dg.at))} KST</span></div>
+        ${dg.sections.map(s => `<div style="margin-top:6px;"><span style="font-size:0.62rem;font-weight:700;color:#f472b6;">${h(s.speaker_label)}</span>${ul(s.lines, 'var(--text)')}</div>`).join('')}
+        ${dg.checkpoints && dg.checkpoints.length ? `<div style="margin-top:8px;font-size:0.62rem;font-weight:700;color:#a78bfa;">오늘의 체크포인트</div>${ul(dg.checkpoints, 'var(--text)')}` : ''}
+      </div>` : '';
+    const st = d.stats || {};
+    const html = `<section class="section-wrap" id="speech-digest-section">
+      <div class="section-label" style="color:#f472b6;">🎙 주요 인사 발언
+        <span style="font-size:0.62rem;color:var(--text-muted);">(트럼프·시진핑·이재명·다카이치·Fed · 자동 요약·참고용)</span>
+        <span style="font-size:0.6rem;color:var(--text-muted);margin-left:8px;">갱신: ${h(gen && !isNaN(gen) ? fmt(d.generated_at) : '')}</span>
+        ${stale ? '<span style="font-size:0.6rem;color:#f87171;font-weight:700;margin-left:8px;">⚠ PC 수집 중단?</span>' : ''}
+        <span style="font-size:0.58rem;color:var(--text-muted);margin-left:8px;">24h 알림 ${h(st.sent_24h ?? 0)}건</span>
+      </div>
+      ${digest}
+      <div class="glass-card anim-item" style="padding:8px 12px;margin-bottom:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <span style="font-size:0.6rem;color:var(--text-muted);">인물:</span> ${chip('all', '전체')}${speakers.map(([sp, label]) => chip(sp, label)).join('')}
+      </div>
+      <div class="glass-card" style="padding:2px 4px;max-height:520px;overflow-y:auto;">
+        ${cards || '<div style="padding:10px;font-size:0.62rem;color:var(--text-muted);">최근 48시간 발언 없음</div>'}
+      </div>
+    </section>`;
+    const existing = document.getElementById('speech-digest-section');
+    if (existing) { existing.outerHTML = html; }
+    else {
+      const tmp = document.createElement('div'); tmp.innerHTML = html;
+      const anchor = document.getElementById('market-news-section') || document.getElementById('kospi-scenario-section');
+      if (anchor) anchor.insertAdjacentElement('beforebegin', tmp.firstElementChild);
+      else (document.getElementById('app') || document.body).appendChild(tmp.firstElementChild);
+    }
+    scheduleNavRebuild();
+  }
+
   // ─── 🏦 노르웨이 국부펀드(NBIM) 국내 보유 ─────────────────
   // 데이터: nbim_kr_holdings.py → nbim_kr_holdings.json (NBIM 반기 스냅샷 + DART 5% 공시). 외부 문자열은 전부 h(), 링크는 h(safeUrl()).
   window.__nbimView = window.__nbimView || { sort: 'value', filter: 'all', all: false };
@@ -15237,6 +15307,10 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
       fetch('./nbim_kr_holdings.json?v=' + Date.now(), { cache: 'no-store' })
         .then(r => r.ok ? r.json() : null).catch(() => null)
         .then(nb => { if (nb) { try { renderNbimKr(nb); } catch (e) { window.__dbgErr = e; } } });
+      // Load 주요 인사 발언 (speech_monitor.py, 사용자 PC)
+      fetch('./speech_digest.json?v=' + Date.now(), { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null).catch(() => null)
+        .then(sd => { if (sd) { try { renderSpeechDigest(sd); } catch (e) { window.__dbgErr = e; } } });
       // Load Quant Signals
       fetch('./quant_signals.json?v=' + Date.now(), { cache: 'no-store' })
         .then(r => r.ok ? r.json() : null).catch(() => null)
