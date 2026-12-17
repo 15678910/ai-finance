@@ -8633,7 +8633,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
       const c = num(v) == null ? '#64748b' : v <= -20 ? '#f87171' : v <= -10 ? '#fbbf24' : '#4ade80';
       return `<div style="margin-bottom:7px;">
         <div style="display:flex;justify-content:space-between;font-size:0.66rem;">
-          <span style="color:var(--text-bright);font-weight:600;">${label}</span>
+          <span style="color:var(--text-bright);font-weight:600;">${h(label)}</span>
           <span style="color:${c};font-weight:800;font-family:var(--font-mono);">${pct(v)}</span></div>
         <div style="height:7px;background:rgba(255,255,255,0.07);border-radius:4px;overflow:hidden;">
           <div style="height:100%;width:${w}%;background:${c};border-radius:4px;opacity:0.85;"></div></div></div>`;
@@ -8643,7 +8643,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
     const divCard = `<div class="glass-card anim-item" style="padding:14px 16px;">
       <div style="font-size:0.72rem;font-weight:700;color:#f472b6;margin-bottom:4px;">📉 지수 대 AI 주도주 낙폭${stale}</div>
       <div style="font-size:0.6rem;color:var(--text-muted);margin-bottom:8px;">52주 고점 대비 · 지수는 버티고 주도주가 먼저 빠지면 2000년형</div>
-      ${bar('S&amp;P 500', dd.index_dd)}${bar('엔비디아', dd.nvda_dd)}${bar('AI 주도주 ' + h(num(dd.basket_n) ?? 0) + '종 평균', dd.basket_dd)}
+      ${bar('S&P 500', dd.index_dd)}${bar('엔비디아', dd.nvda_dd)}${bar('AI 주도주 ' + (num(dd.basket_n) ?? 0) + '종 평균', dd.basket_dd)}
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);">
         <span style="font-size:0.62rem;color:var(--text-muted);">괴리 <b style="color:${badge[0]};font-size:0.78rem;font-family:var(--font-mono);">${pct(dd.gap_pp, '%p')}</b> (기준 −15%p, 지수 −10% 이내)</span>
         <span style="font-size:0.62rem;font-weight:700;color:${badge[0]};">${badge[1]}</span></div></div>`;

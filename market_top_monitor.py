@@ -13,6 +13,7 @@ import json
 import os
 import sys
 from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 
@@ -21,6 +22,7 @@ from market_top_calc import (divergence, drawdown_pct, losing_streak,
                              month_closes, streak_episodes)
 
 KST = timezone(timedelta(hours=9))
+NY = ZoneInfo("America/New_York")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUTPUT_FILE = os.path.join(BASE_DIR, "docs", "market_top.json")
 STATE_DIR = None          # None → core 기본(docs/)
@@ -113,8 +115,24 @@ def format_alert(events: list, payload: dict) -> str:
     return "\n".join(lines)
 
 
+def market_today(now=None) -> date:
+    """뉴욕 기준 날짜. KST로 보면 미국 월말 장중에 다음 달로 넘어가 미완성 봉을 '마감'으로 센다."""
+    now = now or datetime.now(timezone.utc)
+    return now.astimezone(NY).date()
+
+
+def next_state(prev: dict, payload: dict, events: list, sent: bool) -> dict:
+    """발송 실패면 상태를 그대로 두어 다음 실행에서 재시도. 괴리 판정 보류(None)는 이전 값을 유지."""
+    if events and not sent:
+        return dict(prev)
+    div = payload["drawdown"]["divergence_on"]
+    if div is None:
+        div = (prev or {}).get("divergence_on")
+    return {"months": payload["streak"]["months"], "divergence_on": div}
+
+
 def main() -> int:
-    today = datetime.now(KST).date()
+    today = market_today()
     index_daily = _close(fetch_history(INDEX, period="max"))
     members = {}
     for t in BASKET:
@@ -130,11 +148,10 @@ def main() -> int:
 
     prev = load_state(STATE_NAME, default={}, state_dir=STATE_DIR)
     events = decide_alerts(prev, payload)
-    if events:
-        send_message(format_alert(events, payload))
-    save_state(STATE_NAME, {"months": payload["streak"]["months"],
-                            "divergence_on": payload["drawdown"]["divergence_on"]},
-               state_dir=STATE_DIR)
+    sent = bool(send_message(format_alert(events, payload))) if events else True
+    if not sent:
+        print("market_top: 텔레그램 발송 실패 — 상태 유지, 다음 실행에서 재시도")
+    save_state(STATE_NAME, next_state(prev, payload, events, sent), state_dir=STATE_DIR)
     print(f"market_top: streak={payload['streak']['months']} "
           f"div={payload['drawdown']['divergence_on']} events={events}")
     return 0

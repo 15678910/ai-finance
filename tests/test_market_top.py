@@ -168,3 +168,29 @@ def test_build_payload_history_starts_1950():
     idx = pd.Series(range(len(days), 0, -1), index=days, dtype=float)
     p = mtm.build_payload(idx, {}, date(1953, 1, 5))
     assert all(c["start"] >= "1950-01" for c in p["history"]["cases"])
+
+
+# ── Final review fixes ───────────────────────────────────────────────
+from datetime import datetime, timezone
+
+
+def test_market_today_uses_new_york_date():
+    # UTC 12-01 03:00 = KST 12-01 12:00 이지만 NY는 아직 11-30 22:00
+    assert mtm.market_today(datetime(2026, 12, 1, 15, 0, tzinfo=timezone.utc)) == date(2026, 12, 1)
+    assert mtm.market_today(datetime(2026, 12, 1, 3, 0, tzinfo=timezone.utc)) == date(2026, 11, 30)
+
+
+def test_next_state_keeps_divergence_when_withheld():
+    st = mtm.next_state({"months": 3, "divergence_on": True}, _payload(3, None), [], True)
+    assert st == {"months": 3, "divergence_on": True}
+    # 보류 다음 날 꺼지면 div_off가 나간다
+    assert mtm.decide_alerts(st, _payload(3, False)) == ["div_off"]
+
+
+def test_next_state_unchanged_when_send_failed():
+    prev = {"months": 3, "divergence_on": False}
+    assert mtm.next_state(prev, _payload(4, True), ["streak_up", "div_on"], False) == prev
+
+
+def test_next_state_first_run_records_payload():
+    assert mtm.next_state({}, _payload(2, False), [], True) == {"months": 2, "divergence_on": False}
