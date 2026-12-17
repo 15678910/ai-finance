@@ -134,6 +134,28 @@ def verify_card_numbers(card: dict, source_text: str) -> dict:
     return out
 
 
+_DOMAIN = re.compile(
+    r"https?://|www\.|\b[a-z0-9-]+\.(?:com|net|org|io|co|kr|jp|cn|info|xyz|me|ly|gov|biz|app|dev|site|online|top|link|click)\b",
+    re.I)
+
+
+def sanitize_card(card: dict, source_text: str, fallback_headline: str) -> dict:
+    """모델 카드의 모든 텍스트 필드 검사(2026-12-18 security-review MEDIUM).
+    원문에 없는 수가 있거나 도메인·URL이 든 항목은 뺀다(텔레그램은 도메인 글자를 링크로 만든다).
+    headline이 걸리면 원문 제목으로 바꾼다."""
+    allowed = extract_numbers(source_text)
+
+    def ok(s) -> bool:
+        s = str(s)
+        return extract_numbers(s) <= allowed and not _DOMAIN.search(s)
+
+    out = {k: [str(x) for x in card.get(k) or [] if ok(x)]
+           for k in ("summary", "key_numbers", "checkpoints", "themes", "tickers")}
+    head = str(card.get("headline") or "")
+    out["headline"] = head if head and ok(head) else fallback_headline[:40]
+    return out
+
+
 def due_digest_slot(last_digest_at: Optional[datetime], now: datetime) -> Optional[datetime]:
     """가장 최근 정리본 슬롯(KST 08:00·21:30)이 last 이후면 그 슬롯, 아니면 None.
     PC가 꺼져 여러 슬롯을 놓쳐도 가장 최근 하나만 돌려준다(1회 발송)."""

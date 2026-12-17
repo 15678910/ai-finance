@@ -7,7 +7,9 @@
 
 보안(기사 텍스트 = 신뢰할 수 없는 데이터):
 - `--tools ""`로 내장 도구 전부 끔, `--strict-mcp-config`로 MCP 없음,
-  `--setting-sources ""`로 사용자·프로젝트 설정(훅·플러그인) 안 읽음.
+  `--setting-sources ""`로 사용자·프로젝트 설정 안 읽음, `--safe-mode`로 CLAUDE.md·플러그인·훅·스킬 끔
+  (2026-12-18 security-review HIGH: 사용자 훅·claude-mem에 기사 텍스트가 들어가면 일반 세션으로 번진다),
+  `--disable-slash-commands`, `--settings {"disableAllHooks":true}`.
 - 작업 폴더는 레포 밖 빈 임시 폴더(CLAUDE.md를 읽지 않게).
 - 프롬프트는 stdin으로만 넘긴다(argv에 기사 텍스트 없음).
 
@@ -97,7 +99,8 @@ def run_claude_json(prompt: str, *, model: str, schema: dict, system: str,
         print(f"  [claude] {e}")
         return None
     argv = [exe, "-p", "--model", model, "--tools", "", "--strict-mcp-config",
-            "--setting-sources", "", "--no-session-persistence",
+            "--setting-sources", "", "--safe-mode", "--disable-slash-commands",
+            "--settings", json.dumps({"disableAllHooks": True}), "--no-session-persistence",
             "--output-format", "json", "--system-prompt", system,
             "--json-schema", json.dumps(schema, ensure_ascii=False)]
     workdir = tempfile.mkdtemp(prefix="speech_claude_")

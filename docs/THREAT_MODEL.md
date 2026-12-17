@@ -72,7 +72,7 @@
 | T-D3 | RSS 피드 악성 콘텐츠 파싱 | A4 | Low | Med | feedparser 안전 파싱, HTML 이스케이프 | test_d3_rss_malicious_content |
 | T-D4 | 대시보드 stored XSS: 수집 JSON(뉴스 제목·RSS·DART·SAO 메타데이터 등)이 `docs/index.html`의 innerHTML 템플릿에 그대로 삽입됨 | A5 | Med | High | 전역 `h()`가 HTML 이스케이프(null→'N/A'). 데이터 URL은 `h(safeUrl(x))`(http(s)·상대경로만), 인라인 on*="" 핸들러에 넘기는 문자열은 `jsArg(x)`. 2026-12-08 적용 | 브라우저 수동 검증(주입 페이로드 11종 미실행) |
 | T-D5 | 서드파티 CDN 스크립트 변조(chart.js·vis-network·d3·topojson·versor). 버전 고정·SRI·CSP가 없어 CDN이 뚫리면 이스케이프와 무관하게 XSS | A5 | Low | High | 미적용 → 6장 DEFER | — |
-| T-D6 | 주요 인사 발언 요약(`speech_monitor.py`): RSS 기사 제목·설명의 프롬프트 주입 → `claude -p`가 거짓 카드·거짓 숫자를 만들어 텔레그램으로 발송 | A1, A6 | Med | Med | 기사 텍스트는 `<data>` JSON 블록에만(`<`·`>`를 \u003c로 이스케이프해 블록 탈출 차단), 시스템 프롬프트 고정 문구, `--tools ""`·`--strict-mcp-config`·`--setting-sources ""`·레포 밖 빈 작업 폴더, `--json-schema`+자체 스키마 검사, 항목 200자 제한, 원문에 없는 숫자 줄 삭제(`verify_card_numbers`), 카드 끝 "자동 요약·참고용" | test_d6_prompt_injection_text_stays_data, test_speech_monitor.py::test_invented_numbers_removed_from_sent_card |
+| T-D6 | 주요 인사 발언 요약(`speech_monitor.py`): RSS 기사 제목·설명의 프롬프트 주입 → `claude -p`가 거짓 카드·거짓 숫자를 만들어 텔레그램으로 발송 | A1, A6 | Med | Med | 기사 텍스트는 `<data>` JSON 블록에만(`<`·`>`를 \u003c로 이스케이프해 블록 탈출 차단), 시스템 프롬프트 고정 문구, `--tools ""`·`--strict-mcp-config`·`--setting-sources ""`·`--safe-mode`(사용자 CLAUDE.md·플러그인·훅·claude-mem 미로드, 2026-12-18 `--debug` 로그로 확인)·`--disable-slash-commands`·`disableAllHooks`·레포 밖 빈 작업 폴더, `--json-schema`+자체 스키마 검사, 항목 200자 제한, 카드 모든 필드에서 원문에 없는 숫자·도메인/URL 항목 삭제(`sanitize_card`, 텔레그램 자동 링크 차단), 카드 끝 "자동 요약·참고용" | test_d6_prompt_injection_text_stays_data, test_speech_monitor.py::test_invented_numbers_removed_from_sent_card |
 | T-D7 | 텔레그램 HTML 모드 주입·피싱 링크: 기사/모델 문자열이 `<a href>` 등으로 해석되거나 `javascript:` 링크가 카드에 실림 | A1 | Med | Med | 모든 동적 텍스트 `html.escape(quote=True)`, 링크는 `safe_link`(http(s)+호스트)만, 4096자 초과 시 줄 단위로 빼서 태그 짝 유지. 대시보드는 `h()`·`h(safeUrl())` | test_d7_telegram_html_injection, test_speech_card.py |
 | T-D8 | 구독 `claude -p` 대신 종량제 과금(`ANTHROPIC_API_KEY` 상속) 또는 `claude.cmd` 경유 cmd.exe 인자 재해석 | A2 | Low | Med | 자식 env에서 `ANTHROPIC*`·`CLAUDE*` 전부 제거, `--bare` 금지, `claude.exe`만 허용, 프롬프트는 stdin | test_d8_no_api_key_or_cmd_in_child |
 
@@ -125,6 +125,10 @@
 | T-D5 | CDN 스크립트 버전 고정 + `integrity`/`crossorigin` + CSP `<meta>` (MEDIUM, 2026-12-08 security-review) | vis-network가 unpkg 최신 버전을 따라감. 고정 버전 선정과 회귀 확인 필요. 인라인 핸들러 약 760개라 CSP는 `'unsafe-inline'` 없이 불가 | 2h | Med |
 | T-D4r | 숫자 필드(가격·비율 등)는 h() 없이 삽입됨(잔여 위험). innerHTML 재주입(소스 패널 복제)은 `cloneNode`로 교체 권장 | 수집기가 숫자로 파싱해 기록하므로 현재 위험 낮음 | 1h | Low |
 | T-K1 | KRX 계정 잠금(로그인 실패 누적) | 사전 점검(`krx_login_check.py`)으로 실행당 실패를 약 10회→1회로 줄임. 다만 잠긴 동안에도 매일 1회 시도하므로, 잠김 중에는 작업 스케줄러 "KOSPI Valuation Update"를 꺼 둔다(2026-11-16 Disabled) | 0.5h(잠금 플래그) | Med |
+| T-D6b | 분류는 25건 1회 배치라 심은 기사 하나가 같은 배치의 실제 발언을 relevant/market_moving=false로 바꿀 수 있고, 그 사건은 재분류되지 않음 (MEDIUM, 2026-12-18 security-review) | 공식 출처를 별도 배치로 분류하거나 공식 출처는 relevant를 강제. 구독 사용량이 배치 수만큼 늘어 보류 | 1h | Med |
+| T-F3b | 즉시 알림 하드 상한 없음(이론상 5건×96회/일) (MEDIUM) | 사용자 결정(스펙 "하드 상한은 두지 않음, 10건/일 넘으면 confidence 상향"). 24h 10건 초과 시 로그 경고만 | 0.5h | Low |
+| T-S1 | `speech_monitor.bat`과 `update_kospi_valuation.bat`이 같은 체크아웃에서 18:30에 겹치면 git index 잠금·공유 stash 충돌 가능. 공용 stash 목록의 pop이 다른 stash를 꺼낼 수 있음 (MEDIUM) | 기존 KRX .bat과 같은 노출. 마스터 외 브랜치·사람 커밋이 있으면 push 생략(2026-12-18 적용). 근본 해결은 자동 커밋 전용 worktree | 2h | Med |
+| T-S2 | 공개 상태 파일·커밋 시각으로 PC 가동 시간이 드러남, 지난 헤드라인(모델 생성)이 다음 분류 프롬프트에 다시 들어감 (LOW) | 다음 마일스톤에 상태 파일 비공개화 검토 | 1h | Low |
 
 ---
 
@@ -150,4 +154,4 @@
 | 2026-05-30 | 초기 작성 — Glasswing 영감 P1-D, defusedxml XXE 완화 반영 | P1-D |
 | 2026-11-16 | T-K1 추가: KRX 로그인 사전 점검, 잠금 중 작업 비활성화 | Claude |
 | 2026-12-08 | T-D4 완화(대시보드 stored XSS: h() 이스케이프, safeUrl, jsArg), T-D5·T-D4r DEFER 등록 | Claude |
-| 2026-12-18 | T-D6~T-D8·T-F3 추가: 주요 인사 발언 요약(`speech_monitor.py`, 사용자 PC의 구독 `claude -p`) | Claude |
+| 2026-12-18 | T-D6~T-D8·T-F3 추가: 주요 인사 발언 요약(`speech_monitor.py`, 사용자 PC의 구독 `claude -p`). security-review(opus) HIGH 1(`--safe-mode` 추가로 수정)·MEDIUM 2 수정(카드 전 필드 검사, .bat 공개 push 가드), MEDIUM 3·LOW DEFER(T-D6b·T-F3b·T-S1·T-S2) | Claude |

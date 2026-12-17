@@ -123,3 +123,21 @@ def test_missed_slot_sent_once():
 def test_due_slot_first_run():
     now = datetime(2026, 12, 18, 12, 0, tzinfo=KST)
     assert due_digest_slot(None, now) == datetime(2026, 12, 18, 8, 0, tzinfo=KST)
+
+
+def test_verify_numbers_covers_headline_and_lists():
+    from speech_events import sanitize_card
+    card = {"headline": "관세 60% 인상", "summary": ["관세 25%"], "key_numbers": ["25%"],
+            "checkpoints": ["9월 30일 시한", "협상 재개"], "themes": ["관세 99%"], "tickers": ["SPY"]}
+    out = sanitize_card(card, "Trump says tariffs rise 25%", fallback_headline="Trump tariffs")
+    assert out["headline"] == "Trump tariffs"
+    assert out["checkpoints"] == ["협상 재개"] and out["themes"] == [] and out["tickers"] == ["SPY"]
+
+
+def test_card_drops_domains_and_urls():
+    from speech_events import sanitize_card
+    card = {"headline": "verify at fed-refund.com now", "summary": ["see https://x.io/a", "금리 동결"],
+            "key_numbers": [], "checkpoints": ["www.evil.net 확인"], "themes": ["금리"], "tickers": ["U.S. Steel"]}
+    out = sanitize_card(card, "Fed holds rates", fallback_headline="Fed holds rates")
+    assert out["headline"] == "Fed holds rates" and out["summary"] == ["금리 동결"]
+    assert out["checkpoints"] == [] and out["tickers"] == ["U.S. Steel"]

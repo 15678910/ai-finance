@@ -284,3 +284,10 @@ def test_alert_deduplicated_for_6h(tmp_path):
     assert sm.send_alert("other problem", now=NOW + timedelta(hours=5), path=path, send=snd)
     assert sm.send_alert("git stuck", now=NOW + timedelta(hours=6, minutes=1), path=path, send=snd)
     assert len(sent) == 3
+
+
+def test_future_pub_clamped_to_now(env):
+    _run(env, Feeds(_items(1, age_min=-600)), LLM(conf=0.1), Send())
+    st = json.loads((env / "speech_monitor_state.json").read_text(encoding="utf-8"))
+    ev = next(iter(st["events"].values()))
+    assert datetime.fromisoformat(ev["pub"]) <= NOW

@@ -18,7 +18,8 @@ from pathlib import Path
 from core import get_secret, send_message, load_state, save_state
 from core.claude_cli import run_claude_json, MODEL_CLASSIFY, MODEL_CARD
 from speech_card import render_card, render_digest, safe_link
-from speech_events import (KST, assign_event, prune, verify_card_numbers, due_digest_slot)
+from speech_events import (KST, assign_event, prune, verify_card_numbers, sanitize_card,
+                           due_digest_slot)
 from speech_prompts import (CLASSIFY_SCHEMA, CARD_SCHEMA, DIGEST_SCHEMA, SYSTEM, CLASSIFY_TASK,
                             CARD_TASK, DIGEST_TASK, build_prompt, extract_data, dry_llm)
 from speech_sources import SOURCES, SPEAKERS, fetch_feed, parse_feed, parse_pub, match_speaker
@@ -93,7 +94,7 @@ def _collect(state: dict, fetch, now: datetime) -> tuple:
         for it in parse_feed(raw) if raw else []:
             fetched += 1
             sp = match_speaker(it["title"] + " " + it["desc"], src["speaker"])
-            pub = parse_pub(it["pub"]) or now
+            pub = min(parse_pub(it["pub"]) or now, now)  # 미래 시각은 영원히 '신선'해지므로 지금으로
             if not sp or now - pub > timedelta(hours=ITEM_MAX_AGE_H):
                 continue
             ev, is_new = assign_event(state, {**it, "speaker": sp, "official": src["official"]}, now)
@@ -146,9 +147,9 @@ def _cards(state, llm, send, now, out_of_time, save) -> tuple:
                     "desc": (ev.get("desc") or "")[:500]}
             card = llm(build_prompt(CARD_TASK, data), model=MODEL_CARD, schema=CARD_SCHEMA, system=SYSTEM)
             if card:
-                card = verify_card_numbers(card, _source_text(ev))
+                card = sanitize_card(card, _source_text(ev), ev["titles"][0])
                 for k in ("summary", "key_numbers", "checkpoints", "themes", "tickers"):
-                    card[k] = [str(x) for x in card.get(k) or []][:4 if k == "summary" else 5]
+                    card[k] = card[k][:4 if k == "summary" else 5]
                 ev["card"] = card
         if ev.get("card") and send(render_card(ev, SPEAKERS[ev["speaker"]]["label"]), parse_mode="HTML"):
             ev["notified"] = True

@@ -69,6 +69,24 @@ if not defined CHANGED (
   goto end
 )
 
+REM 2d) Publish only from master, and only when nothing else is waiting to be pushed:
+REM     "git push" sends every unpushed local commit to the PUBLIC repo, not just ours
+REM     (2026-12-18 security-review MEDIUM). A human pushes their own work first.
+if not "!BR!"=="master" (
+  echo [%date% %time%] SKIP publish: branch !BR! is not master >> "%LOG%"
+  call :alert "Speech monitor: dashboard push SKIPPED, ai-finance is on branch !BR! (not master)."
+  goto end
+)
+set "PRE="
+REM     Earlier "[automated]" data commits (e.g. a push that failed last time) may go out.
+REM     No quotes inside: a second quoted pair breaks cmd /c parsing in for /f (tested).
+for /f "delims=" %%a in ('"%GIT%" rev-list --count --invert-grep --fixed-strings --grep=[automated] @{u}..HEAD 2^>nul') do set "PRE=%%a"
+if not "!PRE!"=="0" (
+  echo [%date% %time%] SKIP publish: !PRE! local commit^(s^) not pushed yet - not publishing them automatically >> "%LOG%"
+  call :alert "Speech monitor: dashboard push SKIPPED, master has unpushed local commits. Push or reset them first."
+  goto end
+)
+
 REM 3) commit ONLY our files ("-- paths" ignores anything else already staged),
 REM    stash the rest of the worktree, rebase onto the remote, push, restore the stash.
 "%GIT%" add -- %PATHS%
