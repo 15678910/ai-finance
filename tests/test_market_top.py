@@ -92,3 +92,79 @@ def test_episodes_skip_short_runs():
     close = _closes()
     monthly = (close.pct_change() * 100).dropna()
     assert streak_episodes(monthly, 3, close)["summary"]["n"] == 1
+
+
+# ── Task 2: 수집기 · 알림 ─────────────────────────────────────────────
+import market_top_monitor as mtm
+
+
+def _payload(months, div):
+    return {
+        "updated_at": "2026-12-17T06:00:00+09:00",
+        "drawdown": {"index_dd": -9.6, "nvda_dd": -38.0, "basket_dd": -28.0,
+                     "basket_n": 7, "gap_pp": -18.4, "divergence_on": div},
+        "streak": {"months": months, "current_month_pct": -1.2, "last_closed": "2026-11"},
+        "history": {"min_len": months or 3, "cases": [],
+                    "summary": {"n": 6, "fwd_3m": {"median": 2.1, "pos_ratio": 0.67},
+                                "fwd_6m": {"median": 5.0, "pos_ratio": 0.83},
+                                "fwd_12m": {"median": 9.0, "pos_ratio": 0.83}}},
+    }
+
+
+def test_decide_alerts_first_run_silent():
+    assert mtm.decide_alerts({}, _payload(4, True)) == []
+
+
+def test_decide_alerts_transitions():
+    assert mtm.decide_alerts({"months": 3, "divergence_on": False}, _payload(4, True)) == ["streak_up", "div_on"]
+    assert mtm.decide_alerts({"months": 2, "divergence_on": True}, _payload(0, None)) == ["streak_end"]
+    assert mtm.decide_alerts({"months": 4, "divergence_on": True}, _payload(4, False)) == ["div_off"]
+    assert mtm.decide_alerts({"months": 4, "divergence_on": True}, _payload(4, True)) == []
+
+
+def test_build_payload_none_without_index():
+    assert mtm.build_payload(None, {}, date(2026, 12, 17)) is None
+
+
+def test_build_payload_shape():
+    days = pd.bdate_range("2024-01-01", "2026-12-16")
+    idx = pd.Series(range(len(days), 0, -1), index=days, dtype=float)  # 계속 하락
+    members = {t: idx * 2 for t in ["NVDA", "MSFT", "GOOGL", "AMZN"]}
+    p = mtm.build_payload(idx, members, date(2026, 12, 17))
+    assert p["streak"]["months"] >= 30 and p["streak"]["last_closed"] == "2026-11"
+    assert p["drawdown"]["basket_n"] == 4 and p["drawdown"]["nvda_dd"] is not None
+    assert p["history"]["min_len"] == p["streak"]["months"]
+    assert len(p["history"]["cases"]) <= 10
+
+
+def test_main_keeps_files_when_index_missing(monkeypatch, tmp_path):
+    out = tmp_path / "market_top.json"
+    monkeypatch.setattr(mtm, "OUTPUT_FILE", str(out))
+    monkeypatch.setattr(mtm, "STATE_DIR", str(tmp_path))
+    monkeypatch.setattr(mtm, "fetch_history", lambda *a, **k: None)
+    monkeypatch.setattr(mtm, "send_message", lambda *a, **k: pytest.fail("sent"))
+    assert mtm.main() == 1
+    assert not out.exists() and not (tmp_path / "market_top_state.json").exists()
+
+
+def test_main_corrupt_state_treated_as_first_run(monkeypatch, tmp_path):
+    (tmp_path / "market_top_state.json").write_text("{broken", encoding="utf-8")
+    monkeypatch.setattr(mtm, "OUTPUT_FILE", str(tmp_path / "market_top.json"))
+    monkeypatch.setattr(mtm, "STATE_DIR", str(tmp_path))
+    monkeypatch.setattr(mtm, "build_payload", lambda *a, **k: _payload(4, True))
+    monkeypatch.setattr(mtm, "fetch_history", lambda *a, **k: pd.Series([1.0, 2.0]))
+    monkeypatch.setattr(mtm, "send_message", lambda *a, **k: pytest.fail("sent"))
+    assert mtm.main() == 0
+    assert (tmp_path / "market_top.json").exists()
+
+
+def test_format_alert_mentions_reference_only():
+    msg = mtm.format_alert(["streak_up", "div_on"], _payload(4, True))
+    assert "참고 지표" in msg and "4개월" in msg and "github.io/ai-finance" in msg
+
+
+def test_build_payload_history_starts_1950():
+    days = pd.bdate_range("1945-01-01", "1952-12-31")
+    idx = pd.Series(range(len(days), 0, -1), index=days, dtype=float)
+    p = mtm.build_payload(idx, {}, date(1953, 1, 5))
+    assert all(c["start"] >= "1950-01" for c in p["history"]["cases"])
