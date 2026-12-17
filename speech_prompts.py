@@ -39,6 +39,7 @@ SYSTEM = SYSTEM_GUARD + "\n너는 금융 뉴스 편집자다. 한국어로 간�
 
 CLASSIFY_TASK = """<data> 안의 events는 주요 인사 관련 뉴스 사건 목록이다. 사건마다 판정하라.
 - relevant: speaker 본인의 실제 발언·결정·공식 행보인가 (단순 언급·일정 공지·가십이면 false)
+  기사의 주체가 다른 인물·기관이면(예: ECB·BOJ 기사에 Fed가 비교로만 언급) relevant=false, market_moving=false
 - market_moving: 금리·관세·제재·환율·재정·반도체 수출통제·전쟁·휴전·정상회담 합의처럼 시장을 움직일 내용인가
 - topics: 주제 키워드(한국어, 최대 4개)
 - confidence: market_moving 판정의 확신도 0~1
