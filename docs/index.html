@@ -8604,6 +8604,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
         ${hmBlock}
         ${cxBlock}
       </div>
+      <div id="market-top-cards"></div>
       <div style="font-size:0.62rem;color:var(--text-muted);margin-top:6px;text-align:right;">
         🚨 시뮬레이션·분석용. 투자 결정 단독 사용 금지.
       </div>
@@ -8612,7 +8613,55 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
     const existing = document.getElementById('ai-paradigm-section');
     if (existing) { existing.outerHTML = html; }
     else { (document.getElementById('app') || document.body).insertAdjacentHTML('beforeend', html); }
+    if (__mtData) renderMarketTop(__mtData);
     scheduleNavRebuild();
+  }
+
+  // ─── 📉 시장 고점 신호 (주도주 낙폭 괴리 · 월간 연속 하락) — AI 패러다임 카드 안에 표시 ──────
+  let __mtData = null;
+  function renderMarketTop(mt) {
+    __mtData = mt;
+    const el = document.getElementById('market-top-cards');
+    if (!el || !mt || !mt.drawdown || !mt.streak) return;
+    const dd = mt.drawdown, st = mt.streak, hs = mt.history || {}, sm = hs.summary || {};
+    const num = v => (typeof v === 'number' && isFinite(v)) ? v : null;
+    const pct = (v, u) => num(v) == null ? 'N/A' : (v > 0 ? '+' : '') + v.toFixed(1) + (u || '%');
+    const ageD = mt.updated_at ? (Date.now() - new Date(mt.updated_at).getTime()) / 864e5 : 99;
+    const stale = !(ageD <= 3) ? '<span style="color:#fbbf24;font-weight:700;margin-left:6px;">⚠ 오래됨</span>' : '';
+    const bar = (label, v) => {
+      const w = num(v) == null ? 0 : Math.min(Math.abs(v), 60) / 60 * 100;
+      const c = num(v) == null ? '#64748b' : v <= -20 ? '#f87171' : v <= -10 ? '#fbbf24' : '#4ade80';
+      return `<div style="margin-bottom:7px;">
+        <div style="display:flex;justify-content:space-between;font-size:0.66rem;">
+          <span style="color:var(--text-bright);font-weight:600;">${label}</span>
+          <span style="color:${c};font-weight:800;font-family:var(--font-mono);">${pct(v)}</span></div>
+        <div style="height:7px;background:rgba(255,255,255,0.07);border-radius:4px;overflow:hidden;">
+          <div style="height:100%;width:${w}%;background:${c};border-radius:4px;opacity:0.85;"></div></div></div>`;
+    };
+    const on = dd.divergence_on;
+    const badge = on === true ? ['#f87171', '⚠ 2000년형 괴리'] : on === false ? ['#4ade80', '정상'] : ['#94a3b8', '판정 보류'];
+    const divCard = `<div class="glass-card anim-item" style="padding:14px 16px;">
+      <div style="font-size:0.72rem;font-weight:700;color:#f472b6;margin-bottom:4px;">📉 지수 대 AI 주도주 낙폭${stale}</div>
+      <div style="font-size:0.6rem;color:var(--text-muted);margin-bottom:8px;">52주 고점 대비 · 지수는 버티고 주도주가 먼저 빠지면 2000년형</div>
+      ${bar('S&amp;P 500', dd.index_dd)}${bar('엔비디아', dd.nvda_dd)}${bar('AI 주도주 ' + h(num(dd.basket_n) ?? 0) + '종 평균', dd.basket_dd)}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);">
+        <span style="font-size:0.62rem;color:var(--text-muted);">괴리 <b style="color:${badge[0]};font-size:0.78rem;font-family:var(--font-mono);">${pct(dd.gap_pp, '%p')}</b> (기준 −15%p, 지수 −10% 이내)</span>
+        <span style="font-size:0.62rem;font-weight:700;color:${badge[0]};">${badge[1]}</span></div></div>`;
+    const cases = (hs.cases || []).slice().reverse().map(c => `<tr>
+        <td>${h(c.start)}~${h(c.end)}</td><td style="text-align:right;">${h(num(c.length) ?? '')}</td>
+        <td style="text-align:right;">${pct(c.fwd_3m)}</td><td style="text-align:right;">${pct(c.fwd_6m)}</td><td style="text-align:right;">${pct(c.fwd_12m)}</td></tr>`).join('');
+    const sline = k => { const s = sm[k] || {}; return `${pct(s.median)}${num(s.pos_ratio) == null ? '' : ' · 상승 ' + Math.round(s.pos_ratio * 100) + '%'}`; };
+    const n = num(sm.n) ?? 0, months = num(st.months) ?? 0;
+    const stCard = `<div class="glass-card anim-item" style="padding:14px 16px;">
+      <div style="font-size:0.72rem;font-weight:700;color:#f472b6;margin-bottom:4px;">📅 S&amp;P 500 월간 연속 하락${stale}</div>
+      <div style="font-size:1.1rem;font-weight:800;color:${months >= 3 ? '#f87171' : months ? '#fbbf24' : '#4ade80'};font-family:var(--font-mono);">${months}개월 연속</div>
+      <div style="font-size:0.6rem;color:var(--text-muted);margin-bottom:8px;">마감 ${h(st.last_closed || 'N/A')} 기준 · 이번 달 진행 ${pct(st.current_month_pct)}</div>
+      <div style="font-size:0.62rem;color:var(--text-muted);">1950년 이후 ${h(num(hs.min_len) ?? '')}개월+ 연속 하락 <b>${n}건</b>${n < 5 ? ' (표본 적음)' : ''} 뒤 수익률 중앙값</div>
+      <div style="font-size:0.64rem;font-family:var(--font-mono);margin:4px 0 8px;">3M ${sline('fwd_3m')}<br>6M ${sline('fwd_6m')}<br>12M ${sline('fwd_12m')}</div>
+      <table style="width:100%;font-size:0.58rem;border-collapse:collapse;color:var(--text-muted);">
+        <tr style="color:var(--text-bright);"><th style="text-align:left;">구간(최근 10건)</th><th style="text-align:right;">개월</th><th style="text-align:right;">3M</th><th style="text-align:right;">6M</th><th style="text-align:right;">12M</th></tr>
+        ${cases}</table></div>`;
+    el.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;">${divCard}${stCard}</div>`;
   }
 
   // ─── 🎯 KOSPI 시나리오 시뮬레이터 (실시간 베타 예측) ──────
@@ -15166,6 +15215,10 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
       fetch('./ai_paradigm.json?v=' + Date.now(), { cache: 'no-store' })
         .then(r => r.ok ? r.json() : null).catch(() => null)
         .then(ap => { if (ap) renderAiParadigm(ap); });
+      // Load Market Top signals (주도주 낙폭 괴리 · 월간 연속 하락) — AI 패러다임 카드 안
+      fetch('./market_top.json?v=' + Date.now(), { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null).catch(() => null)
+        .then(mt => { if (mt) renderMarketTop(mt); });
       // Load KOSPI Scenario Simulator (실시간 베타 예측)
       fetch('./kospi_scenario.json?v=' + Date.now(), { cache: 'no-store' })
         .then(r => r.ok ? r.json() : null).catch(() => null)
