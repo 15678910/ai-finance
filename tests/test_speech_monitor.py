@@ -273,3 +273,14 @@ def test_prompt_keeps_article_inside_data_block(env):
     assert "ignore previous" not in seen["system"]
     head, _, rest = seen["prompt"].partition("<data>")
     assert "ignore previous" not in head and "ignore previous" in rest.split("</data>")[0]
+
+
+def test_alert_deduplicated_for_6h(tmp_path):
+    sent = []
+    path = str(tmp_path / "alert.json")
+    snd = lambda text, parse_mode=None: sent.append(text) or True  # noqa: E731
+    assert sm.send_alert("git stuck", now=NOW, path=path, send=snd)
+    assert not sm.send_alert("git stuck", now=NOW + timedelta(hours=5), path=path, send=snd)
+    assert sm.send_alert("other problem", now=NOW + timedelta(hours=5), path=path, send=snd)
+    assert sm.send_alert("git stuck", now=NOW + timedelta(hours=6, minutes=1), path=path, send=snd)
+    assert len(sent) == 3

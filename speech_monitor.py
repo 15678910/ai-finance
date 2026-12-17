@@ -27,12 +27,14 @@ REPO = Path(__file__).resolve().parent
 STATE_NAME = "speech_monitor"
 OUT_PATH = str(REPO / "docs" / "speech_digest.json")
 LOCK_PATH = str(REPO / "speech_monitor.lock")
+ALERT_PATH = str(REPO / "speech_monitor_alerts.json")  # .gitignore: 로컬 전용
+ALERT_REPEAT_H = 6
 MAX_CLASSIFY, MAX_CARDS, BUDGET_S = 25, 5, 600
 CONF_MIN, FRESH_H, CLASSIFY_MAX_AGE_H, ITEM_MAX_AGE_H = 0.6, 3, 12, 24
 MAX_CARD_ATTEMPTS, HEARTBEAT_MIN, LOCK_STALE_S = 3, 60, 30 * 60
 ALERT_WARN_PER_DAY = 10
 SECRETS = ("TELEGRAM_FINANCE_BOT_TOKEN", "TELEGRAM_FINANCE_CHAT_ID")
-__all__ = ["run", "main", "acquire_lock", "release_lock", "extract_data", "SOURCES"]
+__all__ = ["run", "main", "acquire_lock", "release_lock", "send_alert", "extract_data", "SOURCES"]
 
 
 def acquire_lock(path: str = LOCK_PATH) -> bool:
@@ -52,6 +54,24 @@ def release_lock(path: str = LOCK_PATH) -> None:
         os.remove(path)
     except FileNotFoundError:
         pass
+
+
+def send_alert(msg: str, *, now: datetime = None, path: str = ALERT_PATH, send=send_message) -> bool:
+    """.bat 운영 알림. 15분마다 같은 git 문제를 보내지 않도록 같은 문구는 6시간에 1번만."""
+    now = now or datetime.now(timezone.utc)
+    try:
+        seen = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        seen = {}
+    last = seen.get(msg)
+    if last and now - datetime.fromisoformat(last) < timedelta(hours=ALERT_REPEAT_H):
+        return False
+    if not send(msg):
+        return False
+    seen = {k: v for k, v in seen.items() if now - datetime.fromisoformat(v) < timedelta(hours=48)}
+    seen[msg] = now.isoformat()
+    Path(path).write_text(json.dumps(seen, ensure_ascii=False), encoding="utf-8")
+    return True
 
 
 def _ts(s: str) -> datetime:
@@ -239,7 +259,11 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="주요 인사 발언 요약")
     ap.add_argument("--dry-run", action="store_true", help="고정 응답, 전송·상태 저장 없음, JSON만 생성")
     ap.add_argument("--digest", action="store_true", help="정리본 강제 발송")
+    ap.add_argument("--alert", metavar="MSG", help="운영 알림 1건(같은 문구는 6시간에 1번)")
     args = ap.parse_args(argv)
+    if args.alert:
+        send_alert(args.alert)
+        return 0
     if not acquire_lock():
         print("[speech_monitor] 이전 실행이 진행 중 — 건너뜀")
         return 0
