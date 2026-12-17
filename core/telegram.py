@@ -28,7 +28,8 @@ def _get_credentials(bot_token: Optional[str] = None,
 
 def send_message(text: str, bot_token: Optional[str] = None,
                  chat_id: Optional[str] = None, timeout: int = 10,
-                 disable_preview: bool = True) -> bool:
+                 disable_preview: bool = True,
+                 parse_mode: Optional[str] = None) -> bool:
     """텔레그램 텍스트 메시지 전송.
 
     Args:
@@ -37,6 +38,7 @@ def send_message(text: str, bot_token: Optional[str] = None,
         chat_id: 채팅 ID (생략 시 환경변수)
         timeout: HTTP 타임아웃 (초)
         disable_preview: URL 프리뷰 비활성화 여부
+        parse_mode: "HTML" 등. 지정 시 호출자가 동적 텍스트를 이스케이프해야 한다
 
     Returns:
         성공 여부
@@ -50,11 +52,14 @@ def send_message(text: str, bot_token: Optional[str] = None,
         text = text[:MESSAGE_MAX_LENGTH - 50] + "\n\n... (잘림)"
 
     url = f"{TELEGRAM_API_BASE}/bot{bot_token}/sendMessage"
-    data = urllib.parse.urlencode({
+    fields = {
         "chat_id": chat_id,
         "text": text,
         "disable_web_page_preview": "true" if disable_preview else "false",
-    }).encode("utf-8")
+    }
+    if parse_mode:
+        fields["parse_mode"] = parse_mode
+    data = urllib.parse.urlencode(fields).encode("utf-8")
 
     try:
         req = urllib.request.Request(url, data=data, method="POST")
