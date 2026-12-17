@@ -72,6 +72,9 @@
 | T-D3 | RSS 피드 악성 콘텐츠 파싱 | A4 | Low | Med | feedparser 안전 파싱, HTML 이스케이프 | test_d3_rss_malicious_content |
 | T-D4 | 대시보드 stored XSS: 수집 JSON(뉴스 제목·RSS·DART·SAO 메타데이터 등)이 `docs/index.html`의 innerHTML 템플릿에 그대로 삽입됨 | A5 | Med | High | 전역 `h()`가 HTML 이스케이프(null→'N/A'). 데이터 URL은 `h(safeUrl(x))`(http(s)·상대경로만), 인라인 on*="" 핸들러에 넘기는 문자열은 `jsArg(x)`. 2026-12-08 적용 | 브라우저 수동 검증(주입 페이로드 11종 미실행) |
 | T-D5 | 서드파티 CDN 스크립트 변조(chart.js·vis-network·d3·topojson·versor). 버전 고정·SRI·CSP가 없어 CDN이 뚫리면 이스케이프와 무관하게 XSS | A5 | Low | High | 미적용 → 6장 DEFER | — |
+| T-D6 | 주요 인사 발언 요약(`speech_monitor.py`): RSS 기사 제목·설명의 프롬프트 주입 → `claude -p`가 거짓 카드·거짓 숫자를 만들어 텔레그램으로 발송 | A1, A6 | Med | Med | 기사 텍스트는 `<data>` JSON 블록에만(`<`·`>`를 \u003c로 이스케이프해 블록 탈출 차단), 시스템 프롬프트 고정 문구, `--tools ""`·`--strict-mcp-config`·`--setting-sources ""`·레포 밖 빈 작업 폴더, `--json-schema`+자체 스키마 검사, 항목 200자 제한, 원문에 없는 숫자 줄 삭제(`verify_card_numbers`), 카드 끝 "자동 요약·참고용" | test_d6_prompt_injection_text_stays_data, test_speech_monitor.py::test_invented_numbers_removed_from_sent_card |
+| T-D7 | 텔레그램 HTML 모드 주입·피싱 링크: 기사/모델 문자열이 `<a href>` 등으로 해석되거나 `javascript:` 링크가 카드에 실림 | A1 | Med | Med | 모든 동적 텍스트 `html.escape(quote=True)`, 링크는 `safe_link`(http(s)+호스트)만, 4096자 초과 시 줄 단위로 빼서 태그 짝 유지. 대시보드는 `h()`·`h(safeUrl())` | test_d7_telegram_html_injection, test_speech_card.py |
+| T-D8 | 구독 `claude -p` 대신 종량제 과금(`ANTHROPIC_API_KEY` 상속) 또는 `claude.cmd` 경유 cmd.exe 인자 재해석 | A2 | Low | Med | 자식 env에서 `ANTHROPIC*`·`CLAUDE*` 전부 제거, `--bare` 금지, `claude.exe`만 허용, 프롬프트는 stdin | test_d8_no_api_key_or_cmd_in_child |
 
 ### E. Data Integrity
 
@@ -86,6 +89,7 @@
 |----|----|----|------|----|----|----------|
 | T-F1 | GitHub Actions 분당 과다 실행 (cron 오설정) | A1~A3 | Low | High | cron 스케줄 검토, Actions 실행 횟수 모니터링 | test_f1_actions_overcall |
 | T-F2 | Telegram Bot 스팸 알림 (무한 알림 루프) | A1 | Med | Med | 중복 알림 방지 로직 (*_state.json deduplication) | test_f2_telegram_spam |
+| T-F3 | 발언 요약 알림 폭주·구독 사용량 소진(첫 실행 백로그, 카드 무한 재시도, git 고장 시 15분마다 운영 알림) | A1 | Med | Low | 실행당 분류 25·카드 5·`BUDGET_S` 600, 넘친 건 `deferred`, 발행 3시간 넘은 건 즉시 알림 안 함, 카드 3회 실패 시 포기, 같은 운영 알림 6시간 1회, 잠금 파일. 24시간 10건 초과 시 로그 경고 | test_f3_speech_caps, test_speech_monitor.py |
 
 ### G. Domain-Specific (금융 분석 무결성)
 
@@ -106,6 +110,7 @@
 | T-F2 | state 파일 deduplication | 알림 횟수 모니터링 | Bot 임시 비활성화 |
 | T-G1 | 면책 문구 + 자동 매매 차단 | 시그널 이상 탐지 | 분석 결과 취소 알림 |
 | T-A2 | PR 권한 분리 | workflow 실행 감사 | Secrets rotate |
+| T-D6 | `<data>` 격리 + 도구 없는 `claude -p` + 숫자 검증 | 카드 면책 문구, `speech_digest.json` 공개 기록 | 상태의 사건을 다시 알리지 않음(수동 정정 메시지) |
 
 ---
 
@@ -145,3 +150,4 @@
 | 2026-05-30 | 초기 작성 — Glasswing 영감 P1-D, defusedxml XXE 완화 반영 | P1-D |
 | 2026-11-16 | T-K1 추가: KRX 로그인 사전 점검, 잠금 중 작업 비활성화 | Claude |
 | 2026-12-08 | T-D4 완화(대시보드 stored XSS: h() 이스케이프, safeUrl, jsArg), T-D5·T-D4r DEFER 등록 | Claude |
+| 2026-12-18 | T-D6~T-D8·T-F3 추가: 주요 인사 발언 요약(`speech_monitor.py`, 사용자 PC의 구독 `claude -p`) | Claude |
