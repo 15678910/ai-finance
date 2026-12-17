@@ -11,6 +11,7 @@ GitHub Pages 정적 대시보드(`docs/`). 수집기(`*.py`)가 `docs/*.json`을
 
 | 날짜 | 실수 | 대처 |
 |---|---|---|
+| 2026-12-18 | `.bat`의 `for /f ('"%GIT%" ... --grep="..."')`처럼 따옴표 쌍이 둘 이상이면 `cmd /c`가 바깥 따옴표를 벗겨 명령이 조용히 실패(변수가 빈 값) → 가드가 엉뚱하게 동작 | `for /f` 명령 안에는 따옴표 쌍을 하나만 둔다(필요하면 `--fixed-strings` 등 따옴표 없는 형태). 새 `for /f` 줄은 실제 cmd.exe로 한 번 돌려 값을 확인한다 |
 | 2026-12-10 | `test_short_pressure.py`가 수집기 `run()`을 전송을 막지 않고 실행 → `config/.env`의 진짜 토큰으로 가짜 공매도 데이터가 시험할 때마다 텔레그램에 전송됨 | `tests/conftest.py`가 시험 중 텔레그램 주소 조회를 막는다. 지우지 않는다. 하위 프로세스로 스크립트를 돌리는 시험에는 적용되지 않는다 |
 | 2026-12-10 | `.bat`의 `PATHS`에 아직 생성되지 않은 `loan_balance.json`이 있어 `git add`·`git commit`이 통째로 실패 → 로컬 KRX 데이터가 게시되지 않고 master가 origin과 갈라짐 | `.bat`이 실제로 있는 파일만 골라 커밋한다. `PATHS`에 새 파일을 넣을 때 첫 실행에 파일이 없는 경우를 확인한다 |
 | 2026-11-16 | 10-08 18:30 로컬 실행의 `pull --rebase`가 중단돼 `.git/rebase-merge`가 남고 HEAD가 떨어짐. 이후 5.5주 동안 detached HEAD에 커밋되어 push가 매번 실패했는데 `.bat`은 무조건 `PUSHED`를 기록함 → 공개 대시보드의 KRX 데이터 5종이 10-07에 멈춤 | `update_kospi_valuation.bat`에 중단 rebase 정리·브랜치 가드·push 결과 검사 추가. 확인: `git status -sb`가 `## master...origin/master`인지 |
@@ -28,6 +29,7 @@ GitHub Pages 정적 대시보드(`docs/`). 수집기(`*.py`)가 `docs/*.json`을
 KRX·INDEXerGO는 GitHub 데이터센터 IP를 막는다. 아래는 작업 스케줄러 "KOSPI Valuation Update"(매일 18:30)가 `update_kospi_valuation.bat`으로 실행한다:
 `kospi_valuation_monitor.py`, `short_interest_monitor.py`(끝에서 `short_pressure_screener.run()`을 같은 KRX 로그인으로 호출 → `docs/short_pressure.json`), `loan_balance_monitor.py`(KOFIA 대차잔고, 로그인 불필요 — 첫 실행은 `docs/loan_balance_probe.json`에 응답 열을 기록하고 메뉴 ID·잔고 열을 확정한 뒤 본 수집), `personal_buy_dist.py`, `stock_financials.py`, `stock_screener.py`.
 KOFIA(freesis.kofia.or.kr)·세이브로도 GitHub IP를 막는다(2026-12-06 `probe-kofia.yml` 점검).
+주요 인사 발언 요약 `speech_monitor.py`는 작업 스케줄러 "Speech Monitor"(15분)가 `speech_monitor.bat`으로 실행한다. 요약은 구독 `claude -p`(`core/claude_cli.py`, `--safe-mode`·도구 끔·ANTHROPIC env 제거)라 Actions로 옮기지 않는다(비용금지).
 `.bat`은 수집 뒤에 pull하므로 새 수집기 코드는 **다음다음 실행**부터 돈다 (첫 실행이 pull, 그다음 실행이 새 코드).
 
 ## 배포 전 체크리스트
