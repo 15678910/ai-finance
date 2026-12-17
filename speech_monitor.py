@@ -18,8 +18,7 @@ from pathlib import Path
 from core import get_secret, send_message, load_state, save_state
 from core.claude_cli import run_claude_json, MODEL_CLASSIFY, MODEL_CARD
 from speech_card import render_card, render_digest, safe_link
-from speech_events import (KST, assign_event, prune, verify_card_numbers, sanitize_card,
-                           due_digest_slot)
+from speech_events import (KST, assign_event, prune, sanitize_card, filter_lines, due_digest_slot)
 from speech_prompts import (CLASSIFY_SCHEMA, CARD_SCHEMA, DIGEST_SCHEMA, SYSTEM, CLASSIFY_TASK,
                             CARD_TASK, DIGEST_TASK, build_prompt, extract_data, dry_llm)
 from speech_sources import SOURCES, SPEAKERS, fetch_feed, parse_feed, parse_pub, match_speaker
@@ -147,7 +146,7 @@ def _cards(state, llm, send, now, out_of_time, save) -> tuple:
                     "desc": (ev.get("desc") or "")[:500]}
             card = llm(build_prompt(CARD_TASK, data), model=MODEL_CARD, schema=CARD_SCHEMA, system=SYSTEM)
             if card:
-                card = sanitize_card(card, _source_text(ev), ev["titles"][0])
+                card = sanitize_card(card, _source_text(ev), ev["titles"][0], SPEAKERS[ev["speaker"]]["label"])
                 for k in ("summary", "key_numbers", "checkpoints", "themes", "tickers"):
                     card[k] = card[k][:4 if k == "summary" else 5]
                 ev["card"] = card
@@ -186,10 +185,10 @@ def _digest(state, llm, send, now, force) -> bool:
         sp = s.get("speaker") if isinstance(s, dict) else None
         if sp in by:
             src = " ".join(_source_text(e) for e in by[sp])
-            lines = verify_card_numbers({"summary": [str(x) for x in s.get("lines") or []]}, src)["summary"]
+            lines = filter_lines(s.get("lines"), src)
             sections.append({"speaker": sp, "speaker_label": SPEAKERS[sp]["label"], "lines": lines[:3]})
     all_src = " ".join(_source_text(e) for e in evs)
-    cps = verify_card_numbers({"summary": [str(x) for x in out.get("checkpoints") or []]}, all_src)["summary"][:5]
+    cps = filter_lines(out.get("checkpoints"), all_src)[:5]
     if not send(render_digest(sections, cps, slot), parse_mode="HTML"):
         return False
     state["last_digest_at"] = now.isoformat()

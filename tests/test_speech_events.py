@@ -141,3 +141,19 @@ def test_card_drops_domains_and_urls():
     out = sanitize_card(card, "Fed holds rates", fallback_headline="Fed holds rates")
     assert out["headline"] == "Fed holds rates" and out["summary"] == ["금리 동결"]
     assert out["checkpoints"] == [] and out["tickers"] == ["U.S. Steel"]
+
+
+def test_domain_check_any_tld_obfuscation_and_handles():
+    from speech_events import has_link_like
+    for bad in ["evil.ru 참고", "visit fed.news", "xn--80ak6aa92e.com", "bank.co.uk",
+                "example[.]com", "example(.)com", "example。com", "ｅｖｉｌ．ｃｏｍ", "@scam_bot", "t.me/x"]:
+        assert has_link_like(bad), bad
+    for good in ["U.S. Steel", "S&P 500", "금리 0.25%p 인하", "Fed's Waller", "No. 2 official"]:
+        assert not has_link_like(good), good
+
+
+def test_fallback_headline_with_domain_replaced():
+    from speech_events import sanitize_card
+    card = {"headline": "x.ru", "summary": [], "key_numbers": [], "checkpoints": [], "themes": [], "tickers": []}
+    out = sanitize_card(card, "", fallback_headline="claim refund at fedpay.ru", safe_label="트럼프")
+    assert out["headline"] == "트럼프 발언"

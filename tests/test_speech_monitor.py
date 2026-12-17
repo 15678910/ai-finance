@@ -291,3 +291,19 @@ def test_future_pub_clamped_to_now(env):
     st = json.loads((env / "speech_monitor_state.json").read_text(encoding="utf-8"))
     ev = next(iter(st["events"].values()))
     assert datetime.fromisoformat(ev["pub"]) <= NOW
+
+
+def test_digest_lines_drop_domains(env, monkeypatch):
+    monkeypatch.setattr(sm, "due_digest_slot", lambda last, now: NOW)
+
+    class L(LLM):
+        def __call__(self, prompt, **kw):
+            out = super().__call__(prompt, **kw)
+            if out and "sections" in out:
+                out["sections"][0]["lines"] = ["환불은 fedpay.ru 에서", "금리 유지"]
+                out["checkpoints"] = ["evil.io 확인", "CPI"]
+            return out
+    send = Send()
+    _run(env, Feeds(_items(1, age_min=5 * 60)), L(), send)
+    assert "fedpay.ru" not in send.msgs[-1][0] and "evil.io" not in send.msgs[-1][0]
+    assert "금리 유지" in send.msgs[-1][0]

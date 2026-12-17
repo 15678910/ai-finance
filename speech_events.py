@@ -7,6 +7,7 @@
 """
 import hashlib
 import re
+import unicodedata
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -134,25 +135,38 @@ def verify_card_numbers(card: dict, source_text: str) -> dict:
     return out
 
 
-_DOMAIN = re.compile(
-    r"https?://|www\.|\b[a-z0-9-]+\.(?:com|net|org|io|co|kr|jp|cn|info|xyz|me|ly|gov|biz|app|dev|site|online|top|link|click)\b",
-    re.I)
+_LINKLIKE = re.compile(r"https?://|www\.|xn--|@\w{4,}|\b[a-z0-9-]+\.[a-z]{2,}\b", re.I)
+_DOTS = (("[.]", "."), ("(.)", "."), ("\u3002", "."), ("\uff61", "."))
 
 
-def sanitize_card(card: dict, source_text: str, fallback_headline: str) -> dict:
-    """모델 카드의 모든 텍스트 필드 검사(2026-12-18 security-review MEDIUM).
-    원문에 없는 수가 있거나 도메인·URL이 든 항목은 뺀다(텔레그램은 도메인 글자를 링크로 만든다).
-    headline이 걸리면 원문 제목으로 바꾼다."""
+def has_link_like(text: str) -> bool:
+    """텔레그램이 링크로 바꿀 만한 것(URL·도메인·@핸들). TLD 목록 없이 넓게 잡는다(실패 시 항목을 빼는 쪽).
+    2026-12-18 security re-review: 좁은 TLD 목록·[.] 같은 우회·전각 점·punycode·@핸들."""
+    t = unicodedata.normalize("NFKC", str(text or ""))
+    for a, b in _DOTS:
+        t = t.replace(a, b)
+    return _LINKLIKE.search(t) is not None
+
+
+def filter_lines(lines, source_text: str) -> list:
+    """원문에 없는 수가 있거나 링크처럼 보이는 줄을 뺀다."""
     allowed = extract_numbers(source_text)
+    return [str(x) for x in lines or [] if extract_numbers(str(x)) <= allowed and not has_link_like(x)]
 
-    def ok(s) -> bool:
-        s = str(s)
-        return extract_numbers(s) <= allowed and not _DOMAIN.search(s)
 
-    out = {k: [str(x) for x in card.get(k) or [] if ok(x)]
+def sanitize_card(card: dict, source_text: str, fallback_headline: str, safe_label: str = None) -> dict:
+    """모델 카드의 모든 텍스트 필드 검사(2026-12-18 security-review MEDIUM).
+    원문에 없는 수가 있거나 링크처럼 보이는 항목은 뺀다(텔레그램은 도메인 글자를 링크로 만든다).
+    headline이 걸리면 원문 제목으로, 원문 제목도 링크처럼 보이면 '<인물> 발언'으로 바꾼다."""
+    out = {k: filter_lines(card.get(k), source_text)
            for k in ("summary", "key_numbers", "checkpoints", "themes", "tickers")}
     head = str(card.get("headline") or "")
-    out["headline"] = head if head and ok(head) else fallback_headline[:40]
+    if head and filter_lines([head], source_text):
+        out["headline"] = head
+    elif fallback_headline and not has_link_like(fallback_headline):
+        out["headline"] = fallback_headline[:40]
+    else:
+        out["headline"] = f"{safe_label or '주요 인사'} 발언"
     return out
 
 
