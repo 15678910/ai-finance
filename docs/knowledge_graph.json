@@ -1,21 +1,21 @@
 {
-  "generated_at": "2026-12-22 13:04:13 KST",
+  "generated_at": "2026-12-23 12:31:58 KST",
   "methodology": "ai-finance 모듈 JSON 통합 → 노드(엔티티) + 엣지(관계) 그래프. vis.js network 형식 호환. 클릭 가능한 객체 중심 탐색.",
   "entity_types": [
-    "Currency",
-    "MacroEvent",
-    "Stock",
     "Bill",
-    "Sector",
-    "Index"
+    "Stock",
+    "MacroEvent",
+    "Index",
+    "Currency",
+    "Sector"
   ],
   "relation_types": [
-    "IN_SECTOR",
     "AFFECTED_BY",
-    "SUPPLIES",
-    "COMPETES_WITH",
     "SENSITIVE_TO",
-    "CORRELATES_WITH"
+    "IN_SECTOR",
+    "CORRELATES_WITH",
+    "SUPPLIES",
+    "COMPETES_WITH"
   ],
   "nodes": [
     {
@@ -29,11 +29,11 @@
         "name": "기아",
         "market": "KOSPI",
         "sector": "자동차",
-        "current_price": 107800.0,
-        "market_cap_billion": 420861.0,
+        "current_price": 108000.0,
+        "market_cap_billion": 421642.0,
         "metrics": {
-          "per": 5.75,
-          "forward_per": 5.75,
+          "per": 5.76,
+          "forward_per": 5.76,
           "per_basis": "forward",
           "pbr": 0.69,
           "psr": 0.34,
@@ -46,7 +46,7 @@
         "value_score": 86.5,
         "irr_basic": {
           "gordon_irr_pct": 7.28,
-          "earnings_yield_pct": 17.4,
+          "earnings_yield_pct": 17.37,
           "implied_growth_pct": 0.2,
           "growth_source": "revenue/earnings growth (capped 8%)",
           "primary_irr_pct": 7.28,
@@ -57,9 +57,9 @@
         "filter_passed": true,
         "irr_full": {
           "gordon_pct": 2.08,
-          "earnings_yield_pct": 17.49,
-          "roic_retention_pct": 13.88,
-          "primary_irr_pct": 13.88,
+          "earnings_yield_pct": 17.39,
+          "roic_retention_pct": 13.85,
+          "primary_irr_pct": 13.85,
           "implied_growth_pct": -5.0,
           "growth_source": "min(매출, 이익) 성장률",
           "method": "median of available methods"
@@ -73,7 +73,7 @@
           "beta_used": 1.032,
           "beta_source": "yfinance (1.03)"
         },
-        "margin_of_safety_pct": 2.69,
+        "margin_of_safety_pct": 2.66,
         "rating": "매수 검토",
         "rating_color": "cyan",
         "is_strong_buy": false,
@@ -86,21 +86,21 @@
         },
         "dcf": {
           "fair_price": 439151.0,
-          "upside_pct": 308.9,
+          "upside_pct": 308.1,
           "wacc_pct": 8.03,
           "growth_rate_pct": 9.66,
           "signal": "⚠️ 모델 신뢰도 낮음"
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -501918,
-          "institutional_5d_net_shares": 624542,
-          "foreign_streak_days": 2,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -278317,
+          "institutional_5d_net_shares": 550516,
+          "foreign_streak_days": 3,
           "foreign_streak_direction": "sell",
-          "institutional_streak_days": 2,
+          "institutional_streak_days": 3,
           "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 38.52,
-          "foreign_holding_pct_5d_change": -0.26,
+          "foreign_holding_pct_now": 38.5,
+          "foreign_holding_pct_5d_change": -0.23,
           "primary_signal": "외인 매도 vs 기관 매수",
           "max_strength": 3,
           "rating": "관찰"
@@ -115,8 +115,8 @@
       "emoji": "🏢",
       "data": {
         "name": "자동차",
-        "mean_irr_pct": 9.94,
-        "median_irr_pct": 8.53,
+        "mean_irr_pct": 9.95,
+        "median_irr_pct": 8.56,
         "count": 3
       }
     },
@@ -159,7 +159,7 @@
         "filter_passed": true,
         "irr_full": {
           "gordon_pct": 20.58,
-          "earnings_yield_pct": 41.7,
+          "earnings_yield_pct": 41.89,
           "roic_retention_pct": 20.58,
           "primary_irr_pct": 20.58,
           "implied_growth_pct": 10.0,
@@ -191,52 +191,52 @@
             "benchmark_name": "Nasdaq 100 선물",
             "benchmark_ticker": "NQ=F",
             "primary": true,
-            "beta": 1.1642,
-            "alpha": 0.0023,
-            "r_squared": 0.1255,
-            "correlation": 0.3543,
-            "n_samples": 236,
+            "beta": 1.1274,
+            "alpha": 0.002015,
+            "r_squared": 0.1192,
+            "correlation": 0.3452,
+            "n_samples": 237,
             "interpretation": {
               "level": "동조 민감",
               "confidence": "낮음",
               "color": "amber"
             },
             "impact": {
-              "up_1pct": 1.164,
-              "up_3pct": 3.493,
-              "down_1pct": -1.164,
-              "down_3pct": -3.493
+              "up_1pct": 1.127,
+              "up_3pct": 3.382,
+              "down_1pct": -1.127,
+              "down_3pct": -3.382
             }
           },
           "es": {
             "benchmark_name": "S&P 500 선물",
             "benchmark_ticker": "ES=F",
             "primary": false,
-            "beta": 1.51,
-            "alpha": 0.002468,
-            "r_squared": 0.0895,
-            "correlation": 0.2992,
-            "n_samples": 236,
+            "beta": 1.4209,
+            "alpha": 0.002163,
+            "r_squared": 0.0816,
+            "correlation": 0.2856,
+            "n_samples": 237,
             "interpretation": {
-              "level": "동조 매우 민감",
+              "level": "동조 민감",
               "confidence": "낮음",
-              "color": "red"
+              "color": "amber"
             },
             "impact": {
-              "up_1pct": 1.51,
-              "up_3pct": 4.53,
-              "down_1pct": -1.51,
-              "down_3pct": -4.53
+              "up_1pct": 1.421,
+              "up_3pct": 4.263,
+              "down_1pct": -1.421,
+              "down_3pct": -4.263
             }
           },
           "sox": {
             "benchmark_name": "PHLX 반도체 지수",
             "benchmark_ticker": "^SOX",
             "primary": true,
-            "beta": 0.6059,
-            "alpha": 0.00157,
-            "r_squared": 0.1708,
-            "correlation": 0.4132,
+            "beta": 0.6071,
+            "alpha": 0.001461,
+            "r_squared": 0.171,
+            "correlation": 0.4136,
             "n_samples": 236,
             "interpretation": {
               "level": "동조 보통",
@@ -244,20 +244,20 @@
               "color": "cyan"
             },
             "impact": {
-              "up_1pct": 0.606,
-              "up_3pct": 1.818,
-              "down_1pct": -0.606,
-              "down_3pct": -1.818
+              "up_1pct": 0.607,
+              "up_3pct": 1.821,
+              "down_1pct": -0.607,
+              "down_3pct": -1.821
             }
           },
           "spx": {
             "benchmark_name": "S&P 500",
             "benchmark_ticker": "^GSPC",
             "primary": false,
-            "beta": 1.5894,
-            "alpha": 0.002321,
-            "r_squared": 0.1016,
-            "correlation": 0.3187,
+            "beta": 1.5793,
+            "alpha": 0.002174,
+            "r_squared": 0.1002,
+            "correlation": 0.3165,
             "n_samples": 236,
             "interpretation": {
               "level": "동조 매우 민감",
@@ -265,20 +265,20 @@
               "color": "red"
             },
             "impact": {
-              "up_1pct": 1.589,
-              "up_3pct": 4.768,
-              "down_1pct": -1.589,
-              "down_3pct": -4.768
+              "up_1pct": 1.579,
+              "up_3pct": 4.738,
+              "down_1pct": -1.579,
+              "down_3pct": -4.738
             }
           },
           "ixic": {
             "benchmark_name": "Nasdaq",
             "benchmark_ticker": "^IXIC",
             "primary": false,
-            "beta": 1.2679,
-            "alpha": 0.002224,
-            "r_squared": 0.1266,
-            "correlation": 0.3558,
+            "beta": 1.2649,
+            "alpha": 0.002091,
+            "r_squared": 0.1257,
+            "correlation": 0.3545,
             "n_samples": 236,
             "interpretation": {
               "level": "동조 민감",
@@ -286,52 +286,52 @@
               "color": "amber"
             },
             "impact": {
-              "up_1pct": 1.268,
-              "up_3pct": 3.804,
-              "down_1pct": -1.268,
-              "down_3pct": -3.804
+              "up_1pct": 1.265,
+              "up_3pct": 3.795,
+              "down_1pct": -1.265,
+              "down_3pct": -3.795
             }
           }
         },
         "semi_v2": {
-          "alpha": 0.001345,
+          "alpha": 0.001351,
           "betas": {
-            "nq": -0.1797,
-            "sox": 0.0118,
+            "nq": -0.1793,
+            "sox": 0.0117,
             "ust10y": 0.0158,
-            "usdkrw": -0.0773,
+            "usdkrw": -0.0769,
             "kospi": 1.3104
           },
           "t_stats": {
-            "nq": -1.06,
+            "nq": -1.05,
             "sox": 0.15,
             "ust10y": 0.64,
             "usdkrw": -0.43,
-            "kospi": 38.28
+            "kospi": 38.2
           },
           "r_squared": 0.8971,
           "adj_r_squared": 0.8948,
-          "n_samples": 236,
+          "n_samples": 235,
           "n_predictors": 5
         },
         "dcf": {
           "fair_price": 58672.0,
-          "upside_pct": -67.5,
+          "upside_pct": -67.4,
           "wacc_pct": 9.67,
           "growth_rate_pct": 3.35,
           "signal": "⚪ 방법 간 불일치"
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -10133366,
-          "institutional_5d_net_shares": 6263816,
-          "foreign_streak_days": 7,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -8059191,
+          "institutional_5d_net_shares": 5626453,
+          "foreign_streak_days": 8,
           "foreign_streak_direction": "sell",
-          "institutional_streak_days": 1,
+          "institutional_streak_days": 2,
           "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 45.58,
-          "foreign_holding_pct_5d_change": -0.41,
-          "primary_signal": "외인 7일 연속 매도",
+          "foreign_holding_pct_now": 45.55,
+          "foreign_holding_pct_5d_change": -0.42,
+          "primary_signal": "외인 8일 연속 매도",
           "max_strength": 4,
           "rating": "주의 신호"
         }
@@ -361,13 +361,13 @@
         "name": "HD한국조선해양",
         "market": "KOSPI",
         "sector": "조선",
-        "current_price": 269000.0,
-        "market_cap_billion": 190222.0,
+        "current_price": 270000.0,
+        "market_cap_billion": 190929.0,
         "metrics": {
-          "per": 4.37,
-          "forward_per": 4.37,
+          "per": 4.39,
+          "forward_per": 4.39,
           "per_basis": "forward",
-          "pbr": 1.43,
+          "pbr": 1.44,
           "psr": 0.57,
           "roe_pct": 25.82,
           "operating_margin_pct": 16.37,
@@ -378,7 +378,7 @@
         "value_score": 82.4,
         "irr_basic": {
           "gordon_irr_pct": 10.12,
-          "earnings_yield_pct": 22.86,
+          "earnings_yield_pct": 22.78,
           "implied_growth_pct": 3.85,
           "growth_source": "revenue/earnings growth (capped 8%)",
           "primary_irr_pct": 10.12,
@@ -389,7 +389,7 @@
         "filter_passed": true,
         "irr_full": {
           "gordon_pct": 4.67,
-          "earnings_yield_pct": 22.99,
+          "earnings_yield_pct": 22.82,
           "roic_retention_pct": 16.27,
           "primary_irr_pct": 16.27,
           "implied_growth_pct": -1.6,
@@ -417,15 +417,15 @@
           "debt_to_equity_pct": 12.1
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -277493,
-          "institutional_5d_net_shares": 289016,
-          "foreign_streak_days": 1,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -51701,
+          "institutional_5d_net_shares": 57910,
+          "foreign_streak_days": 2,
           "foreign_streak_direction": "sell",
-          "institutional_streak_days": 2,
+          "institutional_streak_days": 3,
           "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 32.69,
-          "foreign_holding_pct_5d_change": -0.52,
+          "foreign_holding_pct_now": 32.66,
+          "foreign_holding_pct_5d_change": -0.5,
           "primary_signal": "외인 매도 vs 기관 매수",
           "max_strength": 3,
           "rating": "관찰"
@@ -441,7 +441,7 @@
       "data": {
         "name": "조선",
         "mean_irr_pct": 12.34,
-        "median_irr_pct": 10.46,
+        "median_irr_pct": 10.45,
         "count": 3
       }
     },
@@ -456,14 +456,14 @@
         "name": "SK하이닉스",
         "market": "KOSPI",
         "sector": "IT/반도체",
-        "current_price": 1193000.0,
-        "market_cap_billion": 8412718.0,
+        "current_price": 1187000.0,
+        "market_cap_billion": 8370407.0,
         "metrics": {
-          "per": 2.24,
-          "forward_per": 2.24,
+          "per": 2.23,
+          "forward_per": 2.23,
           "per_basis": "forward",
-          "pbr": 6.98,
-          "psr": 3.12,
+          "pbr": 6.95,
+          "psr": 3.11,
           "roe_pct": 92.54,
           "operating_margin_pct": 74.5,
           "debt_to_equity": 6.0,
@@ -473,7 +473,7 @@
         "value_score": 79.2,
         "irr_basic": {
           "gordon_irr_pct": 9.92,
-          "earnings_yield_pct": 44.64,
+          "earnings_yield_pct": 44.87,
           "implied_growth_pct": 8.0,
           "growth_source": "sustainable growth (ROE × retention)",
           "primary_irr_pct": 9.92,
@@ -484,7 +484,7 @@
         "filter_passed": true,
         "irr_full": {
           "gordon_pct": 11.92,
-          "earnings_yield_pct": 44.76,
+          "earnings_yield_pct": 45.21,
           "roic_retention_pct": 11.92,
           "primary_irr_pct": 11.92,
           "implied_growth_pct": 10.0,
@@ -516,52 +516,52 @@
             "benchmark_name": "Nasdaq 100 선물",
             "benchmark_ticker": "NQ=F",
             "primary": true,
-            "beta": 1.4369,
-            "alpha": 0.003138,
-            "r_squared": 0.1363,
-            "correlation": 0.3691,
-            "n_samples": 236,
+            "beta": 1.3876,
+            "alpha": 0.002756,
+            "r_squared": 0.1285,
+            "correlation": 0.3584,
+            "n_samples": 237,
             "interpretation": {
               "level": "동조 민감",
               "confidence": "낮음",
               "color": "amber"
             },
             "impact": {
-              "up_1pct": 1.437,
-              "up_3pct": 4.311,
-              "down_1pct": -1.437,
-              "down_3pct": -4.311
+              "up_1pct": 1.388,
+              "up_3pct": 4.163,
+              "down_1pct": -1.388,
+              "down_3pct": -4.163
             }
           },
           "es": {
             "benchmark_name": "S&P 500 선물",
             "benchmark_ticker": "ES=F",
             "primary": false,
-            "beta": 1.7523,
-            "alpha": 0.003375,
-            "r_squared": 0.0859,
-            "correlation": 0.2931,
-            "n_samples": 236,
+            "beta": 1.6369,
+            "alpha": 0.00298,
+            "r_squared": 0.077,
+            "correlation": 0.2775,
+            "n_samples": 237,
             "interpretation": {
               "level": "동조 매우 민감",
               "confidence": "낮음",
               "color": "red"
             },
             "impact": {
-              "up_1pct": 1.752,
-              "up_3pct": 5.257,
-              "down_1pct": -1.752,
-              "down_3pct": -5.257
+              "up_1pct": 1.637,
+              "up_3pct": 4.911,
+              "down_1pct": -1.637,
+              "down_3pct": -4.911
             }
           },
           "sox": {
             "benchmark_name": "PHLX 반도체 지수",
             "benchmark_ticker": "^SOX",
             "primary": true,
-            "beta": 0.7679,
-            "alpha": 0.002194,
-            "r_squared": 0.1954,
-            "correlation": 0.4421,
+            "beta": 0.7695,
+            "alpha": 0.001981,
+            "r_squared": 0.1955,
+            "correlation": 0.4422,
             "n_samples": 236,
             "interpretation": {
               "level": "동조 보통",
@@ -569,20 +569,20 @@
               "color": "cyan"
             },
             "impact": {
-              "up_1pct": 0.768,
-              "up_3pct": 2.304,
-              "down_1pct": -0.768,
-              "down_3pct": -2.304
+              "up_1pct": 0.769,
+              "up_3pct": 2.308,
+              "down_1pct": -0.769,
+              "down_3pct": -2.308
             }
           },
           "spx": {
             "benchmark_name": "S&P 500",
             "benchmark_ticker": "^GSPC",
             "primary": false,
-            "beta": 1.8338,
-            "alpha": 0.003209,
-            "r_squared": 0.0964,
-            "correlation": 0.3104,
+            "beta": 1.8175,
+            "alpha": 0.002949,
+            "r_squared": 0.0944,
+            "correlation": 0.3072,
             "n_samples": 236,
             "interpretation": {
               "level": "동조 매우 민감",
@@ -590,20 +590,20 @@
               "color": "red"
             },
             "impact": {
-              "up_1pct": 1.834,
-              "up_3pct": 5.501,
-              "down_1pct": -1.834,
-              "down_3pct": -5.501
+              "up_1pct": 1.817,
+              "up_3pct": 5.452,
+              "down_1pct": -1.817,
+              "down_3pct": -5.452
             }
           },
           "ixic": {
             "benchmark_name": "Nasdaq",
             "benchmark_ticker": "^IXIC",
             "primary": false,
-            "beta": 1.5216,
-            "alpha": 0.003067,
-            "r_squared": 0.1299,
-            "correlation": 0.3604,
+            "beta": 1.516,
+            "alpha": 0.002823,
+            "r_squared": 0.1285,
+            "correlation": 0.3584,
             "n_samples": 236,
             "interpretation": {
               "level": "동조 매우 민감",
@@ -611,51 +611,51 @@
               "color": "red"
             },
             "impact": {
-              "up_1pct": 1.522,
-              "up_3pct": 4.565,
-              "down_1pct": -1.522,
-              "down_3pct": -4.565
+              "up_1pct": 1.516,
+              "up_3pct": 4.548,
+              "down_1pct": -1.516,
+              "down_3pct": -4.548
             }
           }
         },
         "semi_v2": {
-          "alpha": 0.002114,
+          "alpha": 0.002077,
           "betas": {
-            "nq": -0.4072,
-            "sox": 0.1908,
-            "ust10y": -0.0368,
-            "usdkrw": 0.3765,
-            "kospi": 1.5171
+            "nq": -0.41,
+            "sox": 0.1917,
+            "ust10y": -0.0367,
+            "usdkrw": 0.3744,
+            "kospi": 1.5172
           },
           "t_stats": {
-            "nq": -1.87,
+            "nq": -1.88,
             "sox": 1.93,
             "ust10y": -1.17,
-            "usdkrw": 1.66,
-            "kospi": 34.72
+            "usdkrw": 1.64,
+            "kospi": 34.66
           },
-          "r_squared": 0.8805,
-          "adj_r_squared": 0.8779,
-          "n_samples": 236,
+          "r_squared": 0.8806,
+          "adj_r_squared": 0.878,
+          "n_samples": 235,
           "n_predictors": 5
         },
         "dcf": {
           "fair_price": 243639.0,
-          "upside_pct": -79.6,
+          "upside_pct": -79.4,
           "wacc_pct": 11.3,
           "growth_rate_pct": 29.61,
           "signal": "⚪ 방법 간 불일치"
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -1037115,
-          "institutional_5d_net_shares": 263428,
-          "foreign_streak_days": 1,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -554735,
+          "institutional_5d_net_shares": 403167,
+          "foreign_streak_days": 2,
           "foreign_streak_direction": "sell",
-          "institutional_streak_days": 3,
-          "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 49.05,
-          "foreign_holding_pct_5d_change": -0.38,
+          "institutional_streak_days": 1,
+          "institutional_streak_direction": "sell",
+          "foreign_holding_pct_now": 49.02,
+          "foreign_holding_pct_5d_change": -0.32,
           "primary_signal": "외인 매도 vs 기관 매수",
           "max_strength": 3,
           "rating": "관찰"
@@ -673,14 +673,14 @@
         "name": "오리온",
         "market": "KOSPI",
         "sector": "소비재",
-        "current_price": 115600.0,
-        "market_cap_billion": 45695.0,
+        "current_price": 115800.0,
+        "market_cap_billion": 45774.0,
         "metrics": {
-          "per": 8.9,
-          "forward_per": 8.9,
+          "per": 8.92,
+          "forward_per": 8.92,
           "per_basis": "forward",
           "pbr": 1.2,
-          "psr": 1.24,
+          "psr": 1.25,
           "roe_pct": 9.94,
           "operating_margin_pct": 16.79,
           "debt_to_equity": 4.0,
@@ -690,7 +690,7 @@
         "value_score": 75.3,
         "irr_basic": {
           "gordon_irr_pct": 12.55,
-          "earnings_yield_pct": 11.23,
+          "earnings_yield_pct": 11.21,
           "implied_growth_pct": 8.0,
           "growth_source": "revenue/earnings growth (capped 8%)",
           "primary_irr_pct": 12.55,
@@ -701,9 +701,9 @@
         "filter_passed": true,
         "irr_full": {
           "gordon_pct": 14.55,
-          "earnings_yield_pct": 11.25,
-          "roic_retention_pct": 10.47,
-          "primary_irr_pct": 11.25,
+          "earnings_yield_pct": 11.22,
+          "roic_retention_pct": 10.46,
+          "primary_irr_pct": 11.22,
           "implied_growth_pct": 10.0,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -717,7 +717,7 @@
           "beta_used": 0.178,
           "beta_source": "yfinance (0.18)"
         },
-        "margin_of_safety_pct": 5.18,
+        "margin_of_safety_pct": 5.15,
         "rating": "강력 매수 후보",
         "rating_color": "green",
         "is_strong_buy": false,
@@ -729,16 +729,16 @@
           "debt_to_equity_pct": 3.6
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -121234,
-          "institutional_5d_net_shares": 118636,
-          "foreign_streak_days": 10,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -96394,
+          "institutional_5d_net_shares": 95708,
+          "foreign_streak_days": 11,
           "foreign_streak_direction": "sell",
-          "institutional_streak_days": 10,
+          "institutional_streak_days": 11,
           "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 38.17,
-          "foreign_holding_pct_5d_change": -0.45,
-          "primary_signal": "외인 10일 연속 매도",
+          "foreign_holding_pct_now": 38.15,
+          "foreign_holding_pct_5d_change": -0.43,
+          "primary_signal": "외인 11일 연속 매도",
           "max_strength": 4,
           "rating": "주의 신호"
         }
@@ -752,8 +752,8 @@
       "emoji": "🏢",
       "data": {
         "name": "소비재",
-        "mean_irr_pct": 10.78,
-        "median_irr_pct": 10.78,
+        "mean_irr_pct": 10.76,
+        "median_irr_pct": 10.76,
         "count": 2
       }
     },
@@ -768,14 +768,14 @@
         "name": "하나금융지주",
         "market": "KOSPI",
         "sector": "금융",
-        "current_price": 111500.0,
-        "market_cap_billion": 297825.0,
+        "current_price": 112600.0,
+        "market_cap_billion": 300763.0,
         "metrics": {
-          "per": 6.31,
-          "forward_per": 6.31,
+          "per": 6.38,
+          "forward_per": 6.38,
           "per_basis": "forward",
           "pbr": 0.67,
-          "psr": 1.85,
+          "psr": 1.86,
           "roe_pct": 9.21,
           "operating_margin_pct": 48.88,
           "debt_to_equity": null,
@@ -785,7 +785,7 @@
         "value_score": 73.8,
         "irr_basic": {
           "gordon_irr_pct": 12.54,
-          "earnings_yield_pct": 15.84,
+          "earnings_yield_pct": 15.68,
           "implied_growth_pct": 8.0,
           "growth_source": "revenue/earnings growth (capped 8%)",
           "primary_irr_pct": 12.54,
@@ -796,8 +796,8 @@
         "filter_passed": true,
         "irr_full": {
           "gordon_pct": 14.54,
-          "earnings_yield_pct": 15.88,
-          "roic_retention_pct": 11.12,
+          "earnings_yield_pct": 15.67,
+          "roic_retention_pct": 11.08,
           "primary_irr_pct": 14.54,
           "implied_growth_pct": 10.0,
           "growth_source": "min(매출, 이익) 성장률",
@@ -824,18 +824,18 @@
           "debt_to_equity_pct": null
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": 113659,
-          "institutional_5d_net_shares": -507121,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -6456,
+          "institutional_5d_net_shares": 55994,
           "foreign_streak_days": 1,
-          "foreign_streak_direction": "sell",
-          "institutional_streak_days": 4,
-          "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 68.78,
-          "foreign_holding_pct_5d_change": -0.05,
-          "primary_signal": "외인 매수 vs 기관 매도",
-          "max_strength": 3,
-          "rating": "관찰"
+          "foreign_streak_direction": "buy",
+          "institutional_streak_days": 1,
+          "institutional_streak_direction": "sell",
+          "foreign_holding_pct_now": 68.81,
+          "foreign_holding_pct_5d_change": 0.01,
+          "primary_signal": null,
+          "max_strength": 0,
+          "rating": "평균"
         }
       }
     },
@@ -847,8 +847,8 @@
       "emoji": "🏢",
       "data": {
         "name": "금융",
-        "mean_irr_pct": 11.61,
-        "median_irr_pct": 11.09,
+        "mean_irr_pct": 11.58,
+        "median_irr_pct": 11.05,
         "count": 6
       }
     },
@@ -863,14 +863,14 @@
         "name": "우리금융지주",
         "market": "KOSPI",
         "sector": "금융",
-        "current_price": 29400.0,
-        "market_cap_billion": 215513.0,
+        "current_price": 29900.0,
+        "market_cap_billion": 219178.0,
         "metrics": {
-          "per": 6.07,
-          "forward_per": 6.07,
+          "per": 6.18,
+          "forward_per": 6.18,
           "per_basis": "forward",
-          "pbr": 0.6,
-          "psr": 1.97,
+          "pbr": 0.61,
+          "psr": 2.01,
           "roe_pct": 7.93,
           "operating_margin_pct": 39.08,
           "debt_to_equity": null,
@@ -880,7 +880,7 @@
         "value_score": 73.1,
         "irr_basic": {
           "gordon_irr_pct": 5.91,
-          "earnings_yield_pct": 16.47,
+          "earnings_yield_pct": 16.19,
           "implied_growth_pct": 1.0,
           "growth_source": "revenue/earnings growth (capped 8%)",
           "primary_irr_pct": 5.91,
@@ -891,9 +891,9 @@
         "filter_passed": true,
         "irr_full": {
           "gordon_pct": -0.09,
-          "earnings_yield_pct": 16.44,
-          "roic_retention_pct": 10.47,
-          "primary_irr_pct": 10.47,
+          "earnings_yield_pct": 16.16,
+          "roic_retention_pct": 10.43,
+          "primary_irr_pct": 10.43,
           "implied_growth_pct": -5.0,
           "growth_source": "min(매출, 이익) 성장률",
           "method": "median of available methods"
@@ -907,7 +907,7 @@
           "beta_used": 0.559,
           "beta_source": "yfinance (0.56)"
         },
-        "margin_of_safety_pct": 2.12,
+        "margin_of_safety_pct": 2.08,
         "rating": "매수 검토",
         "rating_color": "cyan",
         "is_strong_buy": false,
@@ -919,18 +919,18 @@
           "debt_to_equity_pct": null
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -510577,
-          "institutional_5d_net_shares": -1630056,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": 219360,
+          "institutional_5d_net_shares": -838537,
           "foreign_streak_days": 1,
-          "foreign_streak_direction": "sell",
-          "institutional_streak_days": 3,
+          "foreign_streak_direction": "buy",
+          "institutional_streak_days": 4,
           "institutional_streak_direction": "sell",
-          "foreign_holding_pct_now": 50.45,
-          "foreign_holding_pct_5d_change": -0.21,
-          "primary_signal": null,
-          "max_strength": 0,
-          "rating": "평균"
+          "foreign_holding_pct_now": 50.48,
+          "foreign_holding_pct_5d_change": -0.14,
+          "primary_signal": "외인 매수 vs 기관 매도",
+          "max_strength": 3,
+          "rating": "관찰"
         }
       }
     },
@@ -945,14 +945,14 @@
         "name": "JYP엔터테인먼트",
         "market": "KOSDAQ",
         "sector": "엔터",
-        "current_price": 46950.0,
-        "market_cap_billion": 15556.0,
+        "current_price": 47200.0,
+        "market_cap_billion": 15639.0,
         "metrics": {
-          "per": 13.71,
-          "forward_per": 13.71,
+          "per": 13.78,
+          "forward_per": 13.78,
           "per_basis": "forward",
-          "pbr": 2.51,
-          "psr": 1.79,
+          "pbr": 2.52,
+          "psr": 1.8,
           "roe_pct": 16.67,
           "operating_margin_pct": 17.75,
           "debt_to_equity": 1.0,
@@ -962,7 +962,7 @@
         "value_score": 70.7,
         "irr_basic": {
           "gordon_irr_pct": 4.54,
-          "earnings_yield_pct": 7.29,
+          "earnings_yield_pct": 7.26,
           "implied_growth_pct": 2.65,
           "growth_source": "revenue/earnings growth (capped 8%)",
           "primary_irr_pct": 4.54,
@@ -973,9 +973,9 @@
         "filter_passed": true,
         "irr_full": {
           "gordon_pct": -3.11,
-          "earnings_yield_pct": 7.27,
+          "earnings_yield_pct": 7.26,
           "roic_retention_pct": 11.89,
-          "primary_irr_pct": 7.27,
+          "primary_irr_pct": 7.26,
           "implied_growth_pct": -5.0,
           "growth_source": "min(매출, 이익) 성장률",
           "method": "median of available methods"
@@ -989,7 +989,7 @@
           "beta_used": 0.185,
           "beta_source": "yfinance (0.18)"
         },
-        "margin_of_safety_pct": 0.66,
+        "margin_of_safety_pct": 0.65,
         "rating": "시장 평균",
         "rating_color": "amber",
         "is_strong_buy": false,
@@ -1011,7 +1011,7 @@
       "data": {
         "name": "엔터",
         "mean_irr_pct": 3.2,
-        "median_irr_pct": 7.05,
+        "median_irr_pct": 7.06,
         "count": 3
       }
     },
@@ -1026,14 +1026,14 @@
         "name": "크래프톤",
         "market": "KOSPI",
         "sector": "게임",
-        "current_price": 195800.0,
-        "market_cap_billion": 85446.0,
+        "current_price": 199200.0,
+        "market_cap_billion": 86930.0,
         "metrics": {
-          "per": 8.86,
-          "forward_per": 8.86,
+          "per": 9.02,
+          "forward_per": 9.02,
           "per_basis": "forward",
-          "pbr": 1.21,
-          "psr": 1.88,
+          "pbr": 1.23,
+          "psr": 1.91,
           "roe_pct": 5.51,
           "operating_margin_pct": 26.36,
           "debt_to_equity": 7.0,
@@ -1043,7 +1043,7 @@
         "value_score": 70.2,
         "irr_basic": {
           "gordon_irr_pct": 9.11,
-          "earnings_yield_pct": 11.28,
+          "earnings_yield_pct": 11.09,
           "implied_growth_pct": 8.0,
           "growth_source": "revenue/earnings growth (capped 8%)",
           "primary_irr_pct": 9.11,
@@ -1054,9 +1054,9 @@
         "filter_passed": true,
         "irr_full": {
           "gordon_pct": 11.11,
-          "earnings_yield_pct": 11.31,
-          "roic_retention_pct": 6.08,
-          "primary_irr_pct": 11.11,
+          "earnings_yield_pct": 11.1,
+          "roic_retention_pct": 6.07,
+          "primary_irr_pct": 11.1,
           "implied_growth_pct": 10.0,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -1070,7 +1070,7 @@
           "beta_used": 0.733,
           "beta_source": "yfinance (0.73)"
         },
-        "margin_of_safety_pct": 1.21,
+        "margin_of_safety_pct": 1.2,
         "rating": "시장 평균",
         "rating_color": "amber",
         "is_strong_buy": false,
@@ -1082,18 +1082,18 @@
           "debt_to_equity_pct": 6.9
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -109191,
-          "institutional_5d_net_shares": -64932,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -76861,
+          "institutional_5d_net_shares": -83618,
           "foreign_streak_days": 20,
           "foreign_streak_direction": "sell",
-          "institutional_streak_days": 4,
+          "institutional_streak_days": 5,
           "institutional_streak_direction": "sell",
           "foreign_holding_pct_now": 42.86,
-          "foreign_holding_pct_5d_change": -0.46,
-          "primary_signal": "외인 20일 연속 매도",
-          "max_strength": 4,
-          "rating": "주의 신호"
+          "foreign_holding_pct_5d_change": -0.43,
+          "primary_signal": "외인+기관 5일 동시 매도",
+          "max_strength": 5,
+          "rating": "강력 신호"
         }
       }
     },
@@ -1121,11 +1121,11 @@
         "name": "네이버",
         "market": "KOSPI",
         "sector": "IT",
-        "current_price": 157000.0,
-        "market_cap_billion": 245625.0,
+        "current_price": 156900.0,
+        "market_cap_billion": 245468.0,
         "metrics": {
-          "per": 12.05,
-          "forward_per": 12.05,
+          "per": 12.04,
+          "forward_per": 12.04,
           "per_basis": "forward",
           "pbr": 0.89,
           "psr": 1.85,
@@ -1149,9 +1149,9 @@
         "filter_passed": true,
         "irr_full": {
           "gordon_pct": 11.78,
-          "earnings_yield_pct": 8.32,
+          "earnings_yield_pct": 8.33,
           "roic_retention_pct": 6.02,
-          "primary_irr_pct": 8.32,
+          "primary_irr_pct": 8.33,
           "implied_growth_pct": 10.0,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -1165,7 +1165,7 @@
           "beta_used": 1.187,
           "beta_source": "yfinance (1.19)"
         },
-        "margin_of_safety_pct": -3.8,
+        "margin_of_safety_pct": -3.79,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -1184,18 +1184,18 @@
           "signal": "🟢 강한 매수 시그널"
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -111958,
-          "institutional_5d_net_shares": -611834,
-          "foreign_streak_days": 2,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": 42588,
+          "institutional_5d_net_shares": -485514,
+          "foreign_streak_days": 3,
           "foreign_streak_direction": "buy",
-          "institutional_streak_days": 2,
+          "institutional_streak_days": 3,
           "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 34.74,
-          "foreign_holding_pct_5d_change": -0.39,
-          "primary_signal": null,
-          "max_strength": 0,
-          "rating": "평균"
+          "foreign_holding_pct_now": 34.82,
+          "foreign_holding_pct_5d_change": -0.21,
+          "primary_signal": "외인 매수 vs 기관 매도",
+          "max_strength": 3,
+          "rating": "관찰"
         }
       }
     },
@@ -1207,8 +1207,8 @@
       "emoji": "🏢",
       "data": {
         "name": "IT",
-        "mean_irr_pct": 3.89,
-        "median_irr_pct": 3.89,
+        "mean_irr_pct": 3.9,
+        "median_irr_pct": 3.9,
         "count": 1
       }
     },
@@ -1223,14 +1223,14 @@
         "name": "한미반도체",
         "market": "KOSPI",
         "sector": "반도체장비",
-        "current_price": 171200.0,
-        "market_cap_billion": 162388.0,
+        "current_price": 168250.0,
+        "market_cap_billion": 159590.0,
         "metrics": {
-          "per": 37.7,
-          "forward_per": 37.7,
+          "per": 37.05,
+          "forward_per": 37.05,
           "per_basis": "forward",
-          "pbr": 23.52,
-          "psr": 28.69,
+          "pbr": 23.12,
+          "psr": 28.19,
           "roe_pct": 26.6,
           "operating_margin_pct": 45.44,
           "debt_to_equity": 0.0,
@@ -1240,7 +1240,7 @@
         "value_score": 53.6,
         "irr_basic": {
           "gordon_irr_pct": 8.47,
-          "earnings_yield_pct": 2.65,
+          "earnings_yield_pct": 2.7,
           "implied_growth_pct": 8.0,
           "growth_source": "revenue/earnings growth (capped 8%)",
           "primary_irr_pct": 8.47,
@@ -1251,7 +1251,7 @@
         "filter_passed": true,
         "irr_full": {
           "gordon_pct": 9.37,
-          "earnings_yield_pct": 2.66,
+          "earnings_yield_pct": 2.72,
           "roic_retention_pct": 10.47,
           "primary_irr_pct": 9.37,
           "implied_growth_pct": 8.9,
@@ -1283,52 +1283,52 @@
             "benchmark_name": "Nasdaq 100 선물",
             "benchmark_ticker": "NQ=F",
             "primary": true,
-            "beta": 1.3915,
-            "alpha": 0.002827,
-            "r_squared": 0.0988,
-            "correlation": 0.3143,
-            "n_samples": 236,
+            "beta": 1.3365,
+            "alpha": 0.002401,
+            "r_squared": 0.0921,
+            "correlation": 0.3035,
+            "n_samples": 237,
             "interpretation": {
               "level": "동조 민감",
               "confidence": "낮음",
               "color": "amber"
             },
             "impact": {
-              "up_1pct": 1.391,
-              "up_3pct": 4.175,
-              "down_1pct": -1.391,
-              "down_3pct": -4.175
+              "up_1pct": 1.337,
+              "up_3pct": 4.01,
+              "down_1pct": -1.337,
+              "down_3pct": -4.01
             }
           },
           "es": {
             "benchmark_name": "S&P 500 선물",
             "benchmark_ticker": "ES=F",
             "primary": false,
-            "beta": 1.6802,
-            "alpha": 0.003061,
-            "r_squared": 0.0611,
-            "correlation": 0.2471,
-            "n_samples": 236,
+            "beta": 1.5531,
+            "alpha": 0.002626,
+            "r_squared": 0.0536,
+            "correlation": 0.2315,
+            "n_samples": 237,
             "interpretation": {
               "level": "동조 매우 민감",
               "confidence": "낮음",
               "color": "red"
             },
             "impact": {
-              "up_1pct": 1.68,
-              "up_3pct": 5.041,
-              "down_1pct": -1.68,
-              "down_3pct": -5.041
+              "up_1pct": 1.553,
+              "up_3pct": 4.659,
+              "down_1pct": -1.553,
+              "down_3pct": -4.659
             }
           },
           "sox": {
             "benchmark_name": "PHLX 반도체 지수",
             "benchmark_ticker": "^SOX",
             "primary": true,
-            "beta": 0.7188,
-            "alpha": 0.001966,
-            "r_squared": 0.1324,
-            "correlation": 0.3638,
+            "beta": 0.7211,
+            "alpha": 0.001803,
+            "r_squared": 0.1327,
+            "correlation": 0.3643,
             "n_samples": 236,
             "interpretation": {
               "level": "동조 보통",
@@ -1336,20 +1336,20 @@
               "color": "cyan"
             },
             "impact": {
-              "up_1pct": 0.719,
-              "up_3pct": 2.156,
-              "down_1pct": -0.719,
-              "down_3pct": -2.156
+              "up_1pct": 0.721,
+              "up_3pct": 2.163,
+              "down_1pct": -0.721,
+              "down_3pct": -2.163
             }
           },
           "spx": {
             "benchmark_name": "S&P 500",
             "benchmark_ticker": "^GSPC",
             "primary": false,
-            "beta": 1.7576,
-            "alpha": 0.002902,
-            "r_squared": 0.0684,
-            "correlation": 0.2616,
+            "beta": 1.7426,
+            "alpha": 0.002697,
+            "r_squared": 0.0671,
+            "correlation": 0.259,
             "n_samples": 236,
             "interpretation": {
               "level": "동조 매우 민감",
@@ -1357,20 +1357,20 @@
               "color": "red"
             },
             "impact": {
-              "up_1pct": 1.758,
-              "up_3pct": 5.273,
-              "down_1pct": -1.758,
-              "down_3pct": -5.273
+              "up_1pct": 1.743,
+              "up_3pct": 5.228,
+              "down_1pct": -1.743,
+              "down_3pct": -5.228
             }
           },
           "ixic": {
             "benchmark_name": "Nasdaq",
             "benchmark_ticker": "^IXIC",
             "primary": false,
-            "beta": 1.4652,
-            "alpha": 0.002762,
-            "r_squared": 0.0931,
-            "correlation": 0.3052,
+            "beta": 1.461,
+            "alpha": 0.002572,
+            "r_squared": 0.0922,
+            "correlation": 0.3037,
             "n_samples": 236,
             "interpretation": {
               "level": "동조 민감",
@@ -1378,51 +1378,51 @@
               "color": "amber"
             },
             "impact": {
-              "up_1pct": 1.465,
-              "up_3pct": 4.396,
-              "down_1pct": -1.465,
-              "down_3pct": -4.396
+              "up_1pct": 1.461,
+              "up_3pct": 4.383,
+              "down_1pct": -1.461,
+              "down_3pct": -4.383
             }
           }
         },
         "semi_v2": {
-          "alpha": 0.001789,
+          "alpha": 0.001866,
           "betas": {
-            "nq": -0.3053,
-            "sox": 0.1957,
-            "ust10y": -0.0529,
-            "usdkrw": -0.3514,
-            "kospi": 1.2566
+            "nq": -0.2995,
+            "sox": 0.1939,
+            "ust10y": -0.0531,
+            "usdkrw": -0.347,
+            "kospi": 1.2565
           },
           "t_stats": {
-            "nq": -0.62,
-            "sox": 0.87,
+            "nq": -0.6,
+            "sox": 0.86,
             "ust10y": -0.74,
-            "usdkrw": -0.68,
-            "kospi": 12.62
+            "usdkrw": -0.67,
+            "kospi": 12.6
           },
-          "r_squared": 0.5205,
+          "r_squared": 0.5206,
           "adj_r_squared": 0.5101,
-          "n_samples": 236,
+          "n_samples": 235,
           "n_predictors": 5
         },
         "dcf": {
           "fair_price": 17132.0,
-          "upside_pct": -90.0,
+          "upside_pct": -89.8,
           "wacc_pct": 11.3,
           "growth_rate_pct": 20.74,
           "signal": "⚪ 방법 간 불일치"
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": 107102,
-          "institutional_5d_net_shares": 284839,
-          "foreign_streak_days": 1,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": 97250,
+          "institutional_5d_net_shares": 179167,
+          "foreign_streak_days": 2,
           "foreign_streak_direction": "sell",
-          "institutional_streak_days": 4,
-          "institutional_streak_direction": "buy",
+          "institutional_streak_days": 1,
+          "institutional_streak_direction": "sell",
           "foreign_holding_pct_now": 7.57,
-          "foreign_holding_pct_5d_change": -0.26,
+          "foreign_holding_pct_5d_change": -0.25,
           "primary_signal": null,
           "max_strength": 0,
           "rating": "평균"
@@ -1453,14 +1453,14 @@
         "name": "삼성SDI",
         "market": "KOSPI",
         "sector": "배터리",
-        "current_price": 442000.0,
-        "market_cap_billion": 347826.0,
+        "current_price": 431500.0,
+        "market_cap_billion": 339563.0,
         "metrics": {
-          "per": 25.18,
-          "forward_per": 25.18,
+          "per": 24.58,
+          "forward_per": 24.58,
           "per_basis": "forward",
-          "pbr": 1.62,
-          "psr": 2.21,
+          "pbr": 1.58,
+          "psr": 2.15,
           "roe_pct": 3.97,
           "operating_margin_pct": -1.48,
           "debt_to_equity": 35.0,
@@ -1470,20 +1470,20 @@
         "value_score": 33.7,
         "irr_basic": {
           "gordon_irr_pct": null,
-          "earnings_yield_pct": 3.97,
+          "earnings_yield_pct": 4.07,
           "implied_growth_pct": 3.97,
           "growth_source": "sustainable growth (ROE × retention)",
-          "primary_irr_pct": 3.97,
+          "primary_irr_pct": 4.07,
           "irr_method": "earnings_yield",
-          "risk_premium_pct": 0.47,
+          "risk_premium_pct": 0.57,
           "risk_free_rate_pct": 3.5
         },
         "filter_passed": true,
         "irr_full": {
           "gordon_pct": null,
-          "earnings_yield_pct": 3.97,
+          "earnings_yield_pct": 4.07,
           "roic_retention_pct": 3.97,
-          "primary_irr_pct": 3.97,
+          "primary_irr_pct": 4.02,
           "implied_growth_pct": 3.97,
           "growth_source": "지속가능성장률 (ROE×retention)",
           "method": "median of available methods"
@@ -1497,7 +1497,7 @@
           "beta_used": 1.671,
           "beta_source": "yfinance (1.67)"
         },
-        "margin_of_safety_pct": -11.56,
+        "margin_of_safety_pct": -11.51,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -1513,52 +1513,52 @@
             "benchmark_name": "Nasdaq 100 선물",
             "benchmark_ticker": "NQ=F",
             "primary": true,
-            "beta": 0.9664,
-            "alpha": 0.002566,
-            "r_squared": 0.0835,
-            "correlation": 0.2889,
-            "n_samples": 236,
+            "beta": 0.9195,
+            "alpha": 0.002203,
+            "r_squared": 0.0762,
+            "correlation": 0.276,
+            "n_samples": 237,
             "interpretation": {
               "level": "동조 보통",
               "confidence": "낮음",
               "color": "cyan"
             },
             "impact": {
-              "up_1pct": 0.966,
-              "up_3pct": 2.899,
-              "down_1pct": -0.966,
-              "down_3pct": -2.899
+              "up_1pct": 0.919,
+              "up_3pct": 2.758,
+              "down_1pct": -0.919,
+              "down_3pct": -2.758
             }
           },
           "es": {
             "benchmark_name": "S&P 500 선물",
             "benchmark_ticker": "ES=F",
             "primary": false,
-            "beta": 1.5157,
-            "alpha": 0.002637,
-            "r_squared": 0.0871,
-            "correlation": 0.295,
-            "n_samples": 236,
+            "beta": 1.3978,
+            "alpha": 0.002233,
+            "r_squared": 0.0759,
+            "correlation": 0.2754,
+            "n_samples": 237,
             "interpretation": {
-              "level": "동조 매우 민감",
+              "level": "동조 민감",
               "confidence": "낮음",
-              "color": "red"
+              "color": "amber"
             },
             "impact": {
-              "up_1pct": 1.516,
-              "up_3pct": 4.547,
-              "down_1pct": -1.516,
-              "down_3pct": -4.547
+              "up_1pct": 1.398,
+              "up_3pct": 4.193,
+              "down_1pct": -1.398,
+              "down_3pct": -4.193
             }
           },
           "sox": {
             "benchmark_name": "PHLX 반도체 지수",
             "benchmark_ticker": "^SOX",
             "primary": true,
-            "beta": 0.4384,
-            "alpha": 0.002098,
-            "r_squared": 0.0863,
-            "correlation": 0.2937,
+            "beta": 0.4403,
+            "alpha": 0.001847,
+            "r_squared": 0.0865,
+            "correlation": 0.2941,
             "n_samples": 236,
             "interpretation": {
               "level": "동조 둔감",
@@ -1566,20 +1566,20 @@
               "color": "green"
             },
             "impact": {
-              "up_1pct": 0.438,
-              "up_3pct": 1.315,
-              "down_1pct": -0.438,
-              "down_3pct": -1.315
+              "up_1pct": 0.44,
+              "up_3pct": 1.321,
+              "down_1pct": -0.44,
+              "down_3pct": -1.321
             }
           },
           "spx": {
             "benchmark_name": "S&P 500",
             "benchmark_ticker": "^GSPC",
             "primary": false,
-            "beta": 1.5967,
-            "alpha": 0.002489,
-            "r_squared": 0.0989,
-            "correlation": 0.3145,
+            "beta": 1.5791,
+            "alpha": 0.002213,
+            "r_squared": 0.0962,
+            "correlation": 0.3102,
             "n_samples": 236,
             "interpretation": {
               "level": "동조 매우 민감",
@@ -1587,20 +1587,20 @@
               "color": "red"
             },
             "impact": {
-              "up_1pct": 1.597,
-              "up_3pct": 4.79,
-              "down_1pct": -1.597,
-              "down_3pct": -4.79
+              "up_1pct": 1.579,
+              "up_3pct": 4.737,
+              "down_1pct": -1.579,
+              "down_3pct": -4.737
             }
           },
           "ixic": {
             "benchmark_name": "Nasdaq",
             "benchmark_ticker": "^IXIC",
             "primary": false,
-            "beta": 1.1538,
-            "alpha": 0.002452,
-            "r_squared": 0.1012,
-            "correlation": 0.3181,
+            "beta": 1.1477,
+            "alpha": 0.002188,
+            "r_squared": 0.0994,
+            "correlation": 0.3153,
             "n_samples": 236,
             "interpretation": {
               "level": "동조 민감",
@@ -1608,20 +1608,20 @@
               "color": "amber"
             },
             "impact": {
-              "up_1pct": 1.154,
-              "up_3pct": 3.461,
-              "down_1pct": -1.154,
-              "down_3pct": -3.461
+              "up_1pct": 1.148,
+              "up_3pct": 3.443,
+              "down_1pct": -1.148,
+              "down_3pct": -3.443
             }
           }
         },
         "semi_v2": {
-          "alpha": 0.001805,
+          "alpha": 0.001795,
           "betas": {
-            "nq": 0.3303,
-            "sox": -0.1453,
+            "nq": 0.3296,
+            "sox": -0.145,
             "ust10y": 0.0263,
-            "usdkrw": -1.1165,
+            "usdkrw": -1.1171,
             "kospi": 0.7712
           },
           "t_stats": {
@@ -1629,11 +1629,11 @@
             "sox": -0.75,
             "ust10y": 0.43,
             "usdkrw": -2.52,
-            "kospi": 9.06
+            "kospi": 9.04
           },
           "r_squared": 0.3851,
-          "adj_r_squared": 0.3718,
-          "n_samples": 236,
+          "adj_r_squared": 0.3717,
+          "n_samples": 235,
           "n_predictors": 5
         },
         "dcf": {
@@ -1644,16 +1644,16 @@
           "signal": "⚪ DCF 부적합"
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -126400,
-          "institutional_5d_net_shares": -193882,
-          "foreign_streak_days": 1,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -82013,
+          "institutional_5d_net_shares": -440959,
+          "foreign_streak_days": 2,
           "foreign_streak_direction": "sell",
-          "institutional_streak_days": 4,
+          "institutional_streak_days": 5,
           "institutional_streak_direction": "sell",
-          "foreign_holding_pct_now": 25.83,
-          "foreign_holding_pct_5d_change": 1.19,
-          "primary_signal": "외인 보유율 +1.19%p 변동 (5일)",
+          "foreign_holding_pct_now": 25.71,
+          "foreign_holding_pct_5d_change": 1.17,
+          "primary_signal": "외인 보유율 +1.17%p 변동 (5일)",
           "max_strength": 3,
           "rating": "관찰"
         }
@@ -1667,8 +1667,8 @@
       "emoji": "🏢",
       "data": {
         "name": "배터리",
-        "mean_irr_pct": 1.22,
-        "median_irr_pct": 1.22,
+        "mean_irr_pct": 1.25,
+        "median_irr_pct": 1.25,
         "count": 2
       }
     },
@@ -1683,11 +1683,11 @@
         "name": "CJ제일제당",
         "sector": "소비재",
         "market": "KOSPI",
-        "current_price": 183200.0,
+        "current_price": 185800.0,
         "irr_full": {
           "gordon_pct": 10.3,
-          "earnings_yield_pct": 13.45,
-          "roic_retention_pct": 0.96,
+          "earnings_yield_pct": 13.27,
+          "roic_retention_pct": 0.97,
           "primary_irr_pct": 10.3,
           "implied_growth_pct": 7.0,
           "growth_source": "매출 성장률",
@@ -1714,75 +1714,18 @@
           "debt_to_equity_pct": 110.8
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": 22598,
-          "institutional_5d_net_shares": -31970,
-          "foreign_streak_days": 5,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": 24243,
+          "institutional_5d_net_shares": -28100,
+          "foreign_streak_days": 6,
           "foreign_streak_direction": "buy",
-          "institutional_streak_days": 2,
+          "institutional_streak_days": 3,
           "institutional_streak_direction": "sell",
-          "foreign_holding_pct_now": 13.78,
-          "foreign_holding_pct_5d_change": 0.19,
-          "primary_signal": "외인 5일 연속 매수",
+          "foreign_holding_pct_now": 13.82,
+          "foreign_holding_pct_5d_change": 0.17,
+          "primary_signal": "외인 6일 연속 매수",
           "max_strength": 4,
           "rating": "주의 신호"
-        }
-      }
-    },
-    {
-      "id": "stock:024110",
-      "label": "기업은행",
-      "type": "Stock",
-      "color": "#22d3ee",
-      "emoji": "📈",
-      "data": {
-        "ticker": "024110",
-        "name": "기업은행",
-        "sector": "금융",
-        "market": "KOSPI",
-        "current_price": 18100.0,
-        "irr_full": {
-          "gordon_pct": 9.12,
-          "earnings_yield_pct": 20.03,
-          "roic_retention_pct": 11.85,
-          "primary_irr_pct": 11.85,
-          "implied_growth_pct": 1.9,
-          "growth_source": "min(매출, 이익) 성장률",
-          "method": "median of available methods"
-        },
-        "required_return": {
-          "required_return_pct": 7.41,
-          "base_capm_pct": 5.91,
-          "korea_discount_pct": 1.5,
-          "debt_penalty_pct": 0.0,
-          "sector_penalty_pct": 0.0,
-          "beta_used": 0.401,
-          "beta_source": "yfinance (0.40)"
-        },
-        "margin_of_safety_pct": 4.44,
-        "rating": "매수 검토",
-        "rating_color": "cyan",
-        "is_strong_buy": false,
-        "snapshot": {
-          "per": null,
-          "pbr": null,
-          "roe_pct": 7.24,
-          "dividend_yield_pct": 7.22,
-          "debt_to_equity_pct": null
-        },
-        "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": 30857,
-          "institutional_5d_net_shares": -1588629,
-          "foreign_streak_days": 2,
-          "foreign_streak_direction": "buy",
-          "institutional_streak_days": 1,
-          "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 12.99,
-          "foreign_holding_pct_5d_change": -0.18,
-          "primary_signal": "외인 매수 vs 기관 매도",
-          "max_strength": 3,
-          "rating": "관찰"
         }
       }
     },
@@ -1797,11 +1740,11 @@
         "name": "롯데쇼핑",
         "sector": "유통",
         "market": "KOSPI",
-        "current_price": 73100.0,
+        "current_price": 75500.0,
         "irr_full": {
           "gordon_pct": 12.87,
-          "earnings_yield_pct": 18.57,
-          "roic_retention_pct": 7.47,
+          "earnings_yield_pct": 17.98,
+          "roic_retention_pct": 7.44,
           "primary_irr_pct": 12.87,
           "implied_growth_pct": 7.1,
           "growth_source": "매출 성장률",
@@ -1843,6 +1786,63 @@
       }
     },
     {
+      "id": "stock:024110",
+      "label": "기업은행",
+      "type": "Stock",
+      "color": "#22d3ee",
+      "emoji": "📈",
+      "data": {
+        "ticker": "024110",
+        "name": "기업은행",
+        "sector": "금융",
+        "market": "KOSPI",
+        "current_price": 18450.0,
+        "irr_full": {
+          "gordon_pct": 9.12,
+          "earnings_yield_pct": 19.65,
+          "roic_retention_pct": 11.8,
+          "primary_irr_pct": 11.8,
+          "implied_growth_pct": 1.9,
+          "growth_source": "min(매출, 이익) 성장률",
+          "method": "median of available methods"
+        },
+        "required_return": {
+          "required_return_pct": 7.41,
+          "base_capm_pct": 5.91,
+          "korea_discount_pct": 1.5,
+          "debt_penalty_pct": 0.0,
+          "sector_penalty_pct": 0.0,
+          "beta_used": 0.401,
+          "beta_source": "yfinance (0.40)"
+        },
+        "margin_of_safety_pct": 4.39,
+        "rating": "매수 검토",
+        "rating_color": "cyan",
+        "is_strong_buy": false,
+        "snapshot": {
+          "per": null,
+          "pbr": null,
+          "roe_pct": 7.24,
+          "dividend_yield_pct": 7.22,
+          "debt_to_equity_pct": null
+        },
+        "investor_flow": {
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -118315,
+          "institutional_5d_net_shares": -159860,
+          "foreign_streak_days": 3,
+          "foreign_streak_direction": "buy",
+          "institutional_streak_days": 1,
+          "institutional_streak_direction": "sell",
+          "foreign_holding_pct_now": 13.0,
+          "foreign_holding_pct_5d_change": -0.19,
+          "primary_signal": null,
+          "max_strength": 0,
+          "rating": "평균"
+        }
+      }
+    },
+    {
       "id": "stock:036460",
       "label": "한국가스공사",
       "type": "Stock",
@@ -1853,11 +1853,11 @@
         "name": "한국가스공사",
         "sector": "유틸리티",
         "market": "KOSPI",
-        "current_price": 36850.0,
+        "current_price": 37350.0,
         "irr_full": {
           "gordon_pct": 13.22,
-          "earnings_yield_pct": 33.04,
-          "roic_retention_pct": 9.17,
+          "earnings_yield_pct": 32.6,
+          "roic_retention_pct": 9.16,
           "primary_irr_pct": 13.22,
           "implied_growth_pct": 10.0,
           "growth_source": "매출 성장률",
@@ -1893,8 +1893,8 @@
       "emoji": "🏢",
       "data": {
         "name": "유틸리티",
-        "mean_irr_pct": 13.36,
-        "median_irr_pct": 13.36,
+        "mean_irr_pct": 13.35,
+        "median_irr_pct": 13.35,
         "count": 2
       }
     },
@@ -1909,12 +1909,12 @@
         "name": "KT",
         "sector": "통신",
         "market": "KOSPI",
-        "current_price": 46750.0,
+        "current_price": 47250.0,
         "irr_full": {
           "gordon_pct": 0.18,
-          "earnings_yield_pct": 13.16,
-          "roic_retention_pct": 9.25,
-          "primary_irr_pct": 9.25,
+          "earnings_yield_pct": 13.02,
+          "roic_retention_pct": 9.23,
+          "primary_irr_pct": 9.23,
           "implied_growth_pct": -5.0,
           "growth_source": "min(매출, 이익) 성장률",
           "method": "median of available methods"
@@ -1928,7 +1928,7 @@
           "beta_used": 0.159,
           "beta_source": "yfinance (0.16)"
         },
-        "margin_of_safety_pct": 3.3,
+        "margin_of_safety_pct": 3.28,
         "rating": "매수 검토",
         "rating_color": "cyan",
         "is_strong_buy": false,
@@ -1940,15 +1940,15 @@
           "debt_to_equity_pct": 61.3
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": 99370,
-          "institutional_5d_net_shares": 13544,
-          "foreign_streak_days": 2,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": 56612,
+          "institutional_5d_net_shares": -5382,
+          "foreign_streak_days": 3,
           "foreign_streak_direction": "buy",
           "institutional_streak_days": 1,
-          "institutional_streak_direction": "sell",
-          "foreign_holding_pct_now": 47.98,
-          "foreign_holding_pct_5d_change": -0.03,
+          "institutional_streak_direction": "buy",
+          "foreign_holding_pct_now": 47.99,
+          "foreign_holding_pct_5d_change": 0.0,
           "primary_signal": null,
           "max_strength": 0,
           "rating": "평균"
@@ -1963,8 +1963,8 @@
       "emoji": "🏢",
       "data": {
         "name": "통신",
-        "mean_irr_pct": 9.29,
-        "median_irr_pct": 9.31,
+        "mean_irr_pct": 9.26,
+        "median_irr_pct": 9.27,
         "count": 3
       }
     },
@@ -1979,10 +1979,10 @@
         "name": "한국금융지주",
         "sector": "증권",
         "market": "KOSPI",
-        "current_price": 144600.0,
+        "current_price": 147500.0,
         "irr_full": {
           "gordon_pct": 1.42,
-          "earnings_yield_pct": 24.17,
+          "earnings_yield_pct": 23.69,
           "roic_retention_pct": 16.42,
           "primary_irr_pct": 16.42,
           "implied_growth_pct": -5.0,
@@ -2035,12 +2035,12 @@
         "name": "LG유플러스",
         "sector": "통신",
         "market": "KOSPI",
-        "current_price": 14610.0,
+        "current_price": 14820.0,
         "irr_full": {
           "gordon_pct": 3.93,
-          "earnings_yield_pct": 13.17,
-          "roic_retention_pct": 9.31,
-          "primary_irr_pct": 9.31,
+          "earnings_yield_pct": 12.99,
+          "roic_retention_pct": 9.27,
+          "primary_irr_pct": 9.27,
           "implied_growth_pct": -0.7,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -2054,7 +2054,7 @@
           "beta_used": 0.264,
           "beta_source": "yfinance (0.26)"
         },
-        "margin_of_safety_pct": 2.73,
+        "margin_of_safety_pct": 2.69,
         "rating": "매수 검토",
         "rating_color": "cyan",
         "is_strong_buy": false,
@@ -2078,12 +2078,12 @@
         "name": "한국전력",
         "sector": "유틸리티",
         "market": "KOSPI",
-        "current_price": 26400.0,
+        "current_price": 26650.0,
         "irr_full": {
           "gordon_pct": 3.04,
-          "earnings_yield_pct": 26.35,
-          "roic_retention_pct": 13.5,
-          "primary_irr_pct": 13.5,
+          "earnings_yield_pct": 26.11,
+          "roic_retention_pct": 13.48,
+          "primary_irr_pct": 13.48,
           "implied_growth_pct": -2.6,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -2097,7 +2097,7 @@
           "beta_used": 0.805,
           "beta_source": "yfinance (0.81)"
         },
-        "margin_of_safety_pct": 2.67,
+        "margin_of_safety_pct": 2.65,
         "rating": "매수 검토",
         "rating_color": "cyan",
         "is_strong_buy": false,
@@ -2109,16 +2109,16 @@
           "debt_to_equity_pct": 262.4
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -1848759,
-          "institutional_5d_net_shares": 1482221,
-          "foreign_streak_days": 7,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -1986404,
+          "institutional_5d_net_shares": 1121768,
+          "foreign_streak_days": 8,
           "foreign_streak_direction": "sell",
-          "institutional_streak_days": 1,
+          "institutional_streak_days": 2,
           "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 19.72,
-          "foreign_holding_pct_5d_change": -0.32,
-          "primary_signal": "외인 7일 연속 매도",
+          "foreign_holding_pct_now": 19.66,
+          "foreign_holding_pct_5d_change": -0.34,
+          "primary_signal": "외인 8일 연속 매도",
           "max_strength": 4,
           "rating": "주의 신호"
         }
@@ -2135,12 +2135,12 @@
         "name": "KT&G",
         "sector": "고배당",
         "market": "KOSPI",
-        "current_price": 159300.0,
+        "current_price": 160200.0,
         "irr_full": {
           "gordon_pct": 8.37,
-          "earnings_yield_pct": 8.53,
-          "roic_retention_pct": 10.41,
-          "primary_irr_pct": 8.53,
+          "earnings_yield_pct": 8.48,
+          "roic_retention_pct": 10.37,
+          "primary_irr_pct": 8.48,
           "implied_growth_pct": 4.3,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -2154,7 +2154,7 @@
           "beta_used": 0.165,
           "beta_source": "yfinance (0.17)"
         },
-        "margin_of_safety_pct": 2.54,
+        "margin_of_safety_pct": 2.49,
         "rating": "매수 검토",
         "rating_color": "cyan",
         "is_strong_buy": false,
@@ -2166,18 +2166,18 @@
           "debt_to_equity_pct": 21.4
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": 78706,
-          "institutional_5d_net_shares": -180271,
-          "foreign_streak_days": 4,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": 125586,
+          "institutional_5d_net_shares": -227542,
+          "foreign_streak_days": 5,
           "foreign_streak_direction": "buy",
-          "institutional_streak_days": 4,
+          "institutional_streak_days": 5,
           "institutional_streak_direction": "sell",
           "foreign_holding_pct_now": 49.43,
-          "foreign_holding_pct_5d_change": 0.09,
-          "primary_signal": "외인 매수 vs 기관 매도",
-          "max_strength": 3,
-          "rating": "관찰"
+          "foreign_holding_pct_5d_change": 0.08,
+          "primary_signal": "외인 5일 연속 매수",
+          "max_strength": 4,
+          "rating": "주의 신호"
         }
       }
     },
@@ -2189,8 +2189,8 @@
       "emoji": "🏢",
       "data": {
         "name": "고배당",
-        "mean_irr_pct": 8.53,
-        "median_irr_pct": 8.53,
+        "mean_irr_pct": 8.48,
+        "median_irr_pct": 8.48,
         "count": 1
       }
     },
@@ -2205,12 +2205,12 @@
         "name": "KB금융",
         "sector": "금융",
         "market": "KOSPI",
-        "current_price": 141400.0,
+        "current_price": 142500.0,
         "irr_full": {
           "gordon_pct": 5.94,
-          "earnings_yield_pct": 14.22,
-          "roic_retention_pct": 11.39,
-          "primary_irr_pct": 11.39,
+          "earnings_yield_pct": 14.11,
+          "roic_retention_pct": 11.37,
+          "primary_irr_pct": 11.37,
           "implied_growth_pct": 2.2,
           "growth_source": "min(매출, 이익) 성장률",
           "method": "median of available methods"
@@ -2224,7 +2224,7 @@
           "beta_used": 0.672,
           "beta_source": "yfinance (0.67)"
         },
-        "margin_of_safety_pct": 2.36,
+        "margin_of_safety_pct": 2.34,
         "rating": "매수 검토",
         "rating_color": "cyan",
         "is_strong_buy": false,
@@ -2236,18 +2236,18 @@
           "debt_to_equity_pct": null
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -28781,
-          "institutional_5d_net_shares": -198790,
-          "foreign_streak_days": 1,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": 278744,
+          "institutional_5d_net_shares": -175899,
+          "foreign_streak_days": 2,
           "foreign_streak_direction": "buy",
-          "institutional_streak_days": 1,
+          "institutional_streak_days": 2,
           "institutional_streak_direction": "sell",
-          "foreign_holding_pct_now": 78.18,
-          "foreign_holding_pct_5d_change": 0.03,
-          "primary_signal": null,
-          "max_strength": 0,
-          "rating": "평균"
+          "foreign_holding_pct_now": 78.21,
+          "foreign_holding_pct_5d_change": 0.05,
+          "primary_signal": "외인 매수 vs 기관 매도",
+          "max_strength": 3,
+          "rating": "관찰"
         }
       }
     },
@@ -2262,12 +2262,12 @@
         "name": "BNK금융지주",
         "sector": "금융",
         "market": "KOSPI",
-        "current_price": 13390.0,
+        "current_price": 13560.0,
         "irr_full": {
           "gordon_pct": 1.46,
-          "earnings_yield_pct": 20.62,
-          "roic_retention_pct": 10.63,
-          "primary_irr_pct": 10.63,
+          "earnings_yield_pct": 20.36,
+          "roic_retention_pct": 10.61,
+          "primary_irr_pct": 10.61,
           "implied_growth_pct": -5.0,
           "growth_source": "min(매출, 이익) 성장률",
           "method": "median of available methods"
@@ -2281,7 +2281,7 @@
           "beta_used": 0.583,
           "beta_source": "yfinance (0.58)"
         },
-        "margin_of_safety_pct": 2.13,
+        "margin_of_safety_pct": 2.11,
         "rating": "매수 검토",
         "rating_color": "cyan",
         "is_strong_buy": false,
@@ -2305,12 +2305,12 @@
         "name": "신한지주",
         "sector": "금융",
         "market": "KOSPI",
-        "current_price": 84000.0,
+        "current_price": 85700.0,
         "irr_full": {
           "gordon_pct": 4.83,
-          "earnings_yield_pct": 15.73,
-          "roic_retention_pct": 10.79,
-          "primary_irr_pct": 10.79,
+          "earnings_yield_pct": 15.42,
+          "roic_retention_pct": 10.74,
+          "primary_irr_pct": 10.74,
           "implied_growth_pct": 1.0,
           "growth_source": "min(매출, 이익) 성장률",
           "method": "median of available methods"
@@ -2324,7 +2324,7 @@
           "beta_used": 0.714,
           "beta_source": "yfinance (0.71)"
         },
-        "margin_of_safety_pct": 1.51,
+        "margin_of_safety_pct": 1.46,
         "rating": "시장 평균",
         "rating_color": "amber",
         "is_strong_buy": false,
@@ -2336,15 +2336,15 @@
           "debt_to_equity_pct": null
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -835647,
-          "institutional_5d_net_shares": 481870,
-          "foreign_streak_days": 2,
-          "foreign_streak_direction": "sell",
-          "institutional_streak_days": 10,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -210380,
+          "institutional_5d_net_shares": 315274,
+          "foreign_streak_days": 1,
+          "foreign_streak_direction": "buy",
+          "institutional_streak_days": 11,
           "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 61.23,
-          "foreign_holding_pct_5d_change": -0.45,
+          "foreign_holding_pct_now": 61.24,
+          "foreign_holding_pct_5d_change": -0.43,
           "primary_signal": "외인 매도 vs 기관 매수",
           "max_strength": 3,
           "rating": "관찰"
@@ -2362,12 +2362,12 @@
         "name": "대한항공",
         "sector": "항공",
         "market": "KOSPI",
-        "current_price": 29350.0,
+        "current_price": 29400.0,
         "irr_full": {
           "gordon_pct": 12.45,
-          "earnings_yield_pct": 12.27,
+          "earnings_yield_pct": 12.25,
           "roic_retention_pct": 7.4,
-          "primary_irr_pct": 12.27,
+          "primary_irr_pct": 12.25,
           "implied_growth_pct": 10.0,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -2381,7 +2381,7 @@
           "beta_used": 0.843,
           "beta_source": "yfinance (0.84)"
         },
-        "margin_of_safety_pct": 1.21,
+        "margin_of_safety_pct": 1.19,
         "rating": "시장 평균",
         "rating_color": "amber",
         "is_strong_buy": false,
@@ -2393,18 +2393,18 @@
           "debt_to_equity_pct": 210.0
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -846961,
-          "institutional_5d_net_shares": -1050771,
-          "foreign_streak_days": 2,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": 830247,
+          "institutional_5d_net_shares": -1485283,
+          "foreign_streak_days": 3,
           "foreign_streak_direction": "buy",
-          "institutional_streak_days": 3,
+          "institutional_streak_days": 4,
           "institutional_streak_direction": "sell",
-          "foreign_holding_pct_now": 28.2,
-          "foreign_holding_pct_5d_change": 0.07,
-          "primary_signal": null,
-          "max_strength": 0,
-          "rating": "평균"
+          "foreign_holding_pct_now": 28.34,
+          "foreign_holding_pct_5d_change": 0.24,
+          "primary_signal": "외인 매수 vs 기관 매도",
+          "max_strength": 3,
+          "rating": "관찰"
         }
       }
     },
@@ -2416,8 +2416,8 @@
       "emoji": "🏢",
       "data": {
         "name": "항공",
-        "mean_irr_pct": 12.27,
-        "median_irr_pct": 12.27,
+        "mean_irr_pct": 12.25,
+        "median_irr_pct": 12.25,
         "count": 1
       }
     },
@@ -2432,13 +2432,13 @@
         "name": "셀트리온",
         "sector": "바이오",
         "market": "KOSPI",
-        "current_price": 211500.0,
+        "current_price": 213500.0,
         "irr_full": {
-          "gordon_pct": 7.38,
-          "earnings_yield_pct": 3.77,
-          "roic_retention_pct": 7.38,
-          "primary_irr_pct": 7.38,
-          "implied_growth_pct": 7.04,
+          "gordon_pct": 7.37,
+          "earnings_yield_pct": 3.74,
+          "roic_retention_pct": 7.37,
+          "primary_irr_pct": 7.37,
+          "implied_growth_pct": 7.03,
           "growth_source": "지속가능성장률 (ROE×retention)",
           "method": "median of available methods"
         },
@@ -2451,7 +2451,7 @@
           "beta_used": 0.214,
           "beta_source": "yfinance (0.21)"
         },
-        "margin_of_safety_pct": 0.6,
+        "margin_of_safety_pct": 0.59,
         "rating": "시장 평균",
         "rating_color": "amber",
         "is_strong_buy": false,
@@ -2464,24 +2464,24 @@
         },
         "dcf": {
           "fair_price": 30878.0,
-          "upside_pct": -85.4,
+          "upside_pct": -85.6,
           "wacc_pct": 5.84,
           "growth_rate_pct": 22.15,
           "signal": "⚪ 방법 간 불일치"
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": 61756,
-          "institutional_5d_net_shares": -236374,
-          "foreign_streak_days": 4,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": 358723,
+          "institutional_5d_net_shares": -254001,
+          "foreign_streak_days": 5,
           "foreign_streak_direction": "buy",
-          "institutional_streak_days": 5,
+          "institutional_streak_days": 6,
           "institutional_streak_direction": "sell",
-          "foreign_holding_pct_now": 26.37,
-          "foreign_holding_pct_5d_change": 0.12,
-          "primary_signal": "외인 매수 vs 기관 매도",
-          "max_strength": 3,
-          "rating": "관찰"
+          "foreign_holding_pct_now": 26.44,
+          "foreign_holding_pct_5d_change": 0.16,
+          "primary_signal": "외인 5일 연속 매수",
+          "max_strength": 4,
+          "rating": "주의 신호"
         }
       }
     },
@@ -2493,8 +2493,8 @@
       "emoji": "🏢",
       "data": {
         "name": "바이오",
-        "mean_irr_pct": 3.92,
-        "median_irr_pct": 6.65,
+        "mean_irr_pct": 3.91,
+        "median_irr_pct": 6.62,
         "count": 3
       }
     },
@@ -2509,12 +2509,12 @@
         "name": "에스엠",
         "sector": "엔터",
         "market": "KOSDAQ",
-        "current_price": 90700.0,
+        "current_price": 90600.0,
         "irr_full": {
           "gordon_pct": -3.18,
-          "earnings_yield_pct": 7.05,
-          "roic_retention_pct": 7.06,
-          "primary_irr_pct": 7.05,
+          "earnings_yield_pct": 7.06,
+          "roic_retention_pct": 7.07,
+          "primary_irr_pct": 7.06,
           "implied_growth_pct": -5.0,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -2528,7 +2528,7 @@
           "beta_used": 0.18,
           "beta_source": "yfinance (0.18)"
         },
-        "margin_of_safety_pct": 0.47,
+        "margin_of_safety_pct": 0.48,
         "rating": "시장 평균",
         "rating_color": "amber",
         "is_strong_buy": false,
@@ -2538,63 +2538,6 @@
           "roe_pct": 7.07,
           "dividend_yield_pct": 1.82,
           "debt_to_equity_pct": 7.4
-        }
-      }
-    },
-    {
-      "id": "stock:017670",
-      "label": "SK텔레콤",
-      "type": "Stock",
-      "color": "#22d3ee",
-      "emoji": "📈",
-      "data": {
-        "ticker": "017670",
-        "name": "SK텔레콤",
-        "sector": "통신",
-        "market": "KOSPI",
-        "current_price": 72450.0,
-        "irr_full": {
-          "gordon_pct": 14.62,
-          "earnings_yield_pct": 9.17,
-          "roic_retention_pct": 9.31,
-          "primary_irr_pct": 9.31,
-          "implied_growth_pct": 10.0,
-          "growth_source": "매출 성장률",
-          "method": "median of available methods"
-        },
-        "required_return": {
-          "required_return_pct": 9.09,
-          "base_capm_pct": 7.59,
-          "korea_discount_pct": 1.5,
-          "debt_penalty_pct": 0.0,
-          "sector_penalty_pct": 0.0,
-          "beta_used": 0.681,
-          "beta_source": "yfinance (0.68)"
-        },
-        "margin_of_safety_pct": 0.22,
-        "rating": "시장 평균",
-        "rating_color": "amber",
-        "is_strong_buy": false,
-        "snapshot": {
-          "per": null,
-          "pbr": null,
-          "roe_pct": 9.46,
-          "dividend_yield_pct": 4.62,
-          "debt_to_equity_pct": 64.4
-        },
-        "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -9401,
-          "institutional_5d_net_shares": 251565,
-          "foreign_streak_days": 1,
-          "foreign_streak_direction": "sell",
-          "institutional_streak_days": 1,
-          "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 34.71,
-          "foreign_holding_pct_5d_change": -0.02,
-          "primary_signal": null,
-          "max_strength": 0,
-          "rating": "평균"
         }
       }
     },
@@ -2609,10 +2552,10 @@
         "name": "S-Oil",
         "sector": "에너지",
         "market": "KOSPI",
-        "current_price": 93000.0,
+        "current_price": 95500.0,
         "irr_full": {
           "gordon_pct": 10.89,
-          "earnings_yield_pct": 22.69,
+          "earnings_yield_pct": 22.09,
           "roic_retention_pct": 10.89,
           "primary_irr_pct": 10.89,
           "implied_growth_pct": 10.0,
@@ -2640,18 +2583,18 @@
           "debt_to_equity_pct": 76.3
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -524916,
-          "institutional_5d_net_shares": 526294,
-          "foreign_streak_days": 4,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": 180554,
+          "institutional_5d_net_shares": -273748,
+          "foreign_streak_days": 5,
           "foreign_streak_direction": "buy",
-          "institutional_streak_days": 4,
+          "institutional_streak_days": 5,
           "institutional_streak_direction": "sell",
-          "foreign_holding_pct_now": 81.03,
-          "foreign_holding_pct_5d_change": -0.33,
-          "primary_signal": "외인 매도 vs 기관 매수",
-          "max_strength": 3,
-          "rating": "관찰"
+          "foreign_holding_pct_now": 81.02,
+          "foreign_holding_pct_5d_change": -0.36,
+          "primary_signal": "외인 5일 연속 매수",
+          "max_strength": 4,
+          "rating": "주의 신호"
         }
       }
     },
@@ -2663,9 +2606,66 @@
       "emoji": "🏢",
       "data": {
         "name": "에너지",
-        "mean_irr_pct": 8.93,
-        "median_irr_pct": 8.93,
+        "mean_irr_pct": 8.92,
+        "median_irr_pct": 8.92,
         "count": 2
+      }
+    },
+    {
+      "id": "stock:017670",
+      "label": "SK텔레콤",
+      "type": "Stock",
+      "color": "#22d3ee",
+      "emoji": "📈",
+      "data": {
+        "ticker": "017670",
+        "name": "SK텔레콤",
+        "sector": "통신",
+        "market": "KOSPI",
+        "current_price": 72900.0,
+        "irr_full": {
+          "gordon_pct": 14.62,
+          "earnings_yield_pct": 9.12,
+          "roic_retention_pct": 9.28,
+          "primary_irr_pct": 9.28,
+          "implied_growth_pct": 10.0,
+          "growth_source": "매출 성장률",
+          "method": "median of available methods"
+        },
+        "required_return": {
+          "required_return_pct": 9.09,
+          "base_capm_pct": 7.59,
+          "korea_discount_pct": 1.5,
+          "debt_penalty_pct": 0.0,
+          "sector_penalty_pct": 0.0,
+          "beta_used": 0.681,
+          "beta_source": "yfinance (0.68)"
+        },
+        "margin_of_safety_pct": 0.19,
+        "rating": "시장 평균",
+        "rating_color": "amber",
+        "is_strong_buy": false,
+        "snapshot": {
+          "per": null,
+          "pbr": null,
+          "roe_pct": 9.46,
+          "dividend_yield_pct": 4.62,
+          "debt_to_equity_pct": 64.4
+        },
+        "investor_flow": {
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": 366903,
+          "institutional_5d_net_shares": -190327,
+          "foreign_streak_days": 1,
+          "foreign_streak_direction": "buy",
+          "institutional_streak_days": 1,
+          "institutional_streak_direction": "sell",
+          "foreign_holding_pct_now": 34.78,
+          "foreign_holding_pct_5d_change": 0.04,
+          "primary_signal": "외인 매수 vs 기관 매도",
+          "max_strength": 3,
+          "rating": "관찰"
+        }
       }
     },
     {
@@ -2679,12 +2679,12 @@
         "name": "삼성바이오로직스",
         "sector": "바이오",
         "market": "KOSPI",
-        "current_price": 1406000.0,
+        "current_price": 1430000.0,
         "irr_full": {
           "gordon_pct": null,
-          "earnings_yield_pct": 3.3,
+          "earnings_yield_pct": 3.24,
           "roic_retention_pct": 10.0,
-          "primary_irr_pct": 6.65,
+          "primary_irr_pct": 6.62,
           "implied_growth_pct": 10.0,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -2698,7 +2698,7 @@
           "beta_used": 0.173,
           "beta_source": "yfinance (0.17)"
         },
-        "margin_of_safety_pct": 0.11,
+        "margin_of_safety_pct": 0.08,
         "rating": "시장 평균",
         "rating_color": "amber",
         "is_strong_buy": false,
@@ -2711,21 +2711,21 @@
         },
         "dcf": {
           "fair_price": 327585.0,
-          "upside_pct": -76.7,
+          "upside_pct": -77.2,
           "wacc_pct": 5.84,
           "growth_rate_pct": 14.94,
           "signal": "⚪ 방법 간 불일치"
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -36980,
-          "institutional_5d_net_shares": -9536,
-          "foreign_streak_days": 1,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -7794,
+          "institutional_5d_net_shares": -11538,
+          "foreign_streak_days": 2,
           "foreign_streak_direction": "buy",
-          "institutional_streak_days": 2,
-          "institutional_streak_direction": "sell",
-          "foreign_holding_pct_now": 12.43,
-          "foreign_holding_pct_5d_change": -0.03,
+          "institutional_streak_days": 1,
+          "institutional_streak_direction": "buy",
+          "foreign_holding_pct_now": 12.44,
+          "foreign_holding_pct_5d_change": -0.07,
           "primary_signal": null,
           "max_strength": 0,
           "rating": "평균"
@@ -2743,12 +2743,12 @@
         "name": "한화오션",
         "sector": "조선",
         "market": "KOSPI",
-        "current_price": 52200.0,
+        "current_price": 52300.0,
         "irr_full": {
           "gordon_pct": null,
-          "earnings_yield_pct": 10.92,
+          "earnings_yield_pct": 10.9,
           "roic_retention_pct": 10.0,
-          "primary_irr_pct": 10.46,
+          "primary_irr_pct": 10.45,
           "implied_growth_pct": 10.0,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -2762,7 +2762,7 @@
           "beta_used": 1.077,
           "beta_source": "yfinance (1.08)"
         },
-        "margin_of_safety_pct": -1.5,
+        "margin_of_safety_pct": -1.51,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -2786,12 +2786,12 @@
         "name": "삼성중공업",
         "sector": "조선",
         "market": "KOSPI",
-        "current_price": 16140.0,
+        "current_price": 16120.0,
         "irr_full": {
           "gordon_pct": null,
-          "earnings_yield_pct": 10.6,
+          "earnings_yield_pct": 10.61,
           "roic_retention_pct": 10.0,
-          "primary_irr_pct": 10.3,
+          "primary_irr_pct": 10.31,
           "implied_growth_pct": 10.0,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -2805,7 +2805,7 @@
           "beta_used": 1.084,
           "beta_source": "yfinance (1.08)"
         },
-        "margin_of_safety_pct": -1.7,
+        "margin_of_safety_pct": -1.69,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -2829,10 +2829,10 @@
         "name": "이마트",
         "sector": "유통",
         "market": "KOSPI",
-        "current_price": 70000.0,
+        "current_price": 70600.0,
         "irr_full": {
           "gordon_pct": 4.84,
-          "earnings_yield_pct": 7.54,
+          "earnings_yield_pct": 7.47,
           "roic_retention_pct": 2.99,
           "primary_irr_pct": 4.84,
           "implied_growth_pct": 1.2,
@@ -2860,15 +2860,15 @@
           "debt_to_equity_pct": 68.2
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -41308,
-          "institutional_5d_net_shares": -40181,
-          "foreign_streak_days": 2,
-          "foreign_streak_direction": "sell",
-          "institutional_streak_days": 1,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": 2548,
+          "institutional_5d_net_shares": -3187,
+          "foreign_streak_days": 1,
+          "foreign_streak_direction": "buy",
+          "institutional_streak_days": 2,
           "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 22.56,
-          "foreign_holding_pct_5d_change": -0.37,
+          "foreign_holding_pct_now": 22.64,
+          "foreign_holding_pct_5d_change": -0.27,
           "primary_signal": null,
           "max_strength": 0,
           "rating": "평균"
@@ -2886,13 +2886,13 @@
         "name": "엔씨소프트",
         "sector": "게임",
         "market": "KOSPI",
-        "current_price": 180300.0,
+        "current_price": 182900.0,
         "irr_full": {
-          "gordon_pct": 8.94,
-          "earnings_yield_pct": 11.94,
-          "roic_retention_pct": 8.94,
-          "primary_irr_pct": 8.94,
-          "implied_growth_pct": 8.29,
+          "gordon_pct": 8.93,
+          "earnings_yield_pct": 11.77,
+          "roic_retention_pct": 8.93,
+          "primary_irr_pct": 8.93,
+          "implied_growth_pct": 8.28,
           "growth_source": "지속가능성장률 (ROE×retention)",
           "method": "median of available methods"
         },
@@ -2905,7 +2905,7 @@
           "beta_used": 0.98,
           "beta_source": "yfinance (0.98)"
         },
-        "margin_of_safety_pct": -2.44,
+        "margin_of_safety_pct": -2.45,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -2917,15 +2917,15 @@
           "debt_to_equity_pct": 6.4
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -40297,
-          "institutional_5d_net_shares": -2162,
-          "foreign_streak_days": 3,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -7690,
+          "institutional_5d_net_shares": -29008,
+          "foreign_streak_days": 4,
           "foreign_streak_direction": "buy",
-          "institutional_streak_days": 1,
+          "institutional_streak_days": 2,
           "institutional_streak_direction": "sell",
-          "foreign_holding_pct_now": 39.59,
-          "foreign_holding_pct_5d_change": -0.03,
+          "foreign_holding_pct_now": 39.64,
+          "foreign_holding_pct_5d_change": -0.02,
           "primary_signal": null,
           "max_strength": 0,
           "rating": "평균"
@@ -2943,12 +2943,12 @@
         "name": "호텔신라",
         "sector": "관광",
         "market": "KOSPI",
-        "current_price": 35550.0,
+        "current_price": 35900.0,
         "irr_full": {
           "gordon_pct": null,
-          "earnings_yield_pct": 9.76,
+          "earnings_yield_pct": 9.66,
           "roic_retention_pct": 4.34,
-          "primary_irr_pct": 7.05,
+          "primary_irr_pct": 7.0,
           "implied_growth_pct": -5.0,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -2962,7 +2962,7 @@
           "beta_used": 0.817,
           "beta_source": "yfinance (0.82)"
         },
-        "margin_of_safety_pct": -2.85,
+        "margin_of_safety_pct": -2.9,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -2983,8 +2983,8 @@
       "emoji": "🏢",
       "data": {
         "name": "관광",
-        "mean_irr_pct": 7.05,
-        "median_irr_pct": 7.05,
+        "mean_irr_pct": 7.0,
+        "median_irr_pct": 7.0,
         "count": 1
       }
     },
@@ -2999,10 +2999,10 @@
         "name": "CJ대한통운",
         "sector": "물류",
         "market": "KOSPI",
-        "current_price": 67700.0,
+        "current_price": 68200.0,
         "irr_full": {
           "gordon_pct": -3.87,
-          "earnings_yield_pct": 16.42,
+          "earnings_yield_pct": 16.3,
           "roic_retention_pct": 5.75,
           "primary_irr_pct": 5.75,
           "implied_growth_pct": -5.0,
@@ -3030,18 +3030,18 @@
           "debt_to_equity_pct": 98.6
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -61546,
-          "institutional_5d_net_shares": -40992,
-          "foreign_streak_days": 5,
-          "foreign_streak_direction": "sell",
-          "institutional_streak_days": 5,
-          "institutional_streak_direction": "sell",
-          "foreign_holding_pct_now": 16.31,
-          "foreign_holding_pct_5d_change": -0.45,
-          "primary_signal": "외인+기관 5일 동시 매도",
-          "max_strength": 5,
-          "rating": "강력 신호"
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -35855,
+          "institutional_5d_net_shares": -37414,
+          "foreign_streak_days": 1,
+          "foreign_streak_direction": "buy",
+          "institutional_streak_days": 1,
+          "institutional_streak_direction": "buy",
+          "foreign_holding_pct_now": 16.37,
+          "foreign_holding_pct_5d_change": -0.44,
+          "primary_signal": null,
+          "max_strength": 0,
+          "rating": "평균"
         }
       }
     },
@@ -3069,12 +3069,12 @@
         "name": "유한양행",
         "sector": "제약",
         "market": "KOSPI",
-        "current_price": 75700.0,
+        "current_price": 75200.0,
         "irr_full": {
           "gordon_pct": -4.2,
-          "earnings_yield_pct": 3.76,
-          "roic_retention_pct": 8.15,
-          "primary_irr_pct": 3.76,
+          "earnings_yield_pct": 3.78,
+          "roic_retention_pct": 8.16,
+          "primary_irr_pct": 3.78,
           "implied_growth_pct": -5.0,
           "growth_source": "min(매출, 이익) 성장률",
           "method": "median of available methods"
@@ -3088,7 +3088,7 @@
           "beta_used": 0.372,
           "beta_source": "yfinance (0.37)"
         },
-        "margin_of_safety_pct": -3.47,
+        "margin_of_safety_pct": -3.45,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -3100,15 +3100,15 @@
           "debt_to_equity_pct": 13.7
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -183020,
-          "institutional_5d_net_shares": -90275,
-          "foreign_streak_days": 2,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -24202,
+          "institutional_5d_net_shares": -93572,
+          "foreign_streak_days": 3,
           "foreign_streak_direction": "buy",
-          "institutional_streak_days": 5,
+          "institutional_streak_days": 6,
           "institutional_streak_direction": "sell",
-          "foreign_holding_pct_now": 20.71,
-          "foreign_holding_pct_5d_change": -0.47,
+          "foreign_holding_pct_now": 20.96,
+          "foreign_holding_pct_5d_change": -0.05,
           "primary_signal": null,
           "max_strength": 0,
           "rating": "평균"
@@ -3123,86 +3123,9 @@
       "emoji": "🏢",
       "data": {
         "name": "제약",
-        "mean_irr_pct": 4.2,
-        "median_irr_pct": 4.2,
+        "mean_irr_pct": 4.21,
+        "median_irr_pct": 4.21,
         "count": 2
-      }
-    },
-    {
-      "id": "stock:012450",
-      "label": "한화에어로스페이스",
-      "type": "Stock",
-      "color": "#22d3ee",
-      "emoji": "📈",
-      "data": {
-        "ticker": "012450",
-        "name": "한화에어로스페이스",
-        "sector": "방산",
-        "market": "KOSPI",
-        "current_price": 726000.0,
-        "irr_full": {
-          "gordon_pct": -3.93,
-          "earnings_yield_pct": 7.14,
-          "roic_retention_pct": 11.07,
-          "primary_irr_pct": 7.14,
-          "implied_growth_pct": -5.0,
-          "growth_source": "매출 성장률",
-          "method": "median of available methods"
-        },
-        "required_return": {
-          "required_return_pct": 10.8,
-          "base_capm_pct": 9.3,
-          "korea_discount_pct": 1.5,
-          "debt_penalty_pct": 0.0,
-          "sector_penalty_pct": 0.0,
-          "beta_used": 0.966,
-          "beta_source": "yfinance (0.97)"
-        },
-        "margin_of_safety_pct": -3.66,
-        "rating": "고평가",
-        "rating_color": "red",
-        "is_strong_buy": false,
-        "snapshot": {
-          "per": null,
-          "pbr": null,
-          "roe_pct": 14.99,
-          "dividend_yield_pct": 1.07,
-          "debt_to_equity_pct": 88.2
-        },
-        "dcf": {
-          "fair_price": 221291.0,
-          "upside_pct": -69.6,
-          "wacc_pct": 7.84,
-          "growth_rate_pct": 30.0,
-          "signal": "⚪ 방법 간 불일치"
-        },
-        "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": 23982,
-          "institutional_5d_net_shares": -34679,
-          "foreign_streak_days": 4,
-          "foreign_streak_direction": "buy",
-          "institutional_streak_days": 1,
-          "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 45.09,
-          "foreign_holding_pct_5d_change": 0.17,
-          "primary_signal": "외인 매수 vs 기관 매도",
-          "max_strength": 3,
-          "rating": "관찰"
-        }
-      }
-    },
-    {
-      "id": "sector:방산",
-      "label": "방산",
-      "type": "Sector",
-      "color": "#a78bfa",
-      "emoji": "🏢",
-      "data": {
-        "name": "방산",
-        "mean_irr_pct": 7.6,
-        "median_irr_pct": 7.14,
-        "count": 3
       }
     },
     {
@@ -3216,10 +3139,10 @@
         "name": "미래에셋증권",
         "sector": "증권",
         "market": "KOSPI",
-        "current_price": 25575.0,
+        "current_price": 25350.0,
         "irr_full": {
           "gordon_pct": -0.31,
-          "earnings_yield_pct": 12.67,
+          "earnings_yield_pct": 12.78,
           "roic_retention_pct": 11.29,
           "primary_irr_pct": 11.29,
           "implied_growth_pct": -1.6,
@@ -3259,10 +3182,10 @@
         "name": "한미약품",
         "sector": "제약",
         "market": "KOSPI",
-        "current_price": 446500.0,
+        "current_price": 445000.0,
         "irr_full": {
           "gordon_pct": 4.64,
-          "earnings_yield_pct": 3.4,
+          "earnings_yield_pct": 3.41,
           "roic_retention_pct": 10.44,
           "primary_irr_pct": 4.64,
           "implied_growth_pct": 4.2,
@@ -3291,24 +3214,24 @@
         },
         "dcf": {
           "fair_price": 208301.0,
-          "upside_pct": -53.4,
+          "upside_pct": -53.2,
           "wacc_pct": 6.7,
           "growth_rate_pct": 5.14,
           "signal": "⚪ 방법 간 불일치"
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": 7843,
-          "institutional_5d_net_shares": -47094,
-          "foreign_streak_days": 3,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": 15596,
+          "institutional_5d_net_shares": -36184,
+          "foreign_streak_days": 4,
           "foreign_streak_direction": "buy",
-          "institutional_streak_days": 3,
+          "institutional_streak_days": 4,
           "institutional_streak_direction": "sell",
-          "foreign_holding_pct_now": 10.82,
-          "foreign_holding_pct_5d_change": 0.24,
-          "primary_signal": null,
-          "max_strength": 0,
-          "rating": "평균"
+          "foreign_holding_pct_now": 10.86,
+          "foreign_holding_pct_5d_change": 0.06,
+          "primary_signal": "외인 매수 vs 기관 매도",
+          "max_strength": 3,
+          "rating": "관찰"
         }
       }
     },
@@ -3320,9 +3243,86 @@
       "emoji": "🏢",
       "data": {
         "name": "IT/플랫폼",
-        "mean_irr_pct": 7.08,
-        "median_irr_pct": 7.08,
+        "mean_irr_pct": 7.11,
+        "median_irr_pct": 7.11,
         "count": 2
+      }
+    },
+    {
+      "id": "stock:012450",
+      "label": "한화에어로스페이스",
+      "type": "Stock",
+      "color": "#22d3ee",
+      "emoji": "📈",
+      "data": {
+        "ticker": "012450",
+        "name": "한화에어로스페이스",
+        "sector": "방산",
+        "market": "KOSPI",
+        "current_price": 743000.0,
+        "irr_full": {
+          "gordon_pct": -3.93,
+          "earnings_yield_pct": 6.98,
+          "roic_retention_pct": 11.07,
+          "primary_irr_pct": 6.98,
+          "implied_growth_pct": -5.0,
+          "growth_source": "매출 성장률",
+          "method": "median of available methods"
+        },
+        "required_return": {
+          "required_return_pct": 10.8,
+          "base_capm_pct": 9.3,
+          "korea_discount_pct": 1.5,
+          "debt_penalty_pct": 0.0,
+          "sector_penalty_pct": 0.0,
+          "beta_used": 0.966,
+          "beta_source": "yfinance (0.97)"
+        },
+        "margin_of_safety_pct": -3.82,
+        "rating": "고평가",
+        "rating_color": "red",
+        "is_strong_buy": false,
+        "snapshot": {
+          "per": null,
+          "pbr": null,
+          "roe_pct": 14.99,
+          "dividend_yield_pct": 1.07,
+          "debt_to_equity_pct": 88.2
+        },
+        "dcf": {
+          "fair_price": 221291.0,
+          "upside_pct": -70.3,
+          "wacc_pct": 7.84,
+          "growth_rate_pct": 30.0,
+          "signal": "⚪ 방법 간 불일치"
+        },
+        "investor_flow": {
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": 44560,
+          "institutional_5d_net_shares": -32120,
+          "foreign_streak_days": 5,
+          "foreign_streak_direction": "buy",
+          "institutional_streak_days": 2,
+          "institutional_streak_direction": "buy",
+          "foreign_holding_pct_now": 45.11,
+          "foreign_holding_pct_5d_change": 0.16,
+          "primary_signal": "외인 5일 연속 매수",
+          "max_strength": 4,
+          "rating": "주의 신호"
+        }
+      }
+    },
+    {
+      "id": "sector:방산",
+      "label": "방산",
+      "type": "Sector",
+      "color": "#a78bfa",
+      "emoji": "🏢",
+      "data": {
+        "name": "방산",
+        "mean_irr_pct": 7.55,
+        "median_irr_pct": 6.98,
+        "count": 3
       }
     },
     {
@@ -3336,10 +3336,10 @@
         "name": "현대로템",
         "sector": "방산",
         "market": "KOSPI",
-        "current_price": 71700.0,
+        "current_price": 72400.0,
         "irr_full": {
           "gordon_pct": -4.12,
-          "earnings_yield_pct": 11.35,
+          "earnings_yield_pct": 11.24,
           "roic_retention_pct": 10.88,
           "primary_irr_pct": 10.88,
           "implied_growth_pct": -5.0,
@@ -3368,21 +3368,21 @@
         },
         "dcf": {
           "fair_price": 131050.0,
-          "upside_pct": 82.3,
+          "upside_pct": 80.5,
           "wacc_pct": 10.09,
           "growth_rate_pct": 22.67,
           "signal": "🟢 강한 매수 시그널"
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -150352,
-          "institutional_5d_net_shares": 18028,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -230082,
+          "institutional_5d_net_shares": 130248,
           "foreign_streak_days": 1,
-          "foreign_streak_direction": "buy",
-          "institutional_streak_days": 1,
+          "foreign_streak_direction": "sell",
+          "institutional_streak_days": 2,
           "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 38.61,
-          "foreign_holding_pct_5d_change": -0.33,
+          "foreign_holding_pct_now": 38.48,
+          "foreign_holding_pct_5d_change": -0.44,
           "primary_signal": "외인 매도 vs 기관 매수",
           "max_strength": 3,
           "rating": "관찰"
@@ -3400,12 +3400,12 @@
         "name": "아모레퍼시픽",
         "sector": "화장품",
         "market": "KOSPI",
-        "current_price": 135700.0,
+        "current_price": 136300.0,
         "irr_full": {
           "gordon_pct": -4.11,
-          "earnings_yield_pct": 5.21,
-          "roic_retention_pct": 5.2,
-          "primary_irr_pct": 5.2,
+          "earnings_yield_pct": 5.19,
+          "roic_retention_pct": 5.19,
+          "primary_irr_pct": 5.19,
           "implied_growth_pct": -5.0,
           "growth_source": "min(매출, 이익) 성장률",
           "method": "median of available methods"
@@ -3419,7 +3419,7 @@
           "beta_used": 0.887,
           "beta_source": "yfinance (0.89)"
         },
-        "margin_of_safety_pct": -5.12,
+        "margin_of_safety_pct": -5.13,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -3431,18 +3431,18 @@
           "debt_to_equity_pct": 4.7
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": 44301,
-          "institutional_5d_net_shares": -99254,
-          "foreign_streak_days": 4,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": 87302,
+          "institutional_5d_net_shares": -117201,
+          "foreign_streak_days": 5,
           "foreign_streak_direction": "buy",
-          "institutional_streak_days": 4,
-          "institutional_streak_direction": "sell",
-          "foreign_holding_pct_now": 26.11,
-          "foreign_holding_pct_5d_change": 0.1,
-          "primary_signal": "외인 매수 vs 기관 매도",
-          "max_strength": 3,
-          "rating": "관찰"
+          "institutional_streak_days": 1,
+          "institutional_streak_direction": "buy",
+          "foreign_holding_pct_now": 26.19,
+          "foreign_holding_pct_5d_change": 0.09,
+          "primary_signal": "외인 5일 연속 매수",
+          "max_strength": 4,
+          "rating": "주의 신호"
         }
       }
     },
@@ -3460,6 +3460,63 @@
       }
     },
     {
+      "id": "stock:012330",
+      "label": "현대모비스",
+      "type": "Stock",
+      "color": "#22d3ee",
+      "emoji": "📈",
+      "data": {
+        "ticker": "012330",
+        "name": "현대모비스",
+        "sector": "자동차",
+        "market": "KOSPI",
+        "current_price": 443500.0,
+        "irr_full": {
+          "gordon_pct": 6.3,
+          "earnings_yield_pct": 10.85,
+          "roic_retention_pct": 7.43,
+          "primary_irr_pct": 7.43,
+          "implied_growth_pct": 4.6,
+          "growth_source": "매출 성장률",
+          "method": "median of available methods"
+        },
+        "required_return": {
+          "required_return_pct": 12.89,
+          "base_capm_pct": 11.39,
+          "korea_discount_pct": 1.5,
+          "debt_penalty_pct": 0.0,
+          "sector_penalty_pct": 0.0,
+          "beta_used": 1.315,
+          "beta_source": "yfinance (1.31)"
+        },
+        "margin_of_safety_pct": -5.46,
+        "rating": "고평가",
+        "rating_color": "red",
+        "is_strong_buy": false,
+        "snapshot": {
+          "per": null,
+          "pbr": null,
+          "roe_pct": 6.79,
+          "dividend_yield_pct": 1.7,
+          "debt_to_equity_pct": 4.9
+        },
+        "investor_flow": {
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -195960,
+          "institutional_5d_net_shares": 591476,
+          "foreign_streak_days": 1,
+          "foreign_streak_direction": "buy",
+          "institutional_streak_days": 10,
+          "institutional_streak_direction": "buy",
+          "foreign_holding_pct_now": 36.27,
+          "foreign_holding_pct_5d_change": -0.36,
+          "primary_signal": "외인 매도 vs 기관 매수",
+          "max_strength": 3,
+          "rating": "관찰"
+        }
+      }
+    },
+    {
       "id": "stock:204320",
       "label": "HL만도",
       "type": "Stock",
@@ -3470,12 +3527,12 @@
         "name": "HL만도",
         "sector": "자동차부품",
         "market": "KOSPI",
-        "current_price": 45100.0,
+        "current_price": 44850.0,
         "irr_full": {
           "gordon_pct": 1.86,
-          "earnings_yield_pct": 9.93,
-          "roic_retention_pct": 4.78,
-          "primary_irr_pct": 4.78,
+          "earnings_yield_pct": 9.99,
+          "roic_retention_pct": 4.79,
+          "primary_irr_pct": 4.79,
           "implied_growth_pct": -0.0,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -3489,7 +3546,7 @@
           "beta_used": 0.875,
           "beta_source": "yfinance (0.88)"
         },
-        "margin_of_safety_pct": -5.47,
+        "margin_of_safety_pct": -5.46,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -3510,66 +3567,9 @@
       "emoji": "🏢",
       "data": {
         "name": "자동차부품",
-        "mean_irr_pct": 4.78,
-        "median_irr_pct": 4.78,
+        "mean_irr_pct": 4.79,
+        "median_irr_pct": 4.79,
         "count": 1
-      }
-    },
-    {
-      "id": "stock:012330",
-      "label": "현대모비스",
-      "type": "Stock",
-      "color": "#22d3ee",
-      "emoji": "📈",
-      "data": {
-        "ticker": "012330",
-        "name": "현대모비스",
-        "sector": "자동차",
-        "market": "KOSPI",
-        "current_price": 451000.0,
-        "irr_full": {
-          "gordon_pct": 6.3,
-          "earnings_yield_pct": 10.67,
-          "roic_retention_pct": 7.41,
-          "primary_irr_pct": 7.41,
-          "implied_growth_pct": 4.6,
-          "growth_source": "매출 성장률",
-          "method": "median of available methods"
-        },
-        "required_return": {
-          "required_return_pct": 12.89,
-          "base_capm_pct": 11.39,
-          "korea_discount_pct": 1.5,
-          "debt_penalty_pct": 0.0,
-          "sector_penalty_pct": 0.0,
-          "beta_used": 1.315,
-          "beta_source": "yfinance (1.31)"
-        },
-        "margin_of_safety_pct": -5.48,
-        "rating": "고평가",
-        "rating_color": "red",
-        "is_strong_buy": false,
-        "snapshot": {
-          "per": null,
-          "pbr": null,
-          "roe_pct": 6.79,
-          "dividend_yield_pct": 1.7,
-          "debt_to_equity_pct": 4.9
-        },
-        "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -312936,
-          "institutional_5d_net_shares": 614340,
-          "foreign_streak_days": 2,
-          "foreign_streak_direction": "sell",
-          "institutional_streak_days": 9,
-          "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 36.21,
-          "foreign_holding_pct_5d_change": -0.42,
-          "primary_signal": "외인 매도 vs 기관 매수",
-          "max_strength": 3,
-          "rating": "관찰"
-        }
       }
     },
     {
@@ -3583,12 +3583,12 @@
         "name": "POSCO홀딩스",
         "sector": "철강",
         "market": "KOSPI",
-        "current_price": 274500.0,
+        "current_price": 277500.0,
         "irr_full": {
           "gordon_pct": 12.93,
-          "earnings_yield_pct": 9.9,
-          "roic_retention_pct": 4.46,
-          "primary_irr_pct": 9.9,
+          "earnings_yield_pct": 9.79,
+          "roic_retention_pct": 4.45,
+          "primary_irr_pct": 9.79,
           "implied_growth_pct": 10.0,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -3602,7 +3602,7 @@
           "beta_used": 1.655,
           "beta_source": "yfinance (1.66)"
         },
-        "margin_of_safety_pct": -5.53,
+        "margin_of_safety_pct": -5.64,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -3621,16 +3621,16 @@
           "signal": "⚪ DCF 부적합"
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -195661,
-          "institutional_5d_net_shares": -50949,
-          "foreign_streak_days": 10,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -121071,
+          "institutional_5d_net_shares": -107615,
+          "foreign_streak_days": 11,
           "foreign_streak_direction": "sell",
-          "institutional_streak_days": 1,
+          "institutional_streak_days": 2,
           "institutional_streak_direction": "sell",
-          "foreign_holding_pct_now": 30.97,
-          "foreign_holding_pct_5d_change": -0.6,
-          "primary_signal": "외인 10일 연속 매도",
+          "foreign_holding_pct_now": 30.96,
+          "foreign_holding_pct_5d_change": -0.54,
+          "primary_signal": "외인 11일 연속 매도",
           "max_strength": 4,
           "rating": "주의 신호"
         }
@@ -3644,8 +3644,8 @@
       "emoji": "🏢",
       "data": {
         "name": "철강",
-        "mean_irr_pct": 9.9,
-        "median_irr_pct": 9.9,
+        "mean_irr_pct": 9.79,
+        "median_irr_pct": 9.79,
         "count": 1
       }
     },
@@ -3660,12 +3660,12 @@
         "name": "카카오",
         "sector": "IT/플랫폼",
         "market": "KOSPI",
-        "current_price": 30650.0,
+        "current_price": 30500.0,
         "irr_full": {
           "gordon_pct": 6.55,
-          "earnings_yield_pct": 5.85,
+          "earnings_yield_pct": 5.88,
           "roic_retention_pct": 3.83,
-          "primary_irr_pct": 5.85,
+          "primary_irr_pct": 5.88,
           "implied_growth_pct": 6.3,
           "growth_source": "min(매출, 이익) 성장률",
           "method": "median of available methods"
@@ -3679,7 +3679,7 @@
           "beta_used": 1.088,
           "beta_source": "yfinance (1.09)"
         },
-        "margin_of_safety_pct": -5.68,
+        "margin_of_safety_pct": -5.65,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -3691,18 +3691,18 @@
           "debt_to_equity_pct": 20.9
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -1505237,
-          "institutional_5d_net_shares": 275617,
-          "foreign_streak_days": 2,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -761155,
+          "institutional_5d_net_shares": -59944,
+          "foreign_streak_days": 3,
           "foreign_streak_direction": "buy",
-          "institutional_streak_days": 2,
+          "institutional_streak_days": 3,
           "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 28.4,
-          "foreign_holding_pct_5d_change": -0.26,
-          "primary_signal": "외인 매도 vs 기관 매수",
-          "max_strength": 3,
-          "rating": "관찰"
+          "foreign_holding_pct_now": 28.44,
+          "foreign_holding_pct_5d_change": -0.23,
+          "primary_signal": null,
+          "max_strength": 0,
+          "rating": "평균"
         }
       }
     },
@@ -3717,12 +3717,12 @@
         "name": "LG화학",
         "sector": "화학",
         "market": "KOSPI",
-        "current_price": 266500.0,
+        "current_price": 263500.0,
         "irr_full": {
           "gordon_pct": 10.75,
-          "earnings_yield_pct": 7.67,
+          "earnings_yield_pct": 7.75,
           "roic_retention_pct": -4.25,
-          "primary_irr_pct": 7.67,
+          "primary_irr_pct": 7.75,
           "implied_growth_pct": 10.0,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -3736,7 +3736,7 @@
           "beta_used": 1.435,
           "beta_source": "yfinance (1.44)"
         },
-        "margin_of_safety_pct": -5.94,
+        "margin_of_safety_pct": -5.86,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -3748,15 +3748,15 @@
           "debt_to_equity_pct": 81.6
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -124224,
-          "institutional_5d_net_shares": 205690,
-          "foreign_streak_days": 1,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -44569,
+          "institutional_5d_net_shares": 143807,
+          "foreign_streak_days": 2,
           "foreign_streak_direction": "sell",
-          "institutional_streak_days": 10,
+          "institutional_streak_days": 11,
           "institutional_streak_direction": "buy",
           "foreign_holding_pct_now": 36.01,
-          "foreign_holding_pct_5d_change": -0.36,
+          "foreign_holding_pct_5d_change": -0.34,
           "primary_signal": "외인 매도 vs 기관 매수",
           "max_strength": 3,
           "rating": "관찰"
@@ -3771,8 +3771,8 @@
       "emoji": "🏢",
       "data": {
         "name": "화학",
-        "mean_irr_pct": 7.67,
-        "median_irr_pct": 7.67,
+        "mean_irr_pct": 7.75,
+        "median_irr_pct": 7.75,
         "count": 1
       }
     },
@@ -3787,7 +3787,7 @@
         "name": "LIG넥스원",
         "sector": "방산",
         "market": "KOSPI",
-        "current_price": 441000.0,
+        "current_price": 438000.0,
         "irr_full": {
           "gordon_pct": 2.84,
           "earnings_yield_pct": 4.79,
@@ -3819,21 +3819,21 @@
         },
         "dcf": {
           "fair_price": 361394.0,
-          "upside_pct": -18.2,
+          "upside_pct": -17.5,
           "wacc_pct": 7.88,
           "growth_rate_pct": 24.71,
           "signal": "⚪ 방법 간 불일치"
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": 78334,
-          "institutional_5d_net_shares": 1260,
-          "foreign_streak_days": 4,
-          "foreign_streak_direction": "buy",
-          "institutional_streak_days": 1,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": 77138,
+          "institutional_5d_net_shares": 33599,
+          "foreign_streak_days": 1,
+          "foreign_streak_direction": "sell",
+          "institutional_streak_days": 2,
           "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 28.56,
-          "foreign_holding_pct_5d_change": 0.28,
+          "foreign_holding_pct_now": 28.55,
+          "foreign_holding_pct_5d_change": 0.29,
           "primary_signal": null,
           "max_strength": 0,
           "rating": "평균"
@@ -3851,12 +3851,12 @@
         "name": "현대차",
         "sector": "자동차",
         "market": "KOSPI",
-        "current_price": 312750.0,
+        "current_price": 308000.0,
         "irr_full": {
           "gordon_pct": 0.36,
-          "earnings_yield_pct": 12.76,
-          "roic_retention_pct": 8.53,
-          "primary_irr_pct": 8.53,
+          "earnings_yield_pct": 12.96,
+          "roic_retention_pct": 8.56,
+          "primary_irr_pct": 8.56,
           "implied_growth_pct": -3.4,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -3870,7 +3870,7 @@
           "beta_used": 1.76,
           "beta_source": "yfinance (1.76)"
         },
-        "margin_of_safety_pct": -7.03,
+        "margin_of_safety_pct": -7.0,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -3889,15 +3889,15 @@
           "signal": "⚪ DCF 부적합"
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": 343677,
-          "institutional_5d_net_shares": 164700,
-          "foreign_streak_days": 4,
-          "foreign_streak_direction": "buy",
-          "institutional_streak_days": 2,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": 244264,
+          "institutional_5d_net_shares": 276904,
+          "foreign_streak_days": 1,
+          "foreign_streak_direction": "sell",
+          "institutional_streak_days": 3,
           "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 23.8,
-          "foreign_holding_pct_5d_change": -0.04,
+          "foreign_holding_pct_now": 23.76,
+          "foreign_holding_pct_5d_change": -0.09,
           "primary_signal": null,
           "max_strength": 0,
           "rating": "평균"
@@ -3915,12 +3915,12 @@
         "name": "SK이노베이션",
         "sector": "에너지",
         "market": "KOSPI",
-        "current_price": 92300.0,
+        "current_price": 92700.0,
         "irr_full": {
           "gordon_pct": null,
-          "earnings_yield_pct": 14.35,
+          "earnings_yield_pct": 14.29,
           "roic_retention_pct": -0.41,
-          "primary_irr_pct": 6.97,
+          "primary_irr_pct": 6.94,
           "implied_growth_pct": 10.0,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -3934,7 +3934,7 @@
           "beta_used": 1.421,
           "beta_source": "yfinance (1.42)"
         },
-        "margin_of_safety_pct": -7.06,
+        "margin_of_safety_pct": -7.09,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -3946,14 +3946,14 @@
           "debt_to_equity_pct": 97.5
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -336150,
-          "institutional_5d_net_shares": -127610,
-          "foreign_streak_days": 1,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -112605,
+          "institutional_5d_net_shares": -146816,
+          "foreign_streak_days": 2,
           "foreign_streak_direction": "sell",
           "institutional_streak_days": 1,
-          "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 16.63,
+          "institutional_streak_direction": "sell",
+          "foreign_holding_pct_now": 16.64,
           "foreign_holding_pct_5d_change": -0.31,
           "primary_signal": null,
           "max_strength": 0,
@@ -3972,12 +3972,12 @@
         "name": "LG전자",
         "sector": "전자",
         "market": "KOSPI",
-        "current_price": 168100.0,
+        "current_price": 166500.0,
         "irr_full": {
           "gordon_pct": 9.8,
-          "earnings_yield_pct": 9.6,
-          "roic_retention_pct": 6.58,
-          "primary_irr_pct": 9.6,
+          "earnings_yield_pct": 9.7,
+          "roic_retention_pct": 6.59,
+          "primary_irr_pct": 9.7,
           "implied_growth_pct": 8.9,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -3991,7 +3991,7 @@
           "beta_used": 2.138,
           "beta_source": "yfinance (2.14)"
         },
-        "margin_of_safety_pct": -8.23,
+        "margin_of_safety_pct": -8.13,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -4003,15 +4003,15 @@
           "debt_to_equity_pct": 44.3
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -348660,
-          "institutional_5d_net_shares": 726314,
-          "foreign_streak_days": 2,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -220280,
+          "institutional_5d_net_shares": 662814,
+          "foreign_streak_days": 3,
           "foreign_streak_direction": "sell",
-          "institutional_streak_days": 6,
+          "institutional_streak_days": 7,
           "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 29.32,
-          "foreign_holding_pct_5d_change": 0.2,
+          "foreign_holding_pct_now": 29.3,
+          "foreign_holding_pct_5d_change": 0.18,
           "primary_signal": "외인 매도 vs 기관 매수",
           "max_strength": 3,
           "rating": "관찰"
@@ -4026,8 +4026,8 @@
       "emoji": "🏢",
       "data": {
         "name": "전자",
-        "mean_irr_pct": 9.6,
-        "median_irr_pct": 9.6,
+        "mean_irr_pct": 9.7,
+        "median_irr_pct": 9.7,
         "count": 1
       }
     },
@@ -4042,11 +4042,11 @@
         "name": "LG생활건강",
         "sector": "화장품",
         "market": "KOSPI",
-        "current_price": 232000.0,
+        "current_price": 237000.0,
         "irr_full": {
           "gordon_pct": 0.82,
-          "earnings_yield_pct": 6.58,
-          "roic_retention_pct": -0.05,
+          "earnings_yield_pct": 6.44,
+          "roic_retention_pct": -0.04,
           "primary_irr_pct": 0.82,
           "implied_growth_pct": -0.2,
           "growth_source": "매출 성장률",
@@ -4073,15 +4073,15 @@
           "debt_to_equity_pct": 2.6
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -4039,
-          "institutional_5d_net_shares": -31405,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": 8913,
+          "institutional_5d_net_shares": -55738,
           "foreign_streak_days": 1,
-          "foreign_streak_direction": "sell",
-          "institutional_streak_days": 4,
+          "foreign_streak_direction": "buy",
+          "institutional_streak_days": 5,
           "institutional_streak_direction": "sell",
-          "foreign_holding_pct_now": 32.15,
-          "foreign_holding_pct_5d_change": -0.06,
+          "foreign_holding_pct_now": 32.22,
+          "foreign_holding_pct_5d_change": -0.05,
           "primary_signal": null,
           "max_strength": 0,
           "rating": "평균"
@@ -4099,12 +4099,12 @@
         "name": "삼성에스디에스",
         "sector": "IT",
         "market": "KOSPI",
-        "current_price": 292000.0,
+        "current_price": 291500.0,
         "irr_full": {
           "gordon_pct": -3.83,
-          "earnings_yield_pct": 3.89,
-          "roic_retention_pct": 5.59,
-          "primary_irr_pct": 3.89,
+          "earnings_yield_pct": 3.9,
+          "roic_retention_pct": 5.6,
+          "primary_irr_pct": 3.9,
           "implied_growth_pct": -5.0,
           "growth_source": "min(매출, 이익) 성장률",
           "method": "median of available methods"
@@ -4118,7 +4118,7 @@
           "beta_used": 1.253,
           "beta_source": "yfinance (1.25)"
         },
-        "margin_of_safety_pct": -8.63,
+        "margin_of_safety_pct": -8.62,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -4130,18 +4130,18 @@
           "debt_to_equity_pct": 17.7
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -24751,
-          "institutional_5d_net_shares": 232265,
-          "foreign_streak_days": 1,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": 94414,
+          "institutional_5d_net_shares": 110234,
+          "foreign_streak_days": 2,
           "foreign_streak_direction": "buy",
-          "institutional_streak_days": 5,
+          "institutional_streak_days": 6,
           "institutional_streak_direction": "buy",
           "foreign_holding_pct_now": 18.69,
-          "foreign_holding_pct_5d_change": -0.53,
-          "primary_signal": "외인 매도 vs 기관 매수",
-          "max_strength": 3,
-          "rating": "관찰"
+          "foreign_holding_pct_5d_change": -0.45,
+          "primary_signal": null,
+          "max_strength": 0,
+          "rating": "평균"
         }
       }
     },
@@ -4156,10 +4156,10 @@
         "name": "DB하이텍",
         "sector": "반도체",
         "market": "KOSPI",
-        "current_price": 76200.0,
+        "current_price": 74800.0,
         "irr_full": {
           "gordon_pct": 11.03,
-          "earnings_yield_pct": 12.75,
+          "earnings_yield_pct": 12.99,
           "roic_retention_pct": 11.03,
           "primary_irr_pct": 11.03,
           "implied_growth_pct": 10.0,
@@ -4191,52 +4191,52 @@
             "benchmark_name": "Nasdaq 100 선물",
             "benchmark_ticker": "NQ=F",
             "primary": true,
-            "beta": 0.9978,
-            "alpha": 0.000781,
-            "r_squared": 0.0659,
-            "correlation": 0.2567,
-            "n_samples": 236,
+            "beta": 0.9621,
+            "alpha": 0.000504,
+            "r_squared": 0.062,
+            "correlation": 0.2491,
+            "n_samples": 237,
             "interpretation": {
               "level": "동조 보통",
               "confidence": "낮음",
               "color": "cyan"
             },
             "impact": {
-              "up_1pct": 0.998,
-              "up_3pct": 2.993,
-              "down_1pct": -0.998,
-              "down_3pct": -2.993
+              "up_1pct": 0.962,
+              "up_3pct": 2.886,
+              "down_1pct": -0.962,
+              "down_3pct": -2.886
             }
           },
           "es": {
             "benchmark_name": "S&P 500 선물",
             "benchmark_ticker": "ES=F",
             "primary": false,
-            "beta": 1.1312,
-            "alpha": 0.000968,
-            "r_squared": 0.0359,
-            "correlation": 0.1895,
-            "n_samples": 236,
+            "beta": 1.0504,
+            "alpha": 0.000691,
+            "r_squared": 0.0319,
+            "correlation": 0.1785,
+            "n_samples": 237,
             "interpretation": {
               "level": "동조 민감",
               "confidence": "낮음",
               "color": "amber"
             },
             "impact": {
-              "up_1pct": 1.131,
-              "up_3pct": 3.394,
-              "down_1pct": -1.131,
-              "down_3pct": -3.394
+              "up_1pct": 1.05,
+              "up_3pct": 3.151,
+              "down_1pct": -1.05,
+              "down_3pct": -3.151
             }
           },
           "sox": {
             "benchmark_name": "PHLX 반도체 지수",
             "benchmark_ticker": "^SOX",
             "primary": true,
-            "beta": 0.5445,
-            "alpha": 0.000101,
-            "r_squared": 0.0986,
-            "correlation": 0.3139,
+            "beta": 0.5459,
+            "alpha": 9e-06,
+            "r_squared": 0.0989,
+            "correlation": 0.3145,
             "n_samples": 236,
             "interpretation": {
               "level": "동조 보통",
@@ -4244,20 +4244,20 @@
               "color": "cyan"
             },
             "impact": {
-              "up_1pct": 0.544,
-              "up_3pct": 1.633,
-              "down_1pct": -0.544,
-              "down_3pct": -1.633
+              "up_1pct": 0.546,
+              "up_3pct": 1.638,
+              "down_1pct": -0.546,
+              "down_3pct": -1.638
             }
           },
           "spx": {
             "benchmark_name": "S&P 500",
             "benchmark_ticker": "^GSPC",
             "primary": false,
-            "beta": 1.192,
-            "alpha": 0.000858,
-            "r_squared": 0.0408,
-            "correlation": 0.2021,
+            "beta": 1.1828,
+            "alpha": 0.000734,
+            "r_squared": 0.0402,
+            "correlation": 0.2004,
             "n_samples": 236,
             "interpretation": {
               "level": "동조 민감",
@@ -4265,20 +4265,20 @@
               "color": "amber"
             },
             "impact": {
-              "up_1pct": 1.192,
-              "up_3pct": 3.576,
-              "down_1pct": -1.192,
-              "down_3pct": -3.576
+              "up_1pct": 1.183,
+              "up_3pct": 3.548,
+              "down_1pct": -1.183,
+              "down_3pct": -3.548
             }
           },
           "ixic": {
             "benchmark_name": "Nasdaq",
             "benchmark_ticker": "^IXIC",
             "primary": false,
-            "beta": 1.0345,
-            "alpha": 0.000743,
-            "r_squared": 0.0602,
-            "correlation": 0.2454,
+            "beta": 1.032,
+            "alpha": 0.000629,
+            "r_squared": 0.0598,
+            "correlation": 0.2446,
             "n_samples": 236,
             "interpretation": {
               "level": "동조 민감",
@@ -4286,45 +4286,45 @@
               "color": "amber"
             },
             "impact": {
-              "up_1pct": 1.034,
-              "up_3pct": 3.103,
-              "down_1pct": -1.034,
-              "down_3pct": -3.103
+              "up_1pct": 1.032,
+              "up_3pct": 3.096,
+              "down_1pct": -1.032,
+              "down_3pct": -3.096
             }
           }
         },
         "semi_v2": {
-          "alpha": 1.4e-05,
+          "alpha": 6.3e-05,
           "betas": {
-            "nq": -0.2599,
-            "sox": 0.1166,
-            "ust10y": 0.0405,
-            "usdkrw": 0.7211,
-            "kospi": 1.1227
+            "nq": -0.2563,
+            "sox": 0.1154,
+            "ust10y": 0.0404,
+            "usdkrw": 0.7239,
+            "kospi": 1.1226
           },
           "t_stats": {
-            "nq": -0.56,
+            "nq": -0.55,
             "sox": 0.55,
-            "ust10y": 0.61,
+            "ust10y": 0.6,
             "usdkrw": 1.49,
-            "kospi": 12.07
+            "kospi": 12.04
           },
           "r_squared": 0.4566,
           "adj_r_squared": 0.4448,
-          "n_samples": 236,
+          "n_samples": 235,
           "n_predictors": 5
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -30776,
-          "institutional_5d_net_shares": 19104,
-          "foreign_streak_days": 3,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": 64617,
+          "institutional_5d_net_shares": -14948,
+          "foreign_streak_days": 4,
           "foreign_streak_direction": "buy",
           "institutional_streak_days": 1,
-          "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 25.7,
-          "foreign_holding_pct_5d_change": -0.48,
-          "primary_signal": "외인 매도 vs 기관 매수",
+          "institutional_streak_direction": "sell",
+          "foreign_holding_pct_now": 25.84,
+          "foreign_holding_pct_5d_change": -0.28,
+          "primary_signal": "외인 매수 vs 기관 매도",
           "max_strength": 3,
           "rating": "관찰"
         }
@@ -4354,12 +4354,12 @@
         "name": "현대건설",
         "sector": "건설",
         "market": "KOSPI",
-        "current_price": 84700.0,
+        "current_price": 89300.0,
         "irr_full": {
           "gordon_pct": -3.94,
-          "earnings_yield_pct": 6.83,
-          "roic_retention_pct": 5.74,
-          "primary_irr_pct": 5.74,
+          "earnings_yield_pct": 6.48,
+          "roic_retention_pct": 5.69,
+          "primary_irr_pct": 5.69,
           "implied_growth_pct": -5.0,
           "growth_source": "min(매출, 이익) 성장률",
           "method": "median of available methods"
@@ -4373,7 +4373,7 @@
           "beta_used": 1.541,
           "beta_source": "yfinance (1.54)"
         },
-        "margin_of_safety_pct": -9.01,
+        "margin_of_safety_pct": -9.06,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -4385,18 +4385,18 @@
           "debt_to_equity_pct": 43.0
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -49454,
-          "institutional_5d_net_shares": 187180,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": 23264,
+          "institutional_5d_net_shares": 208304,
           "foreign_streak_days": 1,
-          "foreign_streak_direction": "sell",
-          "institutional_streak_days": 3,
+          "foreign_streak_direction": "buy",
+          "institutional_streak_days": 4,
           "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 26.57,
-          "foreign_holding_pct_5d_change": -0.05,
-          "primary_signal": "외인 매도 vs 기관 매수",
-          "max_strength": 3,
-          "rating": "관찰"
+          "foreign_holding_pct_now": 26.62,
+          "foreign_holding_pct_5d_change": 0.08,
+          "primary_signal": null,
+          "max_strength": 0,
+          "rating": "평균"
         }
       }
     },
@@ -4408,8 +4408,8 @@
       "emoji": "🏢",
       "data": {
         "name": "건설",
-        "mean_irr_pct": 4.42,
-        "median_irr_pct": 4.42,
+        "mean_irr_pct": 4.33,
+        "median_irr_pct": 4.33,
         "count": 2
       }
     },
@@ -4424,12 +4424,12 @@
         "name": "한올바이오파마",
         "sector": "바이오",
         "market": "KOSPI",
-        "current_price": 56900.0,
+        "current_price": 58000.0,
         "irr_full": {
           "gordon_pct": null,
-          "earnings_yield_pct": 0.47,
+          "earnings_yield_pct": 0.46,
           "roic_retention_pct": -5.0,
-          "primary_irr_pct": -2.26,
+          "primary_irr_pct": -2.27,
           "implied_growth_pct": -2.2,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -4443,7 +4443,7 @@
           "beta_used": 0.843,
           "beta_source": "yfinance (0.84)"
         },
-        "margin_of_safety_pct": -12.82,
+        "margin_of_safety_pct": -12.83,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -4467,12 +4467,12 @@
         "name": "LG에너지솔루션",
         "sector": "배터리",
         "market": "KOSPI",
-        "current_price": 350500.0,
+        "current_price": 346500.0,
         "irr_full": {
           "gordon_pct": null,
-          "earnings_yield_pct": 1.95,
+          "earnings_yield_pct": 1.97,
           "roic_retention_pct": -5.0,
-          "primary_irr_pct": -1.53,
+          "primary_irr_pct": -1.51,
           "implied_growth_pct": -5.0,
           "growth_source": "지속가능성장률 (ROE×retention)",
           "method": "median of available methods"
@@ -4486,7 +4486,7 @@
           "beta_used": 0.992,
           "beta_source": "yfinance (0.99)"
         },
-        "margin_of_safety_pct": -12.98,
+        "margin_of_safety_pct": -12.96,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -4502,42 +4502,42 @@
             "benchmark_name": "Nasdaq 100 선물",
             "benchmark_ticker": "NQ=F",
             "primary": true,
-            "beta": 0.3979,
-            "alpha": 2.9e-05,
-            "r_squared": 0.0245,
-            "correlation": 0.1566,
-            "n_samples": 236,
+            "beta": 0.3898,
+            "alpha": -3.4e-05,
+            "r_squared": 0.0239,
+            "correlation": 0.1545,
+            "n_samples": 237,
             "interpretation": {
               "level": "동조 둔감",
               "confidence": "낮음",
               "color": "green"
             },
             "impact": {
-              "up_1pct": 0.398,
-              "up_3pct": 1.194,
-              "down_1pct": -0.398,
-              "down_3pct": -1.194
+              "up_1pct": 0.39,
+              "up_3pct": 1.169,
+              "down_1pct": -0.39,
+              "down_3pct": -1.169
             }
           },
           "es": {
             "benchmark_name": "S&P 500 선물",
             "benchmark_ticker": "ES=F",
             "primary": false,
-            "beta": 0.7635,
-            "alpha": 2.1e-05,
-            "r_squared": 0.0383,
-            "correlation": 0.1956,
-            "n_samples": 236,
+            "beta": 0.7353,
+            "alpha": -7.5e-05,
+            "r_squared": 0.0366,
+            "correlation": 0.1913,
+            "n_samples": 237,
             "interpretation": {
               "level": "동조 보통",
               "confidence": "낮음",
               "color": "cyan"
             },
             "impact": {
-              "up_1pct": 0.763,
-              "up_3pct": 2.29,
-              "down_1pct": -0.763,
-              "down_3pct": -2.29
+              "up_1pct": 0.735,
+              "up_3pct": 2.206,
+              "down_1pct": -0.735,
+              "down_3pct": -2.206
             }
           },
           "sox": {
@@ -4545,7 +4545,7 @@
             "benchmark_ticker": "^SOX",
             "primary": true,
             "beta": 0.1453,
-            "alpha": -8.9e-05,
+            "alpha": -0.000127,
             "r_squared": 0.0164,
             "correlation": 0.1281,
             "n_samples": 236,
@@ -4565,10 +4565,10 @@
             "benchmark_name": "S&P 500",
             "benchmark_ticker": "^GSPC",
             "primary": false,
-            "beta": 0.8504,
-            "alpha": -6.9e-05,
-            "r_squared": 0.0486,
-            "correlation": 0.2205,
+            "beta": 0.8475,
+            "alpha": -0.00012,
+            "r_squared": 0.0483,
+            "correlation": 0.2198,
             "n_samples": 236,
             "interpretation": {
               "level": "동조 보통",
@@ -4576,20 +4576,20 @@
               "color": "cyan"
             },
             "impact": {
-              "up_1pct": 0.85,
-              "up_3pct": 2.551,
-              "down_1pct": -0.85,
-              "down_3pct": -2.551
+              "up_1pct": 0.848,
+              "up_3pct": 2.542,
+              "down_1pct": -0.848,
+              "down_3pct": -2.542
             }
           },
           "ixic": {
             "benchmark_name": "Nasdaq",
             "benchmark_ticker": "^IXIC",
             "primary": false,
-            "beta": 0.5824,
-            "alpha": -7.2e-05,
-            "r_squared": 0.0446,
-            "correlation": 0.2113,
+            "beta": 0.5814,
+            "alpha": -0.000116,
+            "r_squared": 0.0445,
+            "correlation": 0.2109,
             "n_samples": 236,
             "interpretation": {
               "level": "동조 보통",
@@ -4597,32 +4597,32 @@
               "color": "cyan"
             },
             "impact": {
-              "up_1pct": 0.582,
-              "up_3pct": 1.747,
-              "down_1pct": -0.582,
-              "down_3pct": -1.747
+              "up_1pct": 0.581,
+              "up_3pct": 1.744,
+              "down_1pct": -0.581,
+              "down_3pct": -1.744
             }
           }
         },
         "semi_v2": {
-          "alpha": -0.000326,
+          "alpha": -0.000368,
           "betas": {
-            "nq": 0.3628,
-            "sox": -0.3001,
-            "ust10y": -0.0079,
-            "usdkrw": -1.3509,
+            "nq": 0.3597,
+            "sox": -0.2991,
+            "ust10y": -0.0078,
+            "usdkrw": -1.3533,
             "kospi": 0.4541
           },
           "t_stats": {
-            "nq": 1.03,
-            "sox": -1.88,
-            "ust10y": -0.16,
-            "usdkrw": -3.69,
-            "kospi": 6.44
+            "nq": 1.02,
+            "sox": -1.87,
+            "ust10y": -0.15,
+            "usdkrw": -3.68,
+            "kospi": 6.43
           },
-          "r_squared": 0.2704,
-          "adj_r_squared": 0.2545,
-          "n_samples": 236,
+          "r_squared": 0.2705,
+          "adj_r_squared": 0.2546,
+          "n_samples": 235,
           "n_predictors": 5
         },
         "dcf": {
@@ -4633,18 +4633,18 @@
           "signal": "⚪ DCF 부적합"
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -158864,
-          "institutional_5d_net_shares": 234492,
-          "foreign_streak_days": 6,
-          "foreign_streak_direction": "sell",
-          "institutional_streak_days": 6,
-          "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 5.43,
-          "foreign_holding_pct_5d_change": -0.09,
-          "primary_signal": "외인 6일 연속 매도",
-          "max_strength": 4,
-          "rating": "주의 신호"
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -127866,
+          "institutional_5d_net_shares": 199948,
+          "foreign_streak_days": 1,
+          "foreign_streak_direction": "buy",
+          "institutional_streak_days": 1,
+          "institutional_streak_direction": "sell",
+          "foreign_holding_pct_now": 5.45,
+          "foreign_holding_pct_5d_change": -0.06,
+          "primary_signal": "외인 매도 vs 기관 매수",
+          "max_strength": 3,
+          "rating": "관찰"
         }
       }
     },
@@ -4659,10 +4659,10 @@
         "name": "에코프로비엠",
         "sector": "배터리소재",
         "market": "KOSDAQ",
-        "current_price": 97000.0,
+        "current_price": 95200.0,
         "irr_full": {
           "gordon_pct": null,
-          "earnings_yield_pct": 0.34,
+          "earnings_yield_pct": 0.35,
           "roic_retention_pct": 1.13,
           "primary_irr_pct": 0.74,
           "implied_growth_pct": -5.0,
@@ -4715,12 +4715,12 @@
         "name": "두산에너빌리티",
         "sector": "IT/원전",
         "market": "KOSPI",
-        "current_price": 51950.0,
+        "current_price": 55600.0,
         "irr_full": {
           "gordon_pct": null,
-          "earnings_yield_pct": 1.79,
+          "earnings_yield_pct": 1.66,
           "roic_retention_pct": 3.03,
-          "primary_irr_pct": 2.41,
+          "primary_irr_pct": 2.34,
           "implied_growth_pct": 10.0,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -4734,7 +4734,7 @@
           "beta_used": 1.864,
           "beta_source": "yfinance (1.86)"
         },
-        "margin_of_safety_pct": -13.77,
+        "margin_of_safety_pct": -13.84,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -4746,15 +4746,15 @@
           "debt_to_equity_pct": 64.8
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -356084,
-          "institutional_5d_net_shares": 1204952,
-          "foreign_streak_days": 1,
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -30401,
+          "institutional_5d_net_shares": 1006210,
+          "foreign_streak_days": 2,
           "foreign_streak_direction": "sell",
-          "institutional_streak_days": 6,
+          "institutional_streak_days": 7,
           "institutional_streak_direction": "buy",
-          "foreign_holding_pct_now": 21.85,
-          "foreign_holding_pct_5d_change": -0.23,
+          "foreign_holding_pct_now": 21.81,
+          "foreign_holding_pct_5d_change": -0.24,
           "primary_signal": "외인 매도 vs 기관 매수",
           "max_strength": 3,
           "rating": "관찰"
@@ -4769,8 +4769,8 @@
       "emoji": "🏢",
       "data": {
         "name": "IT/원전",
-        "mean_irr_pct": 2.41,
-        "median_irr_pct": 2.41,
+        "mean_irr_pct": 2.34,
+        "median_irr_pct": 2.34,
         "count": 1
       }
     },
@@ -4785,12 +4785,12 @@
         "name": "대우건설",
         "sector": "건설",
         "market": "KOSPI",
-        "current_price": 11390.0,
+        "current_price": 11670.0,
         "irr_full": {
           "gordon_pct": null,
-          "earnings_yield_pct": 11.2,
+          "earnings_yield_pct": 10.93,
           "roic_retention_pct": -5.0,
-          "primary_irr_pct": 3.1,
+          "primary_irr_pct": 2.96,
           "implied_growth_pct": -5.0,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -4804,7 +4804,7 @@
           "beta_used": 1.909,
           "beta_source": "yfinance (1.91)"
         },
-        "margin_of_safety_pct": -13.85,
+        "margin_of_safety_pct": -13.99,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -4828,10 +4828,10 @@
         "name": "하이브",
         "sector": "엔터",
         "market": "KOSPI",
-        "current_price": 175300.0,
+        "current_price": 177600.0,
         "irr_full": {
           "gordon_pct": -4.72,
-          "earnings_yield_pct": 4.9,
+          "earnings_yield_pct": 4.83,
           "roic_retention_pct": -4.72,
           "primary_irr_pct": -4.72,
           "implied_growth_pct": -5.0,
@@ -4859,18 +4859,18 @@
           "debt_to_equity_pct": 27.4
         },
         "investor_flow": {
-          "trading_date": "2026-12-21",
-          "foreign_5d_net_shares": -185458,
-          "institutional_5d_net_shares": 49517,
-          "foreign_streak_days": 8,
-          "foreign_streak_direction": "sell",
-          "institutional_streak_days": 3,
-          "institutional_streak_direction": "sell",
-          "foreign_holding_pct_now": 17.76,
-          "foreign_holding_pct_5d_change": -0.73,
-          "primary_signal": "외인 8일 연속 매도",
-          "max_strength": 4,
-          "rating": "주의 신호"
+          "trading_date": "2026-12-22",
+          "foreign_5d_net_shares": -107477,
+          "institutional_5d_net_shares": 25280,
+          "foreign_streak_days": 1,
+          "foreign_streak_direction": "buy",
+          "institutional_streak_days": 1,
+          "institutional_streak_direction": "buy",
+          "foreign_holding_pct_now": 17.81,
+          "foreign_holding_pct_5d_change": -0.69,
+          "primary_signal": "외인 매도 vs 기관 매수",
+          "max_strength": 3,
+          "rating": "관찰"
         }
       }
     },
@@ -5340,10 +5340,10 @@
         "fred_id": "BAMLH0A0HYM2",
         "category": "credit_spread",
         "subcategory": "high_yield",
-        "latest_value": 3.65,
+        "latest_value": 3.57,
         "unit": "%p",
         "change_30d": 0.23,
-        "percentile_1y": 94.8,
+        "percentile_1y": 92.9,
         "signals_count": 0,
         "max_strength": 0,
         "fred_url": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2"
@@ -5361,8 +5361,8 @@
         "subcategory": "investment_grade",
         "latest_value": 0.47,
         "unit": "%p",
-        "change_30d": -0.01,
-        "percentile_1y": 88.9,
+        "change_30d": 0.01,
+        "percentile_1y": 88.5,
         "signals_count": 0,
         "max_strength": 0,
         "fred_url": "https://fred.stlouisfed.org/series/BAMLC0A1CAAA"
@@ -5378,12 +5378,12 @@
         "fred_id": "BAMLC0A4CBBB",
         "category": "credit_spread",
         "subcategory": "investment_grade",
-        "latest_value": 1.22,
+        "latest_value": 1.21,
         "unit": "%p",
-        "change_30d": 0.06,
-        "percentile_1y": 95.6,
-        "signals_count": 1,
-        "max_strength": 3,
+        "change_30d": 0.08,
+        "percentile_1y": 94.0,
+        "signals_count": 0,
+        "max_strength": 0,
         "fred_url": "https://fred.stlouisfed.org/series/BAMLC0A4CBBB"
       }
     },
@@ -5397,10 +5397,10 @@
         "fred_id": "BAMLC0A0CM",
         "category": "credit_spread",
         "subcategory": "investment_grade",
-        "latest_value": 0.97,
+        "latest_value": 0.96,
         "unit": "%p",
-        "change_30d": 0.04,
-        "percentile_1y": 94.8,
+        "change_30d": 0.05,
+        "percentile_1y": 93.7,
         "signals_count": 0,
         "max_strength": 0,
         "fred_url": "https://fred.stlouisfed.org/series/BAMLC0A0CM"
@@ -5416,10 +5416,10 @@
         "fred_id": "DGS10",
         "category": "yield",
         "subcategory": null,
-        "latest_value": 4.98,
+        "latest_value": 5.02,
         "unit": "%",
-        "change_30d": 0.08,
-        "percentile_1y": 82.9,
+        "change_30d": 0.18,
+        "percentile_1y": 87.7,
         "signals_count": 0,
         "max_strength": 0,
         "fred_url": "https://fred.stlouisfed.org/series/DGS10"
@@ -5435,12 +5435,12 @@
         "fred_id": "DGS2",
         "category": "yield",
         "subcategory": null,
-        "latest_value": 4.81,
+        "latest_value": 4.86,
         "unit": "%",
-        "change_30d": 0.23,
-        "percentile_1y": 92.5,
-        "signals_count": 0,
-        "max_strength": 0,
+        "change_30d": 0.4,
+        "percentile_1y": 96.4,
+        "signals_count": 1,
+        "max_strength": 3,
         "fred_url": "https://fred.stlouisfed.org/series/DGS2"
       }
     },
@@ -5454,10 +5454,10 @@
         "fred_id": "T10Y2Y",
         "category": "yield_curve",
         "subcategory": null,
-        "latest_value": 0.16,
+        "latest_value": 0.17,
         "unit": "%p",
-        "change_30d": -0.22,
-        "percentile_1y": 1.6,
+        "change_30d": -0.18,
+        "percentile_1y": 2.0,
         "signals_count": 1,
         "max_strength": 3,
         "fred_url": "https://fred.stlouisfed.org/series/T10Y2Y"
@@ -5483,10 +5483,10 @@
       "color": "#f87171",
       "emoji": "🌐",
       "data": {
-        "score": 0,
+        "score": 6,
         "level": "약한 신호",
         "severity": "green",
-        "btc_current": 44835.0
+        "btc_current": 45282.88
       }
     }
   ],
@@ -5583,15 +5583,15 @@
       "data": {}
     },
     {
-      "from": "stock:024110",
-      "to": "sector:금융",
+      "from": "stock:023530",
+      "to": "sector:유통",
       "type": "IN_SECTOR",
       "weight": 1.0,
       "data": {}
     },
     {
-      "from": "stock:023530",
-      "to": "sector:유통",
+      "from": "stock:024110",
+      "to": "sector:금융",
       "type": "IN_SECTOR",
       "weight": 1.0,
       "data": {}
@@ -5681,15 +5681,15 @@
       "data": {}
     },
     {
-      "from": "stock:017670",
-      "to": "sector:통신",
+      "from": "stock:010950",
+      "to": "sector:에너지",
       "type": "IN_SECTOR",
       "weight": 1.0,
       "data": {}
     },
     {
-      "from": "stock:010950",
-      "to": "sector:에너지",
+      "from": "stock:017670",
+      "to": "sector:통신",
       "type": "IN_SECTOR",
       "weight": 1.0,
       "data": {}
@@ -5751,13 +5751,6 @@
       "data": {}
     },
     {
-      "from": "stock:012450",
-      "to": "sector:방산",
-      "type": "IN_SECTOR",
-      "weight": 1.0,
-      "data": {}
-    },
-    {
       "from": "stock:006800",
       "to": "sector:증권",
       "type": "IN_SECTOR",
@@ -5779,6 +5772,13 @@
       "data": {}
     },
     {
+      "from": "stock:012450",
+      "to": "sector:방산",
+      "type": "IN_SECTOR",
+      "weight": 1.0,
+      "data": {}
+    },
+    {
       "from": "stock:064350",
       "to": "sector:방산",
       "type": "IN_SECTOR",
@@ -5793,15 +5793,15 @@
       "data": {}
     },
     {
-      "from": "stock:204320",
-      "to": "sector:자동차부품",
+      "from": "stock:012330",
+      "to": "sector:자동차",
       "type": "IN_SECTOR",
       "weight": 1.0,
       "data": {}
     },
     {
-      "from": "stock:012330",
-      "to": "sector:자동차",
+      "from": "stock:204320",
+      "to": "sector:자동차부품",
       "type": "IN_SECTOR",
       "weight": 1.0,
       "data": {}
@@ -5929,10 +5929,10 @@
       "from": "stock:005930",
       "to": "index:NQ=F",
       "type": "CORRELATES_WITH",
-      "weight": 1.1642,
+      "weight": 1.1274,
       "data": {
-        "beta": 1.1642,
-        "r_squared": 0.1255,
+        "beta": 1.1274,
+        "r_squared": 0.1192,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -5940,10 +5940,10 @@
       "from": "stock:005930",
       "to": "index:ES=F",
       "type": "CORRELATES_WITH",
-      "weight": 1.51,
+      "weight": 1.4209,
       "data": {
-        "beta": 1.51,
-        "r_squared": 0.0895,
+        "beta": 1.4209,
+        "r_squared": 0.0816,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -5951,10 +5951,10 @@
       "from": "stock:005930",
       "to": "index:^SOX",
       "type": "CORRELATES_WITH",
-      "weight": 0.6059,
+      "weight": 0.6071,
       "data": {
-        "beta": 0.6059,
-        "r_squared": 0.1708,
+        "beta": 0.6071,
+        "r_squared": 0.171,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -5962,10 +5962,10 @@
       "from": "stock:005930",
       "to": "index:^GSPC",
       "type": "CORRELATES_WITH",
-      "weight": 1.5894,
+      "weight": 1.5793,
       "data": {
-        "beta": 1.5894,
-        "r_squared": 0.1016,
+        "beta": 1.5793,
+        "r_squared": 0.1002,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -5973,10 +5973,10 @@
       "from": "stock:005930",
       "to": "index:^IXIC",
       "type": "CORRELATES_WITH",
-      "weight": 1.2679,
+      "weight": 1.2649,
       "data": {
-        "beta": 1.2679,
-        "r_squared": 0.1266,
+        "beta": 1.2649,
+        "r_squared": 0.1257,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -5984,10 +5984,10 @@
       "from": "stock:000660",
       "to": "index:NQ=F",
       "type": "CORRELATES_WITH",
-      "weight": 1.4369,
+      "weight": 1.3876,
       "data": {
-        "beta": 1.4369,
-        "r_squared": 0.1363,
+        "beta": 1.3876,
+        "r_squared": 0.1285,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -5995,10 +5995,10 @@
       "from": "stock:000660",
       "to": "index:ES=F",
       "type": "CORRELATES_WITH",
-      "weight": 1.7523,
+      "weight": 1.6369,
       "data": {
-        "beta": 1.7523,
-        "r_squared": 0.0859,
+        "beta": 1.6369,
+        "r_squared": 0.077,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6006,10 +6006,10 @@
       "from": "stock:000660",
       "to": "index:^SOX",
       "type": "CORRELATES_WITH",
-      "weight": 0.7679,
+      "weight": 0.7695,
       "data": {
-        "beta": 0.7679,
-        "r_squared": 0.1954,
+        "beta": 0.7695,
+        "r_squared": 0.1955,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6017,10 +6017,10 @@
       "from": "stock:000660",
       "to": "index:^GSPC",
       "type": "CORRELATES_WITH",
-      "weight": 1.8338,
+      "weight": 1.8175,
       "data": {
-        "beta": 1.8338,
-        "r_squared": 0.0964,
+        "beta": 1.8175,
+        "r_squared": 0.0944,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6028,10 +6028,10 @@
       "from": "stock:000660",
       "to": "index:^IXIC",
       "type": "CORRELATES_WITH",
-      "weight": 1.5216,
+      "weight": 1.516,
       "data": {
-        "beta": 1.5216,
-        "r_squared": 0.1299,
+        "beta": 1.516,
+        "r_squared": 0.1285,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6039,10 +6039,10 @@
       "from": "stock:042700",
       "to": "index:NQ=F",
       "type": "CORRELATES_WITH",
-      "weight": 1.3915,
+      "weight": 1.3365,
       "data": {
-        "beta": 1.3915,
-        "r_squared": 0.0988,
+        "beta": 1.3365,
+        "r_squared": 0.0921,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6050,10 +6050,10 @@
       "from": "stock:042700",
       "to": "index:ES=F",
       "type": "CORRELATES_WITH",
-      "weight": 1.6802,
+      "weight": 1.5531,
       "data": {
-        "beta": 1.6802,
-        "r_squared": 0.0611,
+        "beta": 1.5531,
+        "r_squared": 0.0536,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6061,10 +6061,10 @@
       "from": "stock:042700",
       "to": "index:^SOX",
       "type": "CORRELATES_WITH",
-      "weight": 0.7188,
+      "weight": 0.7211,
       "data": {
-        "beta": 0.7188,
-        "r_squared": 0.1324,
+        "beta": 0.7211,
+        "r_squared": 0.1327,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6072,10 +6072,10 @@
       "from": "stock:042700",
       "to": "index:^GSPC",
       "type": "CORRELATES_WITH",
-      "weight": 1.7576,
+      "weight": 1.7426,
       "data": {
-        "beta": 1.7576,
-        "r_squared": 0.0684,
+        "beta": 1.7426,
+        "r_squared": 0.0671,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6083,10 +6083,10 @@
       "from": "stock:042700",
       "to": "index:^IXIC",
       "type": "CORRELATES_WITH",
-      "weight": 1.4652,
+      "weight": 1.461,
       "data": {
-        "beta": 1.4652,
-        "r_squared": 0.0931,
+        "beta": 1.461,
+        "r_squared": 0.0922,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6094,10 +6094,10 @@
       "from": "stock:000990",
       "to": "index:NQ=F",
       "type": "CORRELATES_WITH",
-      "weight": 0.9978,
+      "weight": 0.9621,
       "data": {
-        "beta": 0.9978,
-        "r_squared": 0.0659,
+        "beta": 0.9621,
+        "r_squared": 0.062,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6105,10 +6105,10 @@
       "from": "stock:000990",
       "to": "index:ES=F",
       "type": "CORRELATES_WITH",
-      "weight": 1.1312,
+      "weight": 1.0504,
       "data": {
-        "beta": 1.1312,
-        "r_squared": 0.0359,
+        "beta": 1.0504,
+        "r_squared": 0.0319,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6116,109 +6116,109 @@
       "from": "stock:000990",
       "to": "index:^SOX",
       "type": "CORRELATES_WITH",
-      "weight": 0.5445,
+      "weight": 0.5459,
       "data": {
-        "beta": 0.5445,
-        "r_squared": 0.0986,
-        "method": "단변량 OLS (v1, T-1 lag)"
-      }
-    },
-    {
-      "from": "stock:000990",
-      "to": "index:^GSPC",
-      "type": "CORRELATES_WITH",
-      "weight": 1.192,
-      "data": {
-        "beta": 1.192,
-        "r_squared": 0.0408,
-        "method": "단변량 OLS (v1, T-1 lag)"
-      }
-    },
-    {
-      "from": "stock:000990",
-      "to": "index:^IXIC",
-      "type": "CORRELATES_WITH",
-      "weight": 1.0345,
-      "data": {
-        "beta": 1.0345,
-        "r_squared": 0.0602,
-        "method": "단변량 OLS (v1, T-1 lag)"
-      }
-    },
-    {
-      "from": "stock:373220",
-      "to": "index:ES=F",
-      "type": "CORRELATES_WITH",
-      "weight": 0.7635,
-      "data": {
-        "beta": 0.7635,
-        "r_squared": 0.0383,
-        "method": "단변량 OLS (v1, T-1 lag)"
-      }
-    },
-    {
-      "from": "stock:373220",
-      "to": "index:^GSPC",
-      "type": "CORRELATES_WITH",
-      "weight": 0.8504,
-      "data": {
-        "beta": 0.8504,
-        "r_squared": 0.0486,
-        "method": "단변량 OLS (v1, T-1 lag)"
-      }
-    },
-    {
-      "from": "stock:373220",
-      "to": "index:^IXIC",
-      "type": "CORRELATES_WITH",
-      "weight": 0.5824,
-      "data": {
-        "beta": 0.5824,
-        "r_squared": 0.0446,
-        "method": "단변량 OLS (v1, T-1 lag)"
-      }
-    },
-    {
-      "from": "stock:006400",
-      "to": "index:NQ=F",
-      "type": "CORRELATES_WITH",
-      "weight": 0.9664,
-      "data": {
-        "beta": 0.9664,
-        "r_squared": 0.0835,
-        "method": "단변량 OLS (v1, T-1 lag)"
-      }
-    },
-    {
-      "from": "stock:006400",
-      "to": "index:ES=F",
-      "type": "CORRELATES_WITH",
-      "weight": 1.5157,
-      "data": {
-        "beta": 1.5157,
-        "r_squared": 0.0871,
-        "method": "단변량 OLS (v1, T-1 lag)"
-      }
-    },
-    {
-      "from": "stock:006400",
-      "to": "index:^GSPC",
-      "type": "CORRELATES_WITH",
-      "weight": 1.5967,
-      "data": {
-        "beta": 1.5967,
+        "beta": 0.5459,
         "r_squared": 0.0989,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
     {
+      "from": "stock:000990",
+      "to": "index:^GSPC",
+      "type": "CORRELATES_WITH",
+      "weight": 1.1828,
+      "data": {
+        "beta": 1.1828,
+        "r_squared": 0.0402,
+        "method": "단변량 OLS (v1, T-1 lag)"
+      }
+    },
+    {
+      "from": "stock:000990",
+      "to": "index:^IXIC",
+      "type": "CORRELATES_WITH",
+      "weight": 1.032,
+      "data": {
+        "beta": 1.032,
+        "r_squared": 0.0598,
+        "method": "단변량 OLS (v1, T-1 lag)"
+      }
+    },
+    {
+      "from": "stock:373220",
+      "to": "index:ES=F",
+      "type": "CORRELATES_WITH",
+      "weight": 0.7353,
+      "data": {
+        "beta": 0.7353,
+        "r_squared": 0.0366,
+        "method": "단변량 OLS (v1, T-1 lag)"
+      }
+    },
+    {
+      "from": "stock:373220",
+      "to": "index:^GSPC",
+      "type": "CORRELATES_WITH",
+      "weight": 0.8475,
+      "data": {
+        "beta": 0.8475,
+        "r_squared": 0.0483,
+        "method": "단변량 OLS (v1, T-1 lag)"
+      }
+    },
+    {
+      "from": "stock:373220",
+      "to": "index:^IXIC",
+      "type": "CORRELATES_WITH",
+      "weight": 0.5814,
+      "data": {
+        "beta": 0.5814,
+        "r_squared": 0.0445,
+        "method": "단변량 OLS (v1, T-1 lag)"
+      }
+    },
+    {
+      "from": "stock:006400",
+      "to": "index:NQ=F",
+      "type": "CORRELATES_WITH",
+      "weight": 0.9195,
+      "data": {
+        "beta": 0.9195,
+        "r_squared": 0.0762,
+        "method": "단변량 OLS (v1, T-1 lag)"
+      }
+    },
+    {
+      "from": "stock:006400",
+      "to": "index:ES=F",
+      "type": "CORRELATES_WITH",
+      "weight": 1.3978,
+      "data": {
+        "beta": 1.3978,
+        "r_squared": 0.0759,
+        "method": "단변량 OLS (v1, T-1 lag)"
+      }
+    },
+    {
+      "from": "stock:006400",
+      "to": "index:^GSPC",
+      "type": "CORRELATES_WITH",
+      "weight": 1.5791,
+      "data": {
+        "beta": 1.5791,
+        "r_squared": 0.0962,
+        "method": "단변량 OLS (v1, T-1 lag)"
+      }
+    },
+    {
       "from": "stock:006400",
       "to": "index:^IXIC",
       "type": "CORRELATES_WITH",
-      "weight": 1.1538,
+      "weight": 1.1477,
       "data": {
-        "beta": 1.1538,
-        "r_squared": 0.1012,
+        "beta": 1.1477,
+        "r_squared": 0.0994,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6236,9 +6236,9 @@
       "from": "stock:000660",
       "to": "index:^KS11",
       "type": "CORRELATES_WITH",
-      "weight": 1.5171,
+      "weight": 1.5172,
       "data": {
-        "beta_kospi": 1.5171,
+        "beta_kospi": 1.5172,
         "method": "다변량 OLS v2"
       }
     },
@@ -6246,9 +6246,9 @@
       "from": "stock:000660",
       "to": "currency:KRW",
       "type": "SENSITIVE_TO",
-      "weight": 0.3765,
+      "weight": 0.3744,
       "data": {
-        "beta_usdkrw": 0.3765,
+        "beta_usdkrw": 0.3744,
         "method": "다변량 OLS v2"
       }
     },
@@ -6256,9 +6256,9 @@
       "from": "stock:042700",
       "to": "index:^KS11",
       "type": "CORRELATES_WITH",
-      "weight": 1.2566,
+      "weight": 1.2565,
       "data": {
-        "beta_kospi": 1.2566,
+        "beta_kospi": 1.2565,
         "method": "다변량 OLS v2"
       }
     },
@@ -6266,9 +6266,9 @@
       "from": "stock:042700",
       "to": "currency:KRW",
       "type": "SENSITIVE_TO",
-      "weight": 0.3514,
+      "weight": 0.347,
       "data": {
-        "beta_usdkrw": -0.3514,
+        "beta_usdkrw": -0.347,
         "method": "다변량 OLS v2"
       }
     },
@@ -6276,9 +6276,9 @@
       "from": "stock:000990",
       "to": "index:^KS11",
       "type": "CORRELATES_WITH",
-      "weight": 1.1227,
+      "weight": 1.1226,
       "data": {
-        "beta_kospi": 1.1227,
+        "beta_kospi": 1.1226,
         "method": "다변량 OLS v2"
       }
     },
@@ -6286,9 +6286,9 @@
       "from": "stock:000990",
       "to": "currency:KRW",
       "type": "SENSITIVE_TO",
-      "weight": 0.7211,
+      "weight": 0.7239,
       "data": {
-        "beta_usdkrw": 0.7211,
+        "beta_usdkrw": 0.7239,
         "method": "다변량 OLS v2"
       }
     },
@@ -6306,9 +6306,9 @@
       "from": "stock:373220",
       "to": "currency:KRW",
       "type": "SENSITIVE_TO",
-      "weight": 1.3509,
+      "weight": 1.3533,
       "data": {
-        "beta_usdkrw": -1.3509,
+        "beta_usdkrw": -1.3533,
         "method": "다변량 OLS v2"
       }
     },
@@ -6326,9 +6326,9 @@
       "from": "stock:006400",
       "to": "currency:KRW",
       "type": "SENSITIVE_TO",
-      "weight": 1.1165,
+      "weight": 1.1171,
       "data": {
-        "beta_usdkrw": -1.1165,
+        "beta_usdkrw": -1.1171,
         "method": "다변량 OLS v2"
       }
     },
