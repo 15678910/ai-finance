@@ -1152,6 +1152,26 @@ def _send_geo_alert(prev_score, curr_score, daily_dir, date_str):
 # ====================================================================
 # 회로 차단기 알림 기능
 # ====================================================================
+def _fetch_last_two_closes(yf, ticker: str):
+    """최근 두 거래일 종가 (전일, 당일)을 반환합니다. 조회하지 못하면 None.
+
+    섹터 설정의 국내 종목은 6자리 코드뿐이라 코스피(.KS), 코스닥(.KQ) 순으로 조회합니다.
+    """
+    symbols = [ticker + ".KS", ticker + ".KQ"] if ticker.isdigit() else [ticker]
+    for symbol in symbols:
+        try:
+            hist = yf.Ticker(symbol).history(period="2d")
+            if hist is None or len(hist) < 2:
+                continue
+            prev_close = float(hist["Close"].iloc[-2])
+            curr_close = float(hist["Close"].iloc[-1])
+        except Exception:
+            continue
+        if prev_close > 0 and curr_close > 0:  # NaN도 걸러진다
+            return prev_close, curr_close
+    return None
+
+
 def _check_circuit_breakers(sectors: dict, date_str: str):
     """종목별 일일 손실률을 체크하고 임계값 초과 시 텔레그램 알림을 전송합니다.
 
@@ -1172,31 +1192,29 @@ def _check_circuit_breakers(sectors: dict, date_str: str):
         return
 
     alerts = []  # (severity, name, ticker, daily_change, sector_name)
+    missing = []  # 시세를 받지 못한 종목명
 
     for sector_key, sector_info in sectors.items():
         sector_name = sector_info["name"]
         tickers = sector_info.get("tickers", {})
 
         for ticker, ticker_name in tickers.items():
-            try:
-                hist = yf.Ticker(ticker).history(period="2d")
-                if hist is None or len(hist) < 2:
-                    continue
-                prev_close = float(hist["Close"].iloc[-2])
-                curr_close = float(hist["Close"].iloc[-1])
-                if prev_close == 0:
-                    continue
-                daily_change = (curr_close - prev_close) / prev_close * 100
-
-                if daily_change <= -5:
-                    alerts.append(("🔴 긴급", ticker_name, ticker, daily_change, sector_name))
-                elif daily_change <= -3:
-                    alerts.append(("🟠 경고", ticker_name, ticker, daily_change, sector_name))
-                elif daily_change <= -2:
-                    alerts.append(("🟡 주의", ticker_name, ticker, daily_change, sector_name))
-
-            except Exception:
+            closes = _fetch_last_two_closes(yf, ticker)
+            if closes is None:
+                missing.append(ticker_name)
                 continue
+            prev_close, curr_close = closes
+            daily_change = (curr_close - prev_close) / prev_close * 100
+
+            if daily_change <= -5:
+                alerts.append(("🔴 긴급", ticker_name, ticker, daily_change, sector_name))
+            elif daily_change <= -3:
+                alerts.append(("🟠 경고", ticker_name, ticker, daily_change, sector_name))
+            elif daily_change <= -2:
+                alerts.append(("🟡 주의", ticker_name, ticker, daily_change, sector_name))
+
+    if missing:
+        print(f"  [회로차단기] 시세 조회 실패 {len(missing)}종목: {', '.join(missing)}")
 
     if not alerts:
         print("  [회로차단기] 임계값 초과 종목 없음")
