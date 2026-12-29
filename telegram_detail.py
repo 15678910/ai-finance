@@ -84,15 +84,26 @@ def _portfolios(data, sectors):
         return []
     by_name = {s["name"].replace("/", "_"): s for s in sectors.values()}
     lines = ["[포트폴리오 추천 (과거 수익률 기반 모델 산출)]"]
-    for p in sorted(rows, key=lambda r: -(r.get("sharpe_ratio") or 0)):
-        lines.append(f"- {p['name']}: 샤프 {p.get('sharpe_ratio')}, 연 {p.get('annual_return')}, "
-                     f"최대낙폭 {p.get('max_drawdown')}")
-        weights = ((p.get("allocations") or {}).get("stable") or {}).get("weights") or {}
+    def _stable_sharpe(p):
+        value = ((p.get("allocations") or {}).get("stable") or {}).get("sharpe")
+        return value if value is not None else (p.get("sharpe_ratio") or 0)
+
+    for p in sorted(rows, key=_stable_sharpe, reverse=True):
+        stable = (p.get("allocations") or {}).get("stable") or {}
+        weights = stable.get("weights") or {}
+        equal = (f"샤프 {p.get('sharpe_ratio')}, 연 {p.get('annual_return')}, "
+                 f"최대낙폭 {p.get('max_drawdown')}")
+        if not weights:
+            lines.append(f"- {p['name']}: 동일 비중 {equal}")
+            continue
         # 가중치 키는 8자로 잘린 영문명이지만 순서는 sectors.json과 같다
         names = list(by_name.get(p["name"], {}).get("tickers", {}).values())
         labels = names if len(names) == len(weights) else list(weights)
-        if weights:
-            lines.append("  안정형: " + ", ".join(f"{n.strip()} {w}" for n, w in zip(labels, weights.values())))
+        # 추천 비중과 그 비중으로 계산한 성과를 나란히 둔다. 동일 비중 성과는 비교용이다.
+        lines.append(f"- {p['name']} 안정형: 샤프 {stable.get('sharpe', '-')}, 연 {stable.get('return', '-')}, "
+                     f"변동성 {stable.get('volatility', '-')}")
+        lines.append("  비중: " + ", ".join(f"{n.strip()} {w}" for n, w in zip(labels, weights.values())))
+        lines.append(f"  (동일 비중이면 {equal})")
     return lines
 
 

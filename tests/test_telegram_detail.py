@@ -48,3 +48,13 @@ def test_substituted_regime_is_marked():
     text = "\n".join(td.build_messages(data, SECTORS))
     assert "약한상승*" in text and "레짐 분석에 실패해" in text
     assert "레짐 분석에 실패해" not in "\n".join(td.build_messages(DATA, SECTORS))
+
+
+def test_portfolio_metrics_match_recommended_weights():
+    # 2026-12-29: 동일 비중 샤프(0.74) 옆에 안정형 비중(샤프 0.88)을 붙여 기준이 엇갈렸다
+    data = {"portfolios": {"sectors": [{"name": "IT_반도체", "sharpe_ratio": 0.74, "annual_return": "50.1%",
+            "max_drawdown": "-68.4%", "allocations": {"stable": {
+                "weights": {"a": "52%", "b": "4%", "c": "44%"}, "sharpe": 0.88, "return": "56.6%", "volatility": "60.6%"}}}]}}
+    text = "\n".join(td.build_messages(data, SECTORS))
+    assert "안정형: 샤프 0.88, 연 56.6%, 변동성 60.6%" in text
+    assert "(동일 비중이면 샤프 0.74, 연 50.1%, 최대낙폭 -68.4%)" in text
