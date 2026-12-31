@@ -37,11 +37,12 @@ _TYPES = {"object": dict, "array": list, "string": str, "boolean": bool, "number
 
 
 def find_claude_bin() -> str:
-    """CLAUDE_BIN → PATH의 claude 순으로 찾는다. .exe가 아니면 RuntimeError."""
+    """CLAUDE_BIN → PATH의 claude 순으로 찾는다. .cmd/.bat은 항상, Windows에서는 .exe가 아니면 RuntimeError."""
     cand = os.environ.get("CLAUDE_BIN") or shutil.which("claude.exe") or shutil.which("claude")
     if not cand:
         raise RuntimeError("claude 실행 파일을 찾을 수 없다 (CLAUDE_BIN 설정 필요)")
-    if not cand.lower().endswith(".exe") and os.name == "nt":
+    low = cand.lower()
+    if low.endswith((".cmd", ".bat")) or (os.name == "nt" and not low.endswith(".exe")):
         raise RuntimeError(f"claude.exe만 허용한다 (.cmd/.bat 거부): {cand}")
     return cand
 

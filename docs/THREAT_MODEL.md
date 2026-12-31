@@ -74,7 +74,7 @@
 | T-D5 | 서드파티 CDN 스크립트 변조(chart.js·vis-network·d3·topojson·versor). 버전 고정·SRI·CSP가 없어 CDN이 뚫리면 이스케이프와 무관하게 XSS | A5 | Low | High | 미적용 → 6장 DEFER | — |
 | T-D6 | 주요 인사 발언 요약(`speech_monitor.py`): RSS 기사 제목·설명의 프롬프트 주입 → `claude -p`가 거짓 카드·거짓 숫자를 만들어 텔레그램으로 발송 | A1, A6 | Med | Med | 기사 텍스트는 `<data>` JSON 블록에만(`<`·`>`를 \u003c로 이스케이프해 블록 탈출 차단), 시스템 프롬프트 고정 문구, `--tools ""`·`--strict-mcp-config`·`--setting-sources ""`·`--safe-mode`(사용자 CLAUDE.md·플러그인·훅·claude-mem 미로드, 2026-12-18 `--debug` 로그로 확인)·`--disable-slash-commands`·`disableAllHooks`·레포 밖 빈 작업 폴더, `--json-schema`+자체 스키마 검사, 항목 200자 제한, 카드·정리본 모든 필드에서 원문에 없는 숫자·링크처럼 보이는 항목(URL·모든 TLD 도메인·`[.]`/전각 점 우회·punycode·@핸들) 삭제(`sanitize_card`·`filter_lines`·`has_link_like`, 텔레그램 자동 링크 차단), 카드 끝 "자동 요약·참고용" | test_d6_prompt_injection_text_stays_data, test_speech_monitor.py::test_invented_numbers_removed_from_sent_card |
 | T-D7 | 텔레그램 HTML 모드 주입·피싱 링크: 기사/모델 문자열이 `<a href>` 등으로 해석되거나 `javascript:` 링크가 카드에 실림 | A1 | Med | Med | 모든 동적 텍스트 `html.escape(quote=True)`, 링크는 `safe_link`(http(s)+호스트)만, 4096자 초과 시 줄 단위로 빼서 태그 짝 유지. 대시보드는 `h()`·`h(safeUrl())` | test_d7_telegram_html_injection, test_speech_card.py |
-| T-D8 | 구독 `claude -p` 대신 종량제 과금(`ANTHROPIC_API_KEY` 상속) 또는 `claude.cmd` 경유 cmd.exe 인자 재해석 | A2 | Low | Med | 자식 env에서 `ANTHROPIC*`·`CLAUDE*` 전부 제거, `--bare` 금지, `claude.exe`만 허용, 프롬프트는 stdin | test_d8_no_api_key_or_cmd_in_child |
+| T-D8 | 구독 `claude -p` 대신 종량제 과금(`ANTHROPIC_API_KEY` 상속) 또는 `claude.cmd` 경유 cmd.exe 인자 재해석 | A2 | Low | Med | 자식 env에서 `ANTHROPIC*`·`CLAUDE*` 전부 제거, `--bare` 금지, Windows에서는 `claude.exe`만 허용(`.cmd`/`.bat`은 모든 OS에서 거부), 프롬프트는 stdin | test_d8_no_api_key_or_cmd_in_child |
 
 ### E. Data Integrity
 
