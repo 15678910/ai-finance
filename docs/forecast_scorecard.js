@@ -92,7 +92,7 @@
     else (document.getElementById('app') || document.body).insertAdjacentHTML('beforeend', out);
   }
 
-  const api = { score, status, kstToday, verdict, html, render };
+  const api = { score, status, kstToday, verdict, html, render, esc, link, BADGE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ForecastScorecard = api;
 })(this);
