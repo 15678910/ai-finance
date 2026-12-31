@@ -41,3 +41,10 @@ def test_split_respects_limit_and_keeps_text():
     parts = td.split_text(text)
     assert all(len(p) <= td.LIMIT for p in parts)
     assert "".join(parts).replace("\n", "") == text.replace("\n", "")
+
+
+def test_substituted_regime_is_marked():
+    data = {"sectors": [{"stocks": [{"ticker": "AAPL", "price": 1, "regime": "약한상승", "regime_basis": "price"}]}]}
+    text = "\n".join(td.build_messages(data, SECTORS))
+    assert "약한상승*" in text and "레짐 분석에 실패해" in text
+    assert "레짐 분석에 실패해" not in "\n".join(td.build_messages(DATA, SECTORS))

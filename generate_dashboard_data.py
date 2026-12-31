@@ -1146,7 +1146,7 @@ def generate_insights(macro: dict, macro_detail: dict, geopolitical: dict, portf
 
 # 일일 분석(output/daily/)은 gitignore라 시세만 갱신하는 워크플로 러너에는 없다.
 # 그때 빈 값으로 덮어쓰지 않도록 기존 data.json의 분석 값을 이어받는다.
-_ANALYSIS_STOCK_KEYS = ("regime", "sentiment_label", "sentiment_score")
+_ANALYSIS_STOCK_KEYS = ("regime", "regime_basis", "sentiment_label", "sentiment_score")
 
 
 def _load_json(path: str) -> dict:
@@ -1179,6 +1179,7 @@ def _carry_over_stocks(sectors: list, old_sectors: list, analyzed: set) -> None:
             if st.get("ticker") not in analyzed or not old:
                 continue
             if old.get("regime") not in (None, "", "N/A"):
+                st.pop("regime_basis", None)  # 표시는 레짐과 함께 옮긴다 (분석 값에 '*'가 붙지 않게)
                 st.update({k: old[k] for k in _ANALYSIS_STOCK_KEYS if k in old})
             for k in ("high_52w", "low_52w"):
                 if st.get(k) is None and old.get(k) is not None:
@@ -1578,10 +1579,13 @@ def generate(date_str: str, daily_dir: str, output_path: str) -> bool:
                                         base["regime"] = "강한하락"
                                     else:
                                         base["regime"] = "횡보"
-                                    n21 = min(21, len(cl))
-                                    ret20 = (curp - float(cl.iloc[-n21])) / float(cl.iloc[-n21]) * 100 if len(cl) >= 6 else 0
-                                    base["sentiment_label"] = "긍정" if ret20 > 5 else ("약한긍정" if ret20 > 0 else "약세")
-                                    base["sentiment_score"] = f"+{ret20:.1f}" if ret20 >= 0 else f"{ret20:.1f}"
+                                    base["regime_basis"] = "price"  # 정식 분석이 아니라 주가로 채운 값
+                                    # 심리 분석이 따로 성공했으면 그 값을 덮지 않는다
+                                    if base.get("sentiment_label") in (None, "", "N/A"):
+                                        n21 = min(21, len(cl))
+                                        ret20 = (curp - float(cl.iloc[-n21])) / float(cl.iloc[-n21]) * 100 if len(cl) >= 6 else 0
+                                        base["sentiment_label"] = "긍정" if ret20 > 5 else ("약한긍정" if ret20 > 0 else "약세")
+                                        base["sentiment_score"] = f"+{ret20:.1f}" if ret20 >= 0 else f"{ret20:.1f}"
                             except Exception:
                                 pass
                         # 시총까지 확보되면 종료. 가격만 있고 시총 없으면(KOSDAQ가 .KS로 가격만 준 경우)
@@ -2078,20 +2082,12 @@ def generate(date_str: str, daily_dir: str, output_path: str) -> bool:
                                             stock["regime"] = "강한하락"
                                         else:
                                             stock["regime"] = "횡보"
-                                        # 센티멘트 (20일 수익률 기반)
+                                        stock["regime_basis"] = "price"
+                                        # 센티멘트 (20일 수익률 기반) — 심리 분석이 따로 성공했으면 그대로 둔다
                                         ret20 = (cur - float(closes.iloc[-min(21, len(closes))])) / float(closes.iloc[-min(21, len(closes))]) * 100 if len(closes) >= 21 else 0
-                                        if ret20 > 5:
-                                            stock["sentiment_label"] = "긍정"
-                                            stock["sentiment_score"] = f"+{ret20:.1f}"
-                                        elif ret20 > 0:
-                                            stock["sentiment_label"] = "약한긍정"
-                                            stock["sentiment_score"] = f"+{ret20:.1f}"
-                                        elif ret20 > -5:
-                                            stock["sentiment_label"] = "약세"
-                                            stock["sentiment_score"] = f"{ret20:.1f}"
-                                        else:
-                                            stock["sentiment_label"] = "약세"
-                                            stock["sentiment_score"] = f"{ret20:.1f}"
+                                        if stock.get("sentiment_label") in (None, "", "N/A"):
+                                            stock["sentiment_label"] = "긍정" if ret20 > 5 else ("약한긍정" if ret20 > 0 else "약세")
+                                            stock["sentiment_score"] = f"{'+' if ret20 > 0 else ''}{ret20:.1f}"
                                 except Exception:
                                     pass
                             refreshed += 1

@@ -105,6 +105,23 @@ def test_missing_old_regime_does_not_erase_fresh_one():
     assert sectors[0]["stocks"][0]["regime"] == "하락"
 
 
+def test_substitute_mark_does_not_stick_to_a_kept_analysis_regime():
+    sectors = _sectors("횡보")
+    sectors[0]["stocks"][0]["regime_basis"] = "price"
+    G._carry_over_stocks(sectors, OLD["sectors"], {"005930"})
+    st = sectors[0]["stocks"][0]
+    assert st["regime"] == "강한상승" and "regime_basis" not in st
+
+
+def test_substitute_mark_moves_with_a_kept_substitute_regime():
+    old = _sectors("횡보")
+    old[0]["stocks"][0]["regime_basis"] = "price"
+    sectors = _sectors("강한상승")
+    G._carry_over_stocks(sectors, old, {"005930"})
+    st = sectors[0]["stocks"][0]
+    assert st["regime"] == "횡보" and st["regime_basis"] == "price"
+
+
 def test_macro_lists_and_fomc_survive_regeneration_without_analysis(regenerate):
     detail = {"asset_outlook": [{"asset": "미국 달러", "outlook": "긍정", "strategy": "비중 유지"}],
               "key_signals": [{"signal": "장단기금리차 축소"}],

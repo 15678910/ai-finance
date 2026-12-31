@@ -13,19 +13,20 @@ import daily_sector_analysis as dsa
 @pytest.fixture
 def run(monkeypatch):
     """run(prices, tickers) → (전송된 메시지 목록, 조회한 심볼 목록)"""
-    def _run(prices, tickers):
+    def _run(prices, tickers, quotes=None):
         sent, asked = [], []
 
         class Ticker:
             def __init__(self, symbol):
                 self.symbol = symbol
                 asked.append(symbol)
+                self.info = (quotes or {}).get(symbol, {})
 
             def history(self, period=None):
                 value = prices.get(self.symbol, [])
                 if isinstance(value, Exception):
                     raise value
-                return pd.DataFrame({"Close": value})
+                return value if isinstance(value, pd.DataFrame) else pd.DataFrame({"Close": value})
 
         monkeypatch.setitem(sys.modules, "yfinance", types.SimpleNamespace(Ticker=Ticker))
         monkeypatch.setattr(dsa, "_parse_env_file", lambda path: {
@@ -62,3 +63,46 @@ def test_missing_price_is_reported_not_hidden(run, capsys):
     out = capsys.readouterr().out
     assert sent == []
     assert "시세 조회 실패 1종목: SK하이닉스" in out
+
+
+def _bars(**closes):
+    """_bars(d1225=1.0) → 날짜 색인이 있는 일봉"""
+    return pd.DataFrame({"Close": list(closes.values())},
+                        index=pd.to_datetime([f"2026-{k[1:3]}-{k[3:]}" for k in closes]))
+
+
+def test_korean_nan_close_uses_quote(run):
+    # 2026-12-29 00:15 실제 사례: 12-28 국내 종가가 NaN이라 16종목이 알림에서 빠졌다 (삼성전자 -2.72%)
+    sent, _ = run({"005930.KS": _bars(d1223=180800, d1224=183700, d1228=float("nan"))}, {"005930": "삼성전자"},
+                  {"005930.KS": {"regularMarketPrice": 178700, "regularMarketPreviousClose": 183700}})
+    assert "🟡 주의 삼성전자 (섹터): -2.7%" in sent[0]
+
+
+def test_crypto_missing_day_uses_quote(run):
+    # 2026-12-27 실제 사례: 12-26 봉이 통째로 없었다. 이틀치 변동(-10%)을 하루치로 알리면 안 된다
+    sent, _ = run({"BTC-USD": _bars(d1225=100, d1227=90)}, {"BTC-USD": "비트코인"},
+                  {"BTC-USD": {"regularMarketPrice": 90, "regularMarketPreviousClose": 93}})
+    assert "🟠 경고 비트코인 (섹터): -3.2%" in sent[0]
+
+
+def test_crypto_consecutive_days_use_bars(run):
+    sent, _ = run({"BTC-USD": _bars(d1227=100, d1228=94)}, {"BTC-USD": "비트코인"})
+    assert "🔴 긴급 비트코인" in sent[0]
+
+
+def test_unchecked_stocks_are_named_in_alert(run):
+    sent, _ = run({"AAPL": [100, 90]}, {"AAPL": "애플", "000660": "SK하이닉스"})
+    assert "점검하지 못한 종목: SK하이닉스" in sent[0]
+
+
+def test_ticker_script_retries_once(monkeypatch):
+    results = [{"success": False}, {"success": True}]
+    monkeypatch.setattr(dsa, "run_script", lambda *a: results.pop(0))
+    monkeypatch.setattr(dsa.time, "sleep", lambda s: None)
+    assert dsa.run_ticker_script("x.py", [])["success"] and results == []
+
+
+def test_failure_detail_falls_back_to_stdout():
+    # 2026-12-24 애플 레짐 실패: 이유가 stdout에만 있어 errors.log에 남지 않았다
+    r = {"stderr": "", "stdout": "수집 중\n[오류] 충분한 주가 데이터가 없습니다.\n"}
+    assert "충분한 주가 데이터" in dsa.failure_detail(r)

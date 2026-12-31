@@ -63,14 +63,18 @@ def _stocks(data, sectors):
     for s in data.get("sectors") or []:
         for x in s.get("stocks") or []:
             info.setdefault(x.get("ticker"), x)
-    lines = ["[종목별 레짐/심리/주가]"]
+    lines, marked = ["[종목별 레짐/심리/주가]"], False
     for sec in sectors.values():
         lines.append(f"{sec['name']}:")
         for ticker, name in sec["tickers"].items():
             x = info.get(ticker, {})
             price = _price(ticker, x.get("price")) + _change(x.get("change_pct"))
-            lines.append(f"  {name} {price} | {x.get('regime') or '-'} | "
+            mark = "*" if x.get("regime_basis") == "price" else ""
+            marked = marked or bool(mark)
+            lines.append(f"  {name} {price} | {x.get('regime') or '-'}{mark} | "
                          f"{x.get('sentiment_label') or '-'}({x.get('sentiment_score') or '-'})")
+    if marked:
+        lines.append("* 레짐 분석에 실패해 최근 주가로 대신 계산한 값")
     return lines
 
 

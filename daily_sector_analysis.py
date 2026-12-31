@@ -230,6 +230,20 @@ def run_script(script_path, args_list, description=""):
         }
 
 
+def run_ticker_script(script_path, args_list, description="", retry_wait=20):
+    """종목 분석을 실행하고, 실패하면 한 번 더 시도한다 (Yahoo가 잠깐 빈 시세를 줄 때가 있다)."""
+    result = run_script(script_path, args_list, description)
+    if not result["success"]:
+        time.sleep(retry_wait)
+        result = run_script(script_path, args_list, description)
+    return result
+
+
+def failure_detail(result):
+    """실패 이유. 스크립트가 이유를 stdout에만 쓰고 끝낸 경우 그 마지막 줄을 쓴다."""
+    return result["stderr"].strip() or "\n".join(result["stdout"].strip().splitlines()[-3:])
+
+
 def move_output_file(filename, dest_dir):
     """output/ 에서 생성된 파일을 대상 디렉토리로 이동."""
     src = os.path.join(SCRIPT_OUTPUT_DIR, filename)
@@ -759,8 +773,8 @@ def main():
 
             # (a) 재무 분석
             print(f"  |- {ticker_name}({ticker}) 재무분석...", end=" ", flush=True)
-            result = run_script(SCRIPTS["financial"], ["--ticker", ticker],
-                                f"{ticker_name} 재무분석")
+            result = run_ticker_script(SCRIPTS["financial"], ["--ticker", ticker],
+                                       f"{ticker_name} 재무분석")
             if result["success"]:
                 print("완료")
                 # 파일 이동 (금융분석 xlsx + metrics json)
@@ -781,12 +795,12 @@ def main():
             else:
                 print("실패")
                 error_logger.add(sector_name, ticker, "financial_analyzer.py",
-                                 f"{ticker_name}({ticker}) 재무분석 실패", result["stderr"])
+                                 f"{ticker_name}({ticker}) 재무분석 실패", failure_detail(result))
 
             # (b) HMM 레짐 분석
             print(f"  |- {ticker_name}({ticker}) 레짐분석...", end=" ", flush=True)
-            result = run_script(SCRIPTS["hmm"], ["--ticker", ticker],
-                                f"{ticker_name} 레짐분석")
+            result = run_ticker_script(SCRIPTS["hmm"], ["--ticker", ticker],
+                                       f"{ticker_name} 레짐분석")
             if result["success"]:
                 print("완료")
                 regime = parse_regime_stdout(result["stdout"])
@@ -802,12 +816,12 @@ def main():
             else:
                 print("실패")
                 error_logger.add(sector_name, ticker, "hmm_regime_detector.py",
-                                 f"{ticker_name}({ticker}) 레짐분석 실패", result["stderr"])
+                                 f"{ticker_name}({ticker}) 레짐분석 실패", failure_detail(result))
 
             # (c) 심리 분석
             print(f"  |- {ticker_name}({ticker}) 심리분석...", end=" ", flush=True)
-            result = run_script(SCRIPTS["sentiment"], ["--ticker", ticker],
-                                f"{ticker_name} 심리분석")
+            result = run_ticker_script(SCRIPTS["sentiment"], ["--ticker", ticker],
+                                       f"{ticker_name} 심리분석")
             if result["success"]:
                 print("완료")
                 label, score = parse_sentiment_stdout(result["stdout"])
@@ -824,7 +838,7 @@ def main():
             else:
                 print("실패")
                 error_logger.add(sector_name, ticker, "news_sentiment_analyzer.py",
-                                 f"{ticker_name}({ticker}) 심리분석 실패", result["stderr"])
+                                 f"{ticker_name}({ticker}) 심리분석 실패", failure_detail(result))
 
         # 섹터 포트폴리오 분석
         if not args.skip_portfolio and len(tickers) >= 2:
@@ -1152,23 +1166,50 @@ def _send_geo_alert(prev_score, curr_score, daily_dir, date_str):
 # ====================================================================
 # 회로 차단기 알림 기능
 # ====================================================================
+def _last_two_from_history(symbol: str, stock):
+    """일봉의 마지막 두 종가. 하루치가 비었거나 이틀치 변동이면 None."""
+    closes = stock.history(period="5d")["Close"]
+    if len(closes) < 2:
+        return None
+    prev_close, curr_close = float(closes.iloc[-2]), float(closes.iloc[-1])
+    if not (prev_close > 0 and curr_close > 0):  # NaN도 걸러진다
+        return None
+    # 암호화폐는 쉬는 날이 없다. 날짜가 하루 넘게 벌어지면 빠진 날이 있는 것이다.
+    if symbol.endswith("-USD") and hasattr(closes.index, "date"):
+        if (closes.index[-1].date() - closes.index[-2].date()).days != 1:
+            return None
+    return prev_close, curr_close
+
+
+def _last_two_from_quote(stock):
+    """현재 시세의 (전일 종가, 현재가). 상세 보고의 등락률과 같은 출처다."""
+    info = stock.info or {}
+    curr = info.get("regularMarketPrice")
+    prev = info.get("regularMarketPreviousClose") or info.get("previousClose")
+    if not curr or not prev:
+        return None
+    prev, curr = float(prev), float(curr)
+    return (prev, curr) if prev > 0 and curr > 0 else None
+
+
 def _fetch_last_two_closes(yf, ticker: str):
-    """최근 두 거래일 종가 (전일, 당일)을 반환합니다. 조회하지 못하면 None.
+    """(전일 종가, 최근 가격)을 반환합니다. 조회하지 못하면 None.
 
     섹터 설정의 국내 종목은 6자리 코드뿐이라 코스피(.KS), 코스닥(.KQ) 순으로 조회합니다.
+    Yahoo 일봉은 자정 무렵 국내 최근 종가가 비거나 암호화폐의 하루가 빠지곤 한다.
+    그때는 건너뛰지 않고 현재 시세로 계산한다.
     """
     symbols = [ticker + ".KS", ticker + ".KQ"] if ticker.isdigit() else [ticker]
     for symbol in symbols:
-        try:
-            hist = yf.Ticker(symbol).history(period="2d")
-            if hist is None or len(hist) < 2:
+        stock = yf.Ticker(symbol)
+        for fetch in (lambda: _last_two_from_history(symbol, stock),
+                      lambda: _last_two_from_quote(stock)):
+            try:
+                found = fetch()
+            except Exception:
                 continue
-            prev_close = float(hist["Close"].iloc[-2])
-            curr_close = float(hist["Close"].iloc[-1])
-        except Exception:
-            continue
-        if prev_close > 0 and curr_close > 0:  # NaN도 걸러진다
-            return prev_close, curr_close
+            if found:
+                return found
     return None
 
 
@@ -1230,6 +1271,8 @@ def _check_circuit_breakers(sectors: dict, date_str: str):
         lines.append(f"{severity} {name} ({sector}): {change:+.1f}%")
 
     lines.append("")
+    if missing:
+        lines.append(f"시세를 받지 못해 점검하지 못한 종목: {', '.join(missing)}")
     lines.append(f"분석 시각: {date_str}")
     lines.append("대시보드: https://15678910.github.io/ai-finance/")
 
