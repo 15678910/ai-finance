@@ -32,7 +32,12 @@ def test_main_does_not_skip_for_old_report(monkeypatch, tmp_path, capsys):
     def stop(*a, **k):
         called["L"] = True
         raise RuntimeError("stop-here")
-    monkeypatch.setattr(MR, "datetime", MR.datetime)          # no-op: 시간은 그대로
+    # 미국장 마감 대기 판정은 실제 시각에 따라 달라진다(00:00~06:15 KST 에 돌리면 [SKIP]) — 여기서는 항상 통과시킨다.
+    # 판정 자체는 test_briefing_timing_ewy.py 가 본다. 판정 인자로 읽은 L() 은 세지 않도록 기록을 비운다.
+    def no_wait(*a, **k):
+        called.clear()
+        return None
+    monkeypatch.setattr(MR, "wait_reason", no_wait)
     # 첫 데이터 로드 지점에서 멈춰 '건너뛰지 않았음'만 확인
     import builtins
     real_open = builtins.open
