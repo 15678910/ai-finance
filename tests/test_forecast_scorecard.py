@@ -20,6 +20,16 @@ REGISTERED = {
     "k1": (42, "2027-01-08"), "k2": (15, "2027-01-14"), "k3": (48, "2027-01-31"),
     "k4": (60, "2027-02-25"), "k5": (60, "2027-06-30"), "k6": (45, "2027-11-25"),
     "k7": (18, "2027-12-30"), "k8": (60, "2027-12-31"),
+    # 원 예측 나머지 9건 (2027-01-01 등록)
+    "o10": (60, "2027-01-14"),
+    "o11": (15, "2027-01-25"),
+    "o12": (30, "2027-02-14"),
+    "o13": (43, "2027-03-14"),
+    "o14": (30, "2027-05-08"),
+    "o15": (55, "2027-07-13"),
+    "o16": (1, "2027-10-28"),
+    "o17": (8, "2027-11-16"),
+    "o18": (13, "2027-12-31"),
     # 한국 정치 편 (2026-12-31 등록)
     "p1": (35, "2027-06-30"),
     "p2": (45, "2027-06-30"),
@@ -32,17 +42,19 @@ REGISTERED = {
 
 # 앞 16자만 적는다 — 64자 전체는 비밀키 검사(test_threat_scenarios)에 걸린다.
 RULES_SHA256 = {
-    False: "74a86c903a19ecde",  # 원 예측·한국 편
-    True: "f2f0ef7073e528ed",  # 한국 정치 편
+    ("original", "korea"): "74a86c903a19ecde",
+    ("politics",): "f2f0ef7073e528ed",
+    ("original_rest",): "894916f16cd48de7",
 }
 
 
 def test_registered_forecasts_unchanged():
     assert len(ITEMS) == len(REGISTERED)
     assert {i["id"]: (i["prob"], i["deadline"]) for i in ITEMS} == REGISTERED
-    for politics, expected in RULES_SHA256.items():
+    assert {g["id"] for g in DATA["groups"]} == {i for ids in RULES_SHA256 for i in ids}
+    for ids, expected in RULES_SHA256.items():
         rules = json.dumps([[i["id"], i["title"], i["rule"]] for g in DATA["groups"]
-                            if (g["id"] == "politics") == politics for i in g["items"]], ensure_ascii=False)
+                            if g["id"] in ids for i in g["items"]], ensure_ascii=False)
         assert hashlib.sha256(rules.encode()).hexdigest()[:16] == expected, "판정 기준이 등록 뒤 바뀜"
 
 
