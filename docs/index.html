@@ -15,6 +15,7 @@
 <script src="https://cdn.jsdelivr.net/npm/versor@0.2.0/dist/versor.min.js"></script>
 <script src="./forecast_scorecard.js"></script>
 <script src="./forecast_yearly.js"></script>
+<script src="./portfolio_risk.js"></script>
 
 <style>
 /* ─── Reset & Base ─────────────────────────────────────── */
@@ -9679,10 +9680,13 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
   window.__mgChartsLoaded = window.__mgChartsLoaded || {};
   window.__mgLoadCharts = function (code, cb) {
     const key = isUsCode(code) ? 'us' : 'kr', file = key === 'us' ? './us_stock_charts.json' : './stock_charts.json';
-    if (window.__mgChartsLoaded[key] || window.__mgChartsLoaded[key + '_loading']) return;
+    if (window.__mgChartsLoaded[key]) return;
+    const cbs = window.__mgChartCbs = window.__mgChartCbs || {}, q = cbs[key] = cbs[key] || [];
+    if (cb) q.push(cb);   // 받는 중에 다른 화면이 불러도 끝나면 모두 알린다
+    if (window.__mgChartsLoaded[key + '_loading']) return;
     window.__mgChartsLoaded[key + '_loading'] = true; window.__mgChartsLoading = true;
     fetch(file + '?v=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
-      .then(j => { window.__mgCharts = Object.assign(window.__mgCharts || {}, j || {}); window.__mgChartsLoaded[key] = true; window.__mgChartsLoaded[key + '_loading'] = false; window.__mgChartsLoading = false; try { cb && cb(); } catch (e) { } });
+      .then(j => { window.__mgCharts = Object.assign(window.__mgCharts || {}, j || {}); window.__mgChartsLoaded[key] = true; window.__mgChartsLoaded[key + '_loading'] = false; window.__mgChartsLoading = false; cbs[key] = []; q.forEach(f => { try { f(); } catch (e) { } }); });
   };
 
   // ── 게이트 카드 공용 조각: 지수 맥락 한 줄 + 반등의 기준선 (한국 시장폭 게이트 · 암호화폐 게이트가 같이 쓴다) ──
@@ -12996,6 +13000,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
   window.__pfAutoloadFile = __pfAutoloadFile;
   window.__pfSetView = function (v) { window.__pfView = v; renderPortfolio(); };
   window.__pfSetTxView = function (v) { window.__pfTxView = v; renderPortfolio(); };   // 거래내역 일별/월별/년별
+  window.__pfRiskRetry = function () { (window.__mgChartsLoaded || {}).kr = false; renderPortfolio(); };
   window.__pfSetTab = function (v) { window.__pfTab = v; renderPortfolio(); };         // 포트폴리오 뷰 탭
   window.__pfDeposit = function (sign) {
     const pf = __pfLoad();
@@ -13226,7 +13231,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
     </div>`;
     // ── 원페이지 뷰 탭 (추세추종 보드 스타일) ──
     const PFV = window.__pfTab || 'hold';
-    const PFTABS = [['hold', '💼 보유·매매'], ['trend', '🧭 추세 신호'], ['acct', '🧮 회계 요약'], ['chart', '📈 추이 차트'], ['month', '📅 월별 수익률'], ['stmt', '🧾 손익계산서'], ['txn', '📕 거래내역'], ['set', '⚙️ 관리·백업']];
+    const PFTABS = [['hold', '💼 보유·매매'], ['trend', '🧭 추세 신호'], ['risk', '🧲 쏠림 점검'], ['acct', '🧮 회계 요약'], ['chart', '📈 추이 차트'], ['month', '📅 월별 수익률'], ['stmt', '🧾 손익계산서'], ['txn', '📕 거래내역'], ['set', '⚙️ 관리·백업']];
     const pfTabBar = PFTABS.map(([k, lab]) => `<button onclick="__pfSetTab('${k}')" style="padding:3px 10px;border-radius:6px;font-size:0.58rem;cursor:pointer;font-weight:${k === PFV ? 700 : 400};background:${k === PFV ? 'rgba(244,114,182,0.2)' : 'transparent'};color:${k === PFV ? '#f472b6' : 'var(--text-muted)'};border:1px solid ${k === PFV ? 'rgba(244,114,182,0.5)' : 'rgba(255,255,255,0.1)'};">${lab}</button>`).join(' ');
     // 항상 보이는 헤드라인 요약 (추세보드의 신호 요약줄 역할)
     const pfHead = `<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;font-size:0.62rem;">
@@ -13339,6 +13344,18 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
     let pfContent = '';
     if (PFV === 'hold') pfContent = pfAddRow + pfHoldTable;
     else if (PFV === 'trend') pfContent = pfTrendBlock;
+    else if (PFV === 'risk') {
+      // 시세 이력은 전 종목이 든 파일 하나를 통째로 받는다(요청에 보유 종목이 드러나지 않음)
+      const _ld = window.__mgChartsLoaded || {};
+      if (!rows.length || _ld.kr) pfContent = PortfolioRisk.html(PortfolioRisk.analyze(rows, window.__mgCharts));
+      else {
+        pfContent = '<div style="font-size:0.64rem;color:var(--text-muted);padding:8px 2px;">시세 이력을 불러오는 중입니다…</div>';
+        if (!window.__pfRiskWait) {   // 20초마다 다시 그려져도 한 번만 기다린다
+          window.__pfRiskWait = true;
+          window.__mgLoadCharts('005930', () => { window.__pfRiskWait = false; if (window.__pfTab === 'risk') renderPortfolio(); });
+        }
+      }
+    }
     else if (PFV === 'acct') pfContent = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:stretch;">${depBlock}${pnlBox}</div>`;
     else if (PFV === 'chart') pfContent = pfChartBlock;
     else if (PFV === 'month') pfContent = pfMonthlyBlock;
