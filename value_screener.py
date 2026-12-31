@@ -26,6 +26,7 @@ DART API와 yfinance를 결합하여 저평가된 한국 주식을 찾아냅니�
 import os
 import sys
 import json
+import math
 import time
 import urllib.request
 import urllib.parse
@@ -302,6 +303,37 @@ def fetch_quality_data(stock) -> dict:
     return result
 
 
+def _finite(value):
+    """유한한 숫자만 float로, 아니면 None."""
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        return None
+    return num if math.isfinite(num) else None
+
+
+def fetch_eps_estimates(stock) -> dict:
+    """증권사 주당순이익(EPS) 전망. 못 받으면 빈 dict (다른 지표에 영향 없음).
+
+    0y = 이번 회계연도, +1y = 다음 회계연도 (야후 기준).
+    """
+    try:
+        est = stock.earnings_estimate
+        if est is None or est.empty:
+            return {}
+        # 성장률은 두 해 전망을 함께 쓰므로 적은 쪽을 센다
+        counts = [_finite(est.loc[y, "numberOfAnalysts"]) for y in ("0y", "+1y")]
+        analysts = None if None in counts else min(counts)
+        return {
+            "eps_this": _finite(est.loc["0y", "avg"]),
+            "eps_next": _finite(est.loc["+1y", "avg"]),
+            "analysts": int(analysts) if analysts is not None else None,
+        }
+    except Exception as e:
+        print(f"    [이익 전망 오류] {getattr(stock, 'ticker', '')}: {e}")
+        return {}
+
+
 def fetch_yfinance_data(ticker: str) -> dict:
     """yfinance에서 가치 지표 수집. PBR 등 누락 시 BVPS로 계산."""
     try:
@@ -352,6 +384,7 @@ def fetch_yfinance_data(ticker: str) -> dict:
             "dividend_yield": info.get("dividendYield"),
             "revenue_growth": info.get("revenueGrowth"),
             "earnings_growth": info.get("earningsGrowth"),
+            "eps_estimates": fetch_eps_estimates(stock),  # PEG용
             "beta": info.get("beta"),
             "52w_high": info.get("fiftyTwoWeekHigh"),
             "52w_low": info.get("fiftyTwoWeekLow"),
@@ -915,6 +948,64 @@ def neglect_bonus(neglect: dict, valuation_score: float) -> float:
 
 
 # ====================================================================
+# PEG (주가수익성장비율) — 참고용, 점수·순위에는 쓰지 않는다
+# ====================================================================
+# 이익이 호황·불황을 크게 타는 업종. 이익 정점 부근에서도 PEG가 아주 낮게 나온다.
+CYCLICAL_SECTORS = {
+    "IT/반도체", "반도체", "반도체장비", "조선", "철강", "화학",
+    "에너지", "건설", "자동차", "항공", "배터리",
+    "전자", "유틸리티", "관광",
+}
+PEG_MIN_GROWTH_PCT = 1.0     # 이보다 낮으면 0에 가까운 수로 나눠 값이 튄다
+PEG_SURGE_GROWTH_PCT = 50.0  # 이보다 높으면 직전 이익이 일시적으로 낮았을 가능성
+PEG_MIN_ANALYSTS = 3
+
+
+def calculate_peg(price, estimates: dict, sector: str = "") -> dict:
+    """PEG = 예상 PER(주가 ÷ 다음 회계연도 EPS) ÷ 예상 EPS 성장률(%).
+
+    적자·이익 감소처럼 PEG가 의미 없는 경우는 peg=None과 이유(reason)를 남긴다.
+    """
+    estimates = estimates or {}
+    price = _finite(price)
+    eps_this = _finite(estimates.get("eps_this"))
+    eps_next = _finite(estimates.get("eps_next"))
+    analysts = estimates.get("analysts")
+    result = {"peg": None, "forward_per": None, "growth_pct": None,
+              "analysts": analysts, "cautions": [], "reason": None}
+
+    if not price or price <= 0 or eps_this is None or eps_next is None:
+        result["reason"] = "이익 전망 자료 없음"
+        return result
+    if eps_this <= 0:
+        result["reason"] = "이번 회계연도 적자 전망"
+        return result
+    if eps_next <= 0:
+        result["reason"] = "다음 회계연도 적자 전망"
+        return result
+
+    growth_pct = (eps_next / eps_this - 1) * 100
+    forward_per = price / eps_next
+    result["growth_pct"] = round(growth_pct, 1)
+    result["forward_per"] = round(forward_per, 1)
+    if growth_pct < 0:
+        result["reason"] = "이익 감소 전망"
+        return result
+    if growth_pct < PEG_MIN_GROWTH_PCT:
+        result["reason"] = "이익 성장 거의 없음"
+        return result
+
+    result["peg"] = round(forward_per / growth_pct, 2)
+    if sector in CYCLICAL_SECTORS:
+        result["cautions"].append("경기 민감")
+    if growth_pct > PEG_SURGE_GROWTH_PCT:
+        result["cautions"].append("이익 급증")
+    if analysts is None or analysts < PEG_MIN_ANALYSTS:
+        result["cautions"].append("전망 증권사 적음")
+    return result
+
+
+# ====================================================================
 # 종목 분석
 # ====================================================================
 def analyze_stock(stock_info: dict, dart_api: DartAPI = None,
@@ -975,6 +1066,8 @@ def analyze_stock(stock_info: dict, dart_api: DartAPI = None,
             "revenue_growth_pct": round(yf_data["revenue_growth"] * 100, 2) if yf_data.get("revenue_growth") else None,
         },
         "irr": irr,
+        "peg": calculate_peg(yf_data.get("current_price"), yf_data.get("eps_estimates"),
+                             stock_info.get("sector", "")),
         "scores": score,
         "quality": yf_data.get("quality", {}),
         "trap_flags": flags,

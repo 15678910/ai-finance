@@ -4561,6 +4561,25 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
       html += `</div></section>`;
     }
 
+    // PEG 줄 — 저평가 카드와 관심 종목 카드가 함께 쓴다
+    const pegBlock = peg => {
+      if (!peg) return '';
+      const cautions = peg.cautions || [];
+      const ok = peg.peg != null;
+      const color = !ok ? 'var(--text-muted)' : (peg.peg < 1 && !cautions.length) ? 'var(--green,#4ade80)' : 'var(--text)';
+      const detail = ok
+        ? `예상 PER ${h(peg.forward_per)}배 ÷ 이익 성장 ${h(peg.growth_pct)}%${peg.analysts != null ? ` · 증권사 ${h(peg.analysts)}곳` : ''}`
+        : h(peg.reason);
+      return `<div data-peg style="background:rgba(34,211,238,0.06);border-left:2px solid var(--cyan,#22d3ee);padding:6px 10px;margin-bottom:8px;border-radius:3px;font-size:0.75rem;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
+          <span style="color:var(--text-muted);">🌱 PEG <span style="font-size:0.6rem;">(참고용)</span></span>
+          <b style="color:${color};font-size:${ok ? '0.9rem' : '0.72rem'};">${ok ? peg.peg.toFixed(2) : '계산 안 함'}</b>
+        </div>
+        <div style="color:var(--text-muted);font-size:0.65rem;margin-top:2px;">${detail}</div>
+        ${cautions.length ? `<div style="color:var(--amber,#fbbf24);font-size:0.65rem;margin-top:2px;">&#9888;&#65039; ${cautions.map(h).join(' · ')}</div>` : ''}
+      </div>`;
+    };
+
     // ─── VALUE SCREENER (Top 10 Undervalued) ───────────
     const vs = data.value_screener;
     if (vs && vs.top_picks && vs.top_picks.length > 0) {
@@ -4575,7 +4594,8 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
             ${vs.market_baseline && vs.market_baseline.available
               ? `<b style="color:var(--cyan,#22d3ee);">📏 상대 평가</b>: PER·PBR을 코스피 평균(PER ${vs.market_baseline.market_per} / PBR ${vs.market_baseline.market_pbr}, ${h(vs.market_baseline.asof || '')}) 대비로 채점. '훌륭' 판정선 = PER ${vs.market_baseline.per_anchor}배 이하(시장 −30% 또는 금리 2배) · PBR ${vs.market_baseline.pbr_anchor}배 이하.`
               : `<b style="color:var(--amber,#fbbf24);">📏 절대 평가</b>: 코스피 평균 데이터 미확보 → 고정 임계값 사용.`}<br/>
-            <b style="color:var(--purple,#a78bfa);">📈 기대 IRR</b>: Gordon 모델(IRR ≈ 배당수익률 + 영구성장률) — 무배당주는 Earnings Yield(1/PER). 영구성장률 ±8% 캡, 무위험금리 한국 국고채 10년 ~3.5% 가정.
+            <b style="color:var(--purple,#a78bfa);">📈 기대 IRR</b>: Gordon 모델(IRR ≈ 배당수익률 + 영구성장률) — 무배당주는 Earnings Yield(1/PER). 영구성장률 ±8% 캡, 무위험금리 한국 국고채 10년 ~3.5% 가정.<br/>
+            <b style="color:var(--cyan,#22d3ee);">🌱 PEG</b>: 예상 PER ÷ 다음 회계연도 예상 이익 성장률. 보통 1보다 낮으면 성장에 비해 싸다고 본다. 반도체처럼 경기를 타는 업종은 이익이 정점일 때도 낮게 나온다. <b>참고용이며 점수·순위에는 넣지 않는다.</b>
           </div>
         </div>
 
@@ -4610,6 +4630,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
             <div style="white-space:nowrap;"><span style="color:var(--text-muted);">매출성장</span> <b style="color:${m.revenue_growth_pct && m.revenue_growth_pct > 5 ? 'var(--green)' : 'var(--text)'};">${m.revenue_growth_pct != null ? m.revenue_growth_pct + '%' : 'N/A'}</b></div>
             <div style="white-space:nowrap;"><span style="color:var(--text-muted);">배당</span> <b style="color:var(--text);">${m.dividend_yield_pct != null ? m.dividend_yield_pct + '%' : 'N/A'}</b></div>
           </div>
+          ${pegBlock(stock.peg)}
           ${(() => {
             const irr = stock.irr || {};
             if (irr.primary_irr_pct == null) return '';
@@ -4677,6 +4698,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
               <div style="white-space:nowrap;"><span style="color:var(--text-muted);">매출성장</span> <b style="color:${m.revenue_growth_pct && m.revenue_growth_pct > 5 ? 'var(--green)' : m.revenue_growth_pct < 0 ? 'var(--red)' : 'var(--text)'};">${m.revenue_growth_pct != null ? m.revenue_growth_pct + '%' : 'N/A'}</b></div>
               <div style="white-space:nowrap;"><span style="color:var(--text-muted);">배당</span> <b style="color:var(--text);">${m.dividend_yield_pct != null ? m.dividend_yield_pct + '%' : 'N/A'}</b></div>
             </div>
+            ${pegBlock(stock.peg)}
             ${(() => {
               const irr = stock.irr || {};
               if (irr.primary_irr_pct == null) return '';
