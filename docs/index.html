@@ -5152,7 +5152,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
     html += `
     <footer class="footer">
       <div class="footer-brand"><span>AI</span> Finance Dashboard</div>
-      <div class="footer-time">최종 업데이트: ${h(data.generated_at || data.date || '')}</div>
+      <div class="footer-time">최종 업데이트: ${h(data.data_refreshed_at || data.generated_at || data.date || '')}</div>
     </footer>`;
 
     app.innerHTML = html;
@@ -6240,7 +6240,10 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
 
     // 수집 시점 표시 (data.json generated_at)
     const asofEl = document.getElementById('tm-asof');
-    if (asofEl) asofEl.textContent = data.generated_at ? `📡 수집: ${data.generated_at}` : '';
+    if (asofEl) {
+      const collectedAt = data.data_refreshed_at || data.generated_at;
+      asofEl.textContent = collectedAt ? `📡 수집: ${collectedAt}` : '';
+    }
 
     const sectors = data.sectors || [];
     if (sectors.length === 0) {
@@ -7725,7 +7728,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
   function startLivePolling() {
     // 첫 갱신 시각 캡처
     if (window.__dashboardData) {
-      __lastGeneratedAt = window.__dashboardData.generated_at;
+      __lastGeneratedAt = window.__dashboardData.data_refreshed_at || window.__dashboardData.generated_at;
     }
     // 5분마다 폴링
     if (__pollInterval) clearInterval(__pollInterval);
@@ -7741,7 +7744,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
     fetch('data.json?t=' + Date.now(), { cache: 'no-store' })
       .then(r => r.json())
       .then(newData => {
-        const newGen = newData.generated_at;
+        const newGen = newData.data_refreshed_at || newData.generated_at;  // generated_at은 분석 시각이라 시세만 갱신되면 그대로다
         if (newGen && newGen !== __lastGeneratedAt) {
           // 데이터 변경 감지 → 사이드바 재빌드
           window.__dashboardData = newData;

@@ -24,7 +24,8 @@ OUTPUT_FILE = os.path.join(DOCS, "freshness.json")
 # (파일, 예상 최대 나이[시간]) — KOSPI 장중엔 overseas-market cron이 쉬어서 ~7h 정상 → 여유 있게.
 #   ※ 큐레이션/월간(key_debates·trade_data)은 감시 제외(본래 저빈도).
 MONITORED = [
-    ("data.json", 8), ("market_news.json", 10), ("kospi_scenario.json", 10),
+    ("data.json", 12),  # generated_at = 마지막 전체 분석 시각 (4시간 주기, 실측 최대 간격 약 7시간)
+    ("market_news.json", 10), ("kospi_scenario.json", 10),
     ("overseas_market.json", 10), ("overheating.json", 10), ("sentiment.json", 12),
     ("prediction_log.json", 12), ("sk_hynix_forecast.json", 12), ("japan_crisis.json", 15),
     ("samsung_forecast.json", 12), ("asia_semi.json", 12), ("sk_cycle.json", 14),
@@ -121,7 +122,17 @@ def _chk_crypto_breadth(d, now):
     return (n >= 50, f"코인 {n}")
 
 
+def _chk_dashboard_refresh(d, now):
+    """generated_at은 분석 시각이라 시세 재생성이 멈춘 것은 data_refreshed_at으로 따로 본다."""
+    ts = parse_ts(d.get("data_refreshed_at"))
+    if ts is None:
+        return (True, "시세 갱신 시각 없음")
+    age_h = (now - ts).total_seconds() / 3600
+    return (age_h <= 8, f"시세 갱신 {age_h:.1f}h 경과")
+
+
 CONTENT_CHECKS = {
+    "data.json": _chk_dashboard_refresh,
     "crypto_breadth.json": _chk_crypto_breadth,
     "investor_flow.json": _chk_investor_flow, "market_investor_breakdown.json": _chk_breakdown,
     "market_breadth.json": _chk_breadth, "flow_streak.json": _chk_flow_streak,
