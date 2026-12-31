@@ -1,0 +1,17 @@
+# gitleaks 설정 — 기본 규칙을 그대로 쓰고 오탐 한 가지만 줄 형식으로 제외한다.
+#
+# 오탐은 원칙적으로 .gitleaksignore 에 지문 단위로 넣는다. 아래만 예외인 이유:
+#   speech_monitor.py 가 15분마다 docs/speech_*.json 에 사건 키(sha1 앞 12자)를 새로 커밋해
+#   지문이 계속 늘어난다(2027-01-01 현재 49건). 49건 모두 공개 기사 제목에서 다시 계산한
+#   sha1 과 일치함을 확인했다 — 자격증명이 아니다.
+#
+# 파일 전체를 제외하지 않는다. 줄 전체가 정확히  "key": "<16진수 소문자 12자>"  일 때만 제외하므로
+# 같은 파일에 진짜 토큰이 들어가면 그대로 탐지된다. (tests/test_gitleaks_config.py)
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "speech_monitor 사건 키 (sha1 앞 12자)"
+regexTarget = "line"
+regexes = ['''^\s*"key": "[0-9a-f]{12}",?\s*$''']

@@ -124,7 +124,7 @@ jobs:
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
           if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; fi
       - name: Run threat scenarios
-        run: pytest tests/test_threat_scenarios.py -v
+        run: pytest tests/test_threat_scenarios.py tests/test_gitleaks_config.py -v
 
   threat-tests-js:
     name: Threat Scenario Tests (vitest/jest)

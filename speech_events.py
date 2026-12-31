@@ -52,7 +52,7 @@ def jaccard(a: set, b: set) -> float:
 
 
 def _new_event(item: dict, now: datetime) -> dict:
-    key = hashlib.sha1((item["speaker"] + "|" + item["title"]).encode("utf-8")).hexdigest()[:12]
+    key = hashlib.sha1((item["speaker"] + "|" + item["title"]).encode("utf-8"), usedforsecurity=False).hexdigest()[:12]
     return {
         "key": key, "speaker": item["speaker"], "first_seen": _iso(now),
         "titles": [item["title"]], "links": [item["link"]],
@@ -91,7 +91,7 @@ def assign_event(state: dict, item: dict, now: datetime) -> tuple:
             return ev, False
     ev = _new_event(item, now)
     while ev["key"] in events:  # 같은 제목이 6시간 뒤 다시 나온 경우
-        ev["key"] = hashlib.sha1((ev["key"] + ev["first_seen"]).encode()).hexdigest()[:12]
+        ev["key"] = hashlib.sha1((ev["key"] + ev["first_seen"]).encode(), usedforsecurity=False).hexdigest()[:12]
     events[ev["key"]] = ev
     return ev, True
 
