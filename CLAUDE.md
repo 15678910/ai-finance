@@ -11,6 +11,7 @@ GitHub Pages 정적 대시보드(`docs/`). 수집기(`*.py`)가 `docs/*.json`을
 
 | 날짜 | 실수 | 대처 |
 |---|---|---|
+| 2027-01-01 | 시세만 갱신하는 워크플로(`sao-aggregator`·`overseas-market` 등)가 `generate_dashboard_data.py`를 돌릴 때 러너에 `output/daily/`(gitignore)가 없어 포트폴리오·지정학 세부를 빈 값으로, 레짐·심리를 기술적 대체값으로 덮어씀 → 분석 직후 20분 만에 대시보드에서 사라짐 | 새 분석이 없으면 기존 `data.json`의 분석 값과 `generated_at`을 이어받는다 (`tests/test_dashboard_carry_over.py`). `data.json`에 분석 전용 값을 추가할 때는 분석 폴더 없이 재생성해도 남는지 확인한다 |
 | 2026-12-25 | 급락 알림(`_check_circuit_breakers`)이 국내 종목을 접미사 없이(`005930`) yfinance로 조회하고 실패를 `continue`로 삼킴 → 국내 16종목이 알림에서 계속 빠짐 | 6자리 코드는 `.KS` → `.KQ` 순으로 조회하고, 시세를 못 받은 종목은 로그에 남긴다 (`tests/test_circuit_breakers.py`) |
 | 2026-12-18 | `.bat`의 `for /f ('"%GIT%" ... --grep="..."')`처럼 따옴표 쌍이 둘 이상이면 `cmd /c`가 바깥 따옴표를 벗겨 명령이 조용히 실패(변수가 빈 값) → 가드가 엉뚱하게 동작 | `for /f` 명령 안에는 따옴표 쌍을 하나만 둔다(필요하면 `--fixed-strings` 등 따옴표 없는 형태). 새 `for /f` 줄은 실제 cmd.exe로 한 번 돌려 값을 확인한다 |
 | 2026-12-10 | `test_short_pressure.py`가 수집기 `run()`을 전송을 막지 않고 실행 → `config/.env`의 진짜 토큰으로 가짜 공매도 데이터가 시험할 때마다 텔레그램에 전송됨 | `tests/conftest.py`가 시험 중 텔레그램 주소 조회를 막는다. 지우지 않는다. 하위 프로세스로 스크립트를 돌리는 시험에는 적용되지 않는다 |

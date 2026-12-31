@@ -1144,6 +1144,47 @@ def generate_insights(macro: dict, macro_detail: dict, geopolitical: dict, portf
 # 메인 로직
 # ---------------------------------------------------------------------------
 
+# 일일 분석(output/daily/)은 gitignore라 시세만 갱신하는 워크플로 러너에는 없다.
+# 그때 빈 값으로 덮어쓰지 않도록 기존 data.json의 분석 값을 이어받는다.
+_ANALYSIS_STOCK_KEYS = ("regime", "sentiment_label", "sentiment_score")
+
+
+def _load_json(path: str) -> dict:
+    """JSON 객체를 읽는다. 없거나 읽지 못하면 빈 dict."""
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except Exception as e:
+        print(f"[WARN] {os.path.basename(path)} 로드 실패: {e}")
+        return {}
+
+
+def _fill_empty(new, old):
+    """new의 빈 값(None·N/A·빈 문자열/목록/dict)을 old로 채운다. dict는 안쪽까지 채운다."""
+    if isinstance(new, dict) and isinstance(old, dict):
+        return {**old, **{k: _fill_empty(v, old.get(k)) for k, v in new.items()}}
+    is_empty = new is None or new == "N/A" or (isinstance(new, (str, list, dict)) and not new)
+    return old if is_empty and old is not None else new
+
+
+def _carry_over_stocks(sectors: list, old_sectors: list, analyzed: set) -> None:
+    """분석 대상 종목의 레짐·심리와 비어 있는 52주 고저를 기존 값으로 되돌린다. 그 밖의 종목은 새 기술적 계산을 쓴다."""
+    old_stocks = {st.get("ticker"): st for sec in old_sectors for st in sec.get("stocks", [])}
+    for sec in sectors:
+        for st in sec.get("stocks", []):
+            old = old_stocks.get(st.get("ticker"))
+            if st.get("ticker") not in analyzed or not old:
+                continue
+            if old.get("regime") not in (None, "", "N/A"):
+                st.update({k: old[k] for k in _ANALYSIS_STOCK_KEYS if k in old})
+            for k in ("high_52w", "low_52w"):
+                if st.get(k) is None and old.get(k) is not None:
+                    st[k] = old[k]
+
+
 def generate(date_str: str, daily_dir: str, output_path: str) -> bool:
     """데이터를 수집해 output_path에 JSON을 저장합니다."""
 
@@ -1160,6 +1201,15 @@ def generate(date_str: str, daily_dir: str, output_path: str) -> bool:
     summary_path = os.path.join(daily_dir, summary_filename)
     print(f"[INFO] 종합요약 파싱 중: {summary_path}")
     parsed = parse_summary_txt(summary_path)
+
+    # 기존 data.json (분석 값·sectors·macro 보존용)
+    old_data = _load_json(output_path)
+    has_analysis = bool(parsed["sectors"])
+    if not has_analysis and old_data.get("generated_at"):
+        # 시세만 다시 모으는 실행 — 분석 기준 시각은 원래 분석의 것을 유지한다
+        parsed["generated_at"] = old_data["generated_at"]
+        parsed["date"] = old_data.get("date") or parsed["date"]
+        print(f"[INFO] 새 분석 없음 → 기존 분석 값 유지 ({parsed['generated_at']})")
 
     if not parsed["date"]:
         parsed["date"] = f"{date_str[:4]}-{date_str[4:6]}-{date_str[6:]}"
@@ -1313,14 +1363,12 @@ def generate(date_str: str, daily_dir: str, output_path: str) -> bool:
         except Exception as e:
             print(f"[WARN] 지정학 top_news 폴백 실패: {e}")
 
-    # 기존 data.json 로드 (sectors/macro 보존용)
-    old_data: dict = {}
-    if os.path.exists(output_path):
-        try:
-            with open(output_path, encoding="utf-8") as f:
-                old_data = json.load(f)
-        except Exception as e:
-            print(f"[WARN] 기존 data.json 로드 실패: {e}")
+    # 분석 파일이 없으면 캐시·RSS로도 못 채운 값을 기존 분석에서 이어받는다
+    if not has_analysis:
+        macro_detail = _fill_empty(macro_detail, old_data.get("macro_detail"))
+        geopolitical = _fill_empty(geopolitical, old_data.get("geopolitical"))
+        if not portfolios["sectors"]:
+            portfolios = old_data.get("portfolios") or portfolios
 
     # 8) 인사이트 생성
     print(f"[INFO] 인사이트 생성 중...")
@@ -1648,6 +1696,9 @@ def generate(date_str: str, daily_dir: str, output_path: str) -> bool:
             print(f"[INFO] 새 분석 데이터 없음 → 기존 sectors 보존 ({len(old_sectors)}개)")
         if not final_macro:
             final_macro = old_data.get("macro", {})
+
+    if not has_analysis:
+        _carry_over_stocks(final_sectors, old_data.get("sectors") or [], set(name_to_ticker.values()))
 
     output_data = {
         "date": parsed["date"],

@@ -73,3 +73,13 @@ def test_missing_file_listed():
     now = datetime(2026, 11, 3, 10, 0, tzinfo=FM.KST)
     _, _, missing, _ = FM.evaluate([("nope.json", 8)], now, lambda f: None)
     assert missing == ["nope.json"]
+
+
+def test_data_json_stalled_price_refresh_is_detected_even_if_analysis_is_recent():
+    now = datetime(2027, 1, 5, 12, 0, tzinfo=FM.KST)
+
+    def stale_for(refreshed):
+        d = {"generated_at": "2027-01-05 08:00:00", "data_refreshed_at": refreshed}
+        return [r["file"] for r in FM.evaluate([("data.json", 12)], now, lambda f: d)[0]]
+    assert stale_for("2027-01-05 01:00:00") == ["data.json"]
+    assert stale_for("2027-01-05 11:00:00") == []
