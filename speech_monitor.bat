@@ -107,32 +107,47 @@ for /f "delims=" %%s in ('"%GIT%" rev-parse -q --verify refs/stash 2^>nul') do s
 set "MYSTASH="
 if defined STASH1 if not "!STASH1!"=="!STASH0!" set "MYSTASH=1"
 
+REM Retry: any other git in this repo (a background fetch, the other .bat) can update
+REM origin/master at the same moment, and pull then fails with "cannot lock ref"
+REM (2027-01-01 18:32: one try, gave up, data published 28 minutes late). Push is rejected
+REM the same way when GitHub Actions pushes in between. Waits with ping: "timeout" needs a console.
+set "WAIT=10"
+set /a PINGS=WAIT+1
+set "TRY=0"
+:sync
+set /a TRY+=1
+set "STEP=pull --rebase"
 "%GIT%" pull --rebase -X theirs >> "%LOG%" 2>&1
-if errorlevel 1 (
-  REM This rebase started in this run, so aborting it only undoes this run's rebase.
-  echo [%date% %time%] ERROR: pull --rebase failed - aborted this run's rebase, push SKIPPED >> "%LOG%"
-  "%GIT%" rebase --abort >> "%LOG%" 2>&1
-  call :popstash
-  call :alert "Speech monitor: git pull --rebase failed, data NOT published. See speech_monitor.log"
-  goto end
+if not errorlevel 1 (
+  set "STEP=push"
+  "%GIT%" push >> "%LOG%" 2>&1
+  if not errorlevel 1 goto synced
 )
-"%GIT%" push >> "%LOG%" 2>&1
-if errorlevel 1 (
-  echo [%date% %time%] ERROR: push FAILED - data NOT published >> "%LOG%"
-  call :alert "Speech monitor: git push FAILED, data NOT published. See speech_monitor.log"
+REM A leftover rebase here started in this run (2a stops on older ones), so aborting is safe.
+if exist ".git\rebase-merge" "%GIT%" rebase --abort >> "%LOG%" 2>&1
+if exist ".git\rebase-apply" "%GIT%" rebase --abort >> "%LOG%" 2>&1
+if !TRY! LSS 4 (
+  echo [%date% %time%] WARN: git !STEP! failed, retry !TRY! of 3 in %WAIT%s >> "%LOG%"
+  ping -n !PINGS! 127.0.0.1 >nul
+  goto sync
+)
+echo [%date% %time%] ERROR: git !STEP! failed 4 times - data NOT published >> "%LOG%"
+call :popstash
+call :alert "Speech monitor: git !STEP! failed 4 times, data NOT published. See speech_monitor.log"
+goto end
+
+:synced
+REM Trust the ref, not the exit code: confirm nothing is left unpushed.
+set "AHEAD="
+for /f "delims=" %%a in ('"%GIT%" rev-list --count @{u}..HEAD 2^>nul') do set "AHEAD=%%a"
+if not defined AHEAD (
+  echo [%date% %time%] ERROR: no upstream for !BR! - cannot confirm push >> "%LOG%"
+  call :alert "Speech monitor: branch has no upstream, push NOT confirmed. See speech_monitor.log"
+) else if "!AHEAD!"=="0" (
+  echo [%date% %time%] PUSHED on !BR! >> "%LOG%"
 ) else (
-  REM Trust the ref, not the exit code: confirm nothing is left unpushed.
-  set "AHEAD="
-  for /f "delims=" %%a in ('"%GIT%" rev-list --count @{u}..HEAD 2^>nul') do set "AHEAD=%%a"
-  if not defined AHEAD (
-    echo [%date% %time%] ERROR: no upstream for !BR! - cannot confirm push >> "%LOG%"
-    call :alert "Speech monitor: branch has no upstream, push NOT confirmed. See speech_monitor.log"
-  ) else if "!AHEAD!"=="0" (
-    echo [%date% %time%] PUSHED on !BR! >> "%LOG%"
-  ) else (
-    echo [%date% %time%] ERROR: !AHEAD! commit^(s^) still unpushed on !BR! >> "%LOG%"
-    call :alert "Speech monitor: commits still unpushed after git push. See speech_monitor.log"
-  )
+  echo [%date% %time%] ERROR: !AHEAD! commit^(s^) still unpushed on !BR! >> "%LOG%"
+  call :alert "Speech monitor: commits still unpushed after git push. See speech_monitor.log"
 )
 call :popstash
 goto end
