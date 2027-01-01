@@ -163,7 +163,7 @@ def main():
         d = now.date()
         for _ in range(10):                       # 직전 거래일 탐색
             d -= timedelta(days=1)
-            if not is_closed(d, "KRX"):
+            if not is_closed(d, "KR"):
                 break
         if data.get("asof"):
             gap = (d - datetime.strptime(data["asof"], "%Y-%m-%d").date()).days
