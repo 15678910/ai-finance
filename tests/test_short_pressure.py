@@ -153,3 +153,22 @@ def test_telegram_summary_sent_once_per_asof(monkeypatch, tmp_path):
     assert SP.run(FakeStock(), NOW, docs=str(docs), output=str(out_file)) == 0 and len(sent) == 1   # 같은 기준일 재실행 → 재발송 없음
     monkeypatch.setattr(core, "get_secret", lambda k: None)
     assert SP.telegram_text(json.load(open(out_file, encoding="utf-8"))).count("\n") > 5
+
+
+def test_holiday_table_of_zeros_is_not_a_trading_day():
+    """KRX는 휴장일에도 전 종목을 거래량 0으로 채워 돌려준다 (2027-01-01 실제 발생)."""
+    import pandas as pd
+    codes = [f"{i:06d}" for i in range(60)]
+    zero = pd.DataFrame({"공매도": 0, "매수": 0, "비중": 0.0}, index=codes)
+    real = pd.DataFrame({"공매도": 0, "매수": 100, "비중": 0.0}, index=codes)
+    assert SP.parse_volume_table(zero, "KOSPI") == {}
+    assert len(SP.parse_volume_table(real, "KOSPI")) == 60   # 거래는 있고 공매도만 0인 날은 유효
+
+
+def test_history_drops_holiday_zero_dates_already_saved():
+    state = {"vol": {"A": [["2026-12-11", 4.0], ["2026-12-12", 0.0]],
+                     "B": [["2026-12-11", 0.0], ["2026-12-12", 0.0]]}}
+    raw = {"asof_vol": "2026-12-14", "vol": {"A": {"ratio": 6.0}, "B": {"ratio": 0.0}}}
+    vol = SP.update_history(state, raw)["vol"]
+    assert vol["A"] == [["2026-12-11", 4.0], ["2026-12-14", 6.0]]
+    assert vol["B"] == [["2026-12-11", 0.0], ["2026-12-14", 0.0]]

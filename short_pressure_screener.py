@@ -127,6 +127,9 @@ def parse_volume_table(df, market):
         out[code] = {"ratio": round(ratio, 2), "market": market,
                      "short_vol": int(_f(r.get(scol)) or 0) if scol else None,
                      "total_vol": int(_f(r.get(tcol)) or 0) if tcol else None}
+    # KRX는 휴장일에도 전 종목을 거래량 0으로 채워 돌려준다 — 거래일이 아니다.
+    if tcol and not any(r["total_vol"] for r in out.values()):
+        return {}
     return out
 
 
@@ -241,6 +244,10 @@ def update_history(state, raw, keep=KEEP_DAYS):
             lst.append([asof, r["ratio"]])
             lst.sort(key=lambda x: x[0])
             hist[code] = lst[-keep:]
+        # 전 종목이 0인 날짜는 예전에 휴장일이 거래일로 저장된 것 — 평균을 낮추므로 뺀다.
+        live = {x[0] for lst in hist.values() for x in lst if x[1]} | {asof}
+        for code in hist:
+            hist[code] = [x for x in hist[code] if x[0] in live]
         state[asof_key] = asof
     state["saved_at"] = datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S KST")
     return state
