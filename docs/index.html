@@ -19,6 +19,7 @@
 <script src="./loan_balance_view.js"></script>
 <script src="./volume_picks_view.js"></script>
 <script src="./earnings_paper_view.js"></script>
+<script src="./market_card.js"></script>
 
 <style>
 /* ─── Reset & Base ─────────────────────────────────────── */
@@ -7901,7 +7902,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
 
     // 카테고리별 그룹화 — 상단 헤더 내비용 (우선순위 순서 매칭: 위 카테고리가 먼저 가져감)
     const CATS = [
-      ['시장 개요', /모닝 브리핑|AI 인사이트|AI 투자 코멘트|매크로 환경|글로벌 시가총액/],
+      ['시장 개요', /오늘의 시장 상황|모닝 브리핑|AI 인사이트|AI 투자 코멘트|매크로 환경|글로벌 시가총액/],
       ['해외 시장', /해외 시장 동향|코스피 밸류에이션|성장 대비 부채|일본 경제 위기|섹터별 종목 분석|차트 분석|AI 생태계 밸류에이션|Tactical Capital Map/],
       ['내 포트폴리오', /내 포트폴리오/],
       ['노후준비', /노후 준비/],
@@ -15535,7 +15536,7 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
       Promise.all([
         fetch('./market_breadth.json?v=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
         fetch('./flow_streak.json?v=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
-      ]).then(([b, s]) => { if (b || s) { try { renderMarketGate(b, s); } catch (e) { } try { if (window.__mnData) renderMinervini(window.__mnData); } catch (e) { } } });   // 미너비니 배지(수급) 갱신
+      ]).then(([b, s]) => { if (window.MarketCard) MarketCard.start(b, scheduleNavRebuild); if (b || s) { try { renderMarketGate(b, s); } catch (e) { } try { if (window.__mnData) renderMinervini(window.__mnData); } catch (e) { } } });   // 미너비니 배지(수급) 갱신
       // 미너비니 스크리너 (트렌드 템플릿 + VCP) — 게이트 섹션 뒤
       fetch('./minervini.json?v=' + Date.now(), { cache: 'no-store' })
         .then(r => r.ok ? r.json() : null).catch(() => null)
