@@ -85,7 +85,79 @@ if errorlevel 1 (
   goto end
 )
 
-REM Pop only a stash this run created — never someone else's older stash.
+REM Retry: any other git in this repo (a background fetch, the other .bat) can update
+REM origin/master at the same moment, and fetch then fails with "cannot lock ref"
+REM (2027-01-01 18:32: one try, gave up, data published 28 minutes late). Push is rejected
+REM the same way when GitHub Actions pushes in between.
+REM Everything slow (fetch, push, waiting) runs with the worktree untouched. The stash is held
+REM only for the local rebase: a file the other job rewrites meanwhile must not be lost.
+REM Waits with ping: "timeout" needs a console.
+set "WAIT=10"
+set /a PINGS=WAIT+1
+set "TRY=0"
+call :mine
+set "MINE0=!MINE!"
+:sync
+set /a TRY+=1
+set "STEP=fetch"
+"%GIT%" fetch >> "%LOG%" 2>&1
+if errorlevel 1 goto again
+REM Someone may have switched branch or committed while we waited. Pushing would publish
+REM their unfinished work to the PUBLIC repo, so check again on every try and stop.
+set "NOWBR="
+for /f "delims=" %%b in ('"%GIT%" symbolic-ref --short -q HEAD') do set "NOWBR=%%b"
+if not "!NOWBR!"=="!BR!" goto moved
+call :mine
+if not defined MINE goto moved
+if !MINE! GTR !MINE0! goto moved
+set "STEP=rebase"
+call :rebase
+if errorlevel 1 goto again
+set "STEP=push"
+"%GIT%" push >> "%LOG%" 2>&1
+if not errorlevel 1 goto synced
+:again
+if !TRY! LSS 4 (
+  echo [%date% %time%] WARN: git !STEP! failed, retry !TRY! of 3 in %WAIT%s >> "%LOG%"
+  ping -n !PINGS! 127.0.0.1 >nul
+  goto sync
+)
+echo [%date% %time%] ERROR: git !STEP! failed 4 times - data NOT published >> "%LOG%"
+call :alert "KRX local update: git !STEP! failed 4 times, data NOT published. See update_kospi_valuation.log"
+goto end
+
+:moved
+echo [%date% %time%] STOP: branch or commits changed while publishing - data NOT published >> "%LOG%"
+call :alert "KRX local update: someone committed or switched branch in ai-finance while publishing, data NOT published. See update_kospi_valuation.log"
+goto end
+
+:synced
+REM Trust the ref, not the exit code: confirm nothing is left unpushed.
+set "AHEAD="
+for /f "delims=" %%a in ('"%GIT%" rev-list --count @{u}..HEAD 2^>nul') do set "AHEAD=%%a"
+if not defined AHEAD (
+  echo [%date% %time%] ERROR: no upstream for !BR! - cannot confirm push >> "%LOG%"
+  call :alert "KRX local update: branch has no upstream, push NOT confirmed. See update_kospi_valuation.log"
+) else if "!AHEAD!"=="0" (
+  echo [%date% %time%] PUSHED on !BR! >> "%LOG%"
+) else (
+  echo [%date% %time%] ERROR: !AHEAD! commit^(s^) still unpushed on !BR! >> "%LOG%"
+  call :alert "KRX local update: commits still unpushed after git push. See update_kospi_valuation.log"
+)
+goto end
+
+:mine
+REM Unpushed commits that are not our own "[automated]" data commits.
+REM One quoted pair only: a second one breaks cmd /c parsing in for /f.
+set "MINE="
+for /f "delims=" %%a in ('"%GIT%" rev-list --count --invert-grep --fixed-strings --grep=[automated] @{u}..HEAD 2^>nul') do set "MINE=%%a"
+goto :eof
+
+:rebase
+REM Never touch a rebase someone else started after check 2a.
+if exist ".git\rebase-merge" exit /b 1
+if exist ".git\rebase-apply" exit /b 1
+REM Pop only a stash this run created - never someone else's older stash.
 set "STASH0="
 set "STASH1="
 for /f "delims=" %%s in ('"%GIT%" rev-parse -q --verify refs/stash 2^>nul') do set "STASH0=%%s"
@@ -93,57 +165,33 @@ for /f "delims=" %%s in ('"%GIT%" rev-parse -q --verify refs/stash 2^>nul') do s
 for /f "delims=" %%s in ('"%GIT%" rev-parse -q --verify refs/stash 2^>nul') do set "STASH1=%%s"
 set "MYSTASH="
 if defined STASH1 if not "!STASH1!"=="!STASH0!" set "MYSTASH=1"
-
-"%GIT%" pull --rebase -X theirs >> "%LOG%" 2>&1
+set "RC=0"
+"%GIT%" rebase -X theirs @{u} >> "%LOG%" 2>&1
 if errorlevel 1 (
-  REM This rebase started in this run, so aborting it only undoes this run's rebase.
-  echo [%date% %time%] ERROR: pull --rebase failed - aborted this run's rebase, push SKIPPED >> "%LOG%"
+  set "RC=1"
   "%GIT%" rebase --abort >> "%LOG%" 2>&1
-  call :popstash
-  call :alert "KRX local update: git pull --rebase failed, data NOT published. See update_kospi_valuation.log"
-  goto end
-)
-"%GIT%" push >> "%LOG%" 2>&1
-if errorlevel 1 (
-  echo [%date% %time%] ERROR: push FAILED - data NOT published >> "%LOG%"
-  call :alert "KRX local update: git push FAILED, data NOT published. See update_kospi_valuation.log"
-) else (
-  REM Trust the ref, not the exit code: confirm nothing is left unpushed.
-  set "AHEAD="
-  for /f "delims=" %%a in ('"%GIT%" rev-list --count @{u}..HEAD 2^>nul') do set "AHEAD=%%a"
-  if not defined AHEAD (
-    echo [%date% %time%] ERROR: no upstream for !BR! - cannot confirm push >> "%LOG%"
-    call :alert "KRX local update: branch has no upstream, push NOT confirmed. See update_kospi_valuation.log"
-  ) else if "!AHEAD!"=="0" (
-    echo [%date% %time%] PUSHED on !BR! >> "%LOG%"
-  ) else (
-    echo [%date% %time%] ERROR: !AHEAD! commit^(s^) still unpushed on !BR! >> "%LOG%"
-    call :alert "KRX local update: commits still unpushed after git push. See update_kospi_valuation.log"
-  )
 )
 call :popstash
-goto end
+exit /b !RC!
 
 :popstash
 if not defined MYSTASH goto :eof
-"%GIT%" stash pop >> "%LOG%" 2>&1
-if not errorlevel 1 goto popdone
-REM A failed pop keeps the stash entry. Leaving conflict markers in the tree would
-REM break every later run (stash push and pull --rebase both refuse an unmerged tree).
-REM Reset the tree to HEAD, but ONLY while our stash entry still exists: then every
-REM local change is still in it and nothing is lost. Ignored files are untouched.
+set "MYSTASH="
+REM "stash pop" takes the newest entry: make sure it is still ours.
 set "STASH2="
 for /f "delims=" %%s in ('"%GIT%" rev-parse -q --verify refs/stash 2^>nul') do set "STASH2=%%s"
-if "!STASH2!"=="!STASH1!" (
-  "%GIT%" reset -q --hard HEAD >> "%LOG%" 2>&1
-  echo [%date% %time%] WARN: stash pop conflicted - tree reset to HEAD, local changes kept in stash@{0} [wip-kv] >> "%LOG%"
-  call :alert "KRX local update: data pushed, but your local edits conflicted with it. They are saved in git stash@{0} (wip-kv)."
-) else (
-  echo [%date% %time%] ERROR: stash pop failed and stash ref changed - tree left as is, inspect manually >> "%LOG%"
-  call :alert "KRX local update: git stash pop failed, inspect ai-finance manually. See update_kospi_valuation.log"
-)
-:popdone
-set "MYSTASH="
+if not "!STASH2!"=="!STASH1!" goto popkept
+"%GIT%" stash pop >> "%LOG%" 2>&1
+if not errorlevel 1 goto :eof
+REM A failed pop keeps the stash entry. Conflict markers left in the tree would break every
+REM later run, so reset to HEAD - but ONLY for a real conflict (unmerged files). When pop
+REM refuses because a file was rewritten meanwhile, that newer content is in no stash: keep it.
+set "UNMERGED="
+for /f "delims=" %%s in ('"%GIT%" ls-files -u 2^>nul') do set "UNMERGED=1"
+if defined UNMERGED "%GIT%" reset -q --hard HEAD >> "%LOG%" 2>&1
+:popkept
+echo [%date% %time%] WARN: local changes not restored - kept in git stash [wip-kv] >> "%LOG%"
+call :alert "KRX local update: some local edits in ai-finance could not be restored. They are saved in git stash (wip-kv). See update_kospi_valuation.log"
 goto :eof
 
 :alert
