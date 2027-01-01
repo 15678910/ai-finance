@@ -11,6 +11,7 @@ GitHub Pages 정적 대시보드(`docs/`). 수집기(`*.py`)가 `docs/*.json`을
 
 | 날짜 | 실수 | 대처 |
 |---|---|---|
+| 2027-01-01 | KRX가 휴장일에도 전 종목을 거래량 0으로 채운 표를 돌려줘 공매도 스크리너가 휴장일을 거래일로 저장 → 기준일이 `2027-01-01`로 찍히고 평균 비중이 낮아짐 | 행 수만 보고 거래일로 판단하지 않는다. 거래량 합이 0이면 휴장일이다 (`tests/test_short_pressure.py`) |
 | 2027-01-01 | KRX가 2026-12-25에 구매 이력 없는 회원 정보를 파기하고 통계를 로그인 없이 열었는데, 수집기는 로그인 거부(CD005 아이디 미존재)면 스스로 멈춰 로컬 데이터가 12-24에서 멈춤. 처음에는 계정 문제로 보고 재가입을 안내함 | pykrx는 `core/krx.py`의 `load_stock()`으로만 불러온다(로그인 안 함). 로그인 거부가 나오면 자격증명을 의심하기 전에 사이트 로그인 화면의 공지를 먼저 읽는다 (`tests/test_krx_no_login.py`) |
 | 2027-01-01 | 시세만 갱신하는 워크플로(`sao-aggregator`·`overseas-market` 등)가 `generate_dashboard_data.py`를 돌릴 때 러너에 `output/daily/`(gitignore)가 없어 포트폴리오·지정학 세부를 빈 값으로, 레짐·심리를 기술적 대체값으로 덮어씀 → 분석 직후 20분 만에 대시보드에서 사라짐 | 새 분석이 없으면 기존 `data.json`의 분석 값과 `generated_at`을 이어받는다 (`tests/test_dashboard_carry_over.py`). `data.json`에 분석 전용 값을 추가할 때는 분석 폴더 없이 재생성해도 남는지 확인한다 |
 | 2026-12-25 | 급락 알림(`_check_circuit_breakers`)이 국내 종목을 접미사 없이(`005930`) yfinance로 조회하고 실패를 `continue`로 삼킴 → 국내 16종목이 알림에서 계속 빠짐 | 6자리 코드는 `.KS` → `.KQ` 순으로 조회하고, 시세를 못 받은 종목은 로그에 남긴다 (`tests/test_circuit_breakers.py`) |
