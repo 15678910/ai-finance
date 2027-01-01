@@ -33,7 +33,7 @@ GitHub Pages 정적 대시보드(`docs/`). 수집기(`*.py`)가 `docs/*.json`을
 ## 로컬 전용 수집기
 
 KRX·INDEXerGO는 GitHub 데이터센터 IP를 막는다. 아래는 작업 스케줄러 "KOSPI Valuation Update"(매일 18:30)가 `update_kospi_valuation.bat`으로 실행한다:
-`kospi_valuation_monitor.py`, `short_interest_monitor.py`(끝에서 `short_pressure_screener.run()`을 이어서 호출 → `docs/short_pressure.json`), `loan_balance_monitor.py`(KOFIA 대차잔고 `docs/loan_balance.json`, 로그인 불필요), `personal_buy_dist.py`, `stock_financials.py`, `stock_screener.py`.
+`kospi_valuation_monitor.py`, `short_interest_monitor.py`(끝에서 `short_pressure_screener.run()`을 이어서 호출 → `docs/short_pressure.json`), `loan_balance_monitor.py`(KOFIA 대차잔고 `docs/loan_balance.json`, 로그인 불필요), `personal_buy_dist.py`, `volume_picks.py`(거래량 돌파 후보 `docs/volume_picks.json`, 업종표 `docs/sector_map.json`은 7일마다. 규칙은 `core/volume_rules.py`와 `docs/volume_picks_view.js` 두 곳에 있으니 함께 고친다), `stock_financials.py`, `stock_screener.py`.
 KOFIA(freesis.kofia.or.kr)·세이브로도 GitHub IP를 막는다(2026-12-06 `probe-kofia.yml` 점검).
 주요 인사 발언 요약 `speech_monitor.py`는 작업 스케줄러 "Speech Monitor"(15분)가 `speech_monitor.bat`으로 실행한다. 요약은 구독 `claude -p`(`core/claude_cli.py`, `--safe-mode`·도구 끔·ANTHROPIC env 제거)라 Actions로 옮기지 않는다(비용금지).
 `.bat`은 수집 뒤에 pull하므로 새 수집기 코드는 **다음다음 실행**부터 돈다 (첫 실행이 pull, 그다음 실행이 새 코드).

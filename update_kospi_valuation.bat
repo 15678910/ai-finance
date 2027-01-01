@@ -17,7 +17,7 @@ cd /d "C:\Users\lacoi\Desktop\ai-finance"
 set "PY=C:\Python313\python.exe"
 set "GIT=C:\Program Files\Git\mingw64\bin\git.exe"
 set "LOG=update_kospi_valuation.log"
-set "PATHS=docs/kospi_valuation.json docs/short_interest.json docs/short_pressure.json docs/short_pressure_state.json docs/loan_balance.json docs/loan_balance_state.json docs/personal_buy_dist.json docs/stock_financials.json docs/stock_screener.json"
+set "PATHS=docs/kospi_valuation.json docs/short_interest.json docs/short_pressure.json docs/short_pressure_state.json docs/loan_balance.json docs/loan_balance_state.json docs/personal_buy_dist.json docs/stock_financials.json docs/stock_screener.json docs/volume_picks.json docs/volume_picks_state.json docs/sector_map.json"
 
 echo [%date% %time%] START >> "%LOG%"
 
@@ -47,7 +47,7 @@ if not defined BR (
 REM 1) collect. A collector exits non-zero when it got no data and kept the old file.
 REM    Alert once with the names: KRX closing access again must not go unnoticed.
 set "FAILED="
-for %%c in (kospi_valuation_monitor short_interest_monitor loan_balance_monitor personal_buy_dist stock_financials stock_screener) do (
+for %%c in (kospi_valuation_monitor short_interest_monitor loan_balance_monitor personal_buy_dist volume_picks stock_financials stock_screener) do (
   "%PY%" %%c.py >> "%LOG%" 2>&1
   if errorlevel 1 set "FAILED=!FAILED! %%c"
 )

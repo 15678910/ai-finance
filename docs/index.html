@@ -17,6 +17,7 @@
 <script src="./forecast_yearly.js"></script>
 <script src="./portfolio_risk.js"></script>
 <script src="./loan_balance_view.js"></script>
+<script src="./volume_picks_view.js"></script>
 
 <style>
 /* ─── Reset & Base ─────────────────────────────────────── */
@@ -15560,6 +15561,10 @@ HY < 3.5%p     → 위험자산 선호, 반도체·바이오 비중 확대 (현�
       fetch('./short_pressure.json?v=' + Date.now(), { cache: 'no-store' })
         .then(r => r.ok ? r.json() : null).catch(() => null)
         .then(d => { if (d) { try { renderShortPressure(d); } catch (e) { } try { if (window.__mnData) renderMinervini(window.__mnData); } catch (e) { } } });   // 미너비니 배지(공매도) 갱신
+      // 거래량 돌파 후보 (KRX, 로컬 스케줄러 수집 + 장중 중계 서버 시세)
+      fetch('./volume_picks.json?v=' + Date.now(), { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null).catch(() => null)
+        .then(d => { if (d && window.VolumePicks) { try { VolumePicks.start(d, PF_LIVE_PROXY, scheduleNavRebuild); } catch (e) { console.error('volume picks', e); } } });
       // 대차잔고 (KOFIA, 로컬 스케줄러 수집) — 도착하면 공매도 표의 '대차잔고' 열 갱신
       fetch('./loan_balance.json?v=' + Date.now(), { cache: 'no-store' })
         .then(r => r.ok ? r.json() : null).catch(() => null)
