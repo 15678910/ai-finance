@@ -214,9 +214,9 @@ def test_missing_price_keeps_last_value_then_closes(monkeypatch):
     del ch["000010"]
     P.update(s, ch, sh, d, at(DAYS[105]))
     assert s["trades"][0]["status"] == "보유" and s["trades"][0]["excess"] == before
-    ch, sh, d = market(115)
+    ch, sh, d = market(116)
     del ch["000010"]
-    P.update(s, ch, sh, d, at(DAYS[114]))
+    P.update(s, ch, sh, d, at(DAYS[115]))
     assert s["trades"][0]["status"] == "종료" and s["trades"][0]["excess"] == before
 
 
@@ -235,3 +235,141 @@ def test_payload_hides_nothing_needed_by_view():
     P.update(s, *market(101), at(DAYS[100]))
     out = P.payload(s, DAYS[:101], at(DAYS[100]))
     assert out["open"] == {"n": 0} and out["hits"] == 1 and out["waiting"] == [] and out["trades"][0]["status"] == "대기"
+
+
+# ── 일시 장애가 기록을 지우거나 바꾸지 않는지 ──────────────────────────
+def test_waiting_and_unfinished_trades_end_when_price_never_comes(monkeypatch):
+    monkeypatch.setattr(R, "HOLD", 10)
+    s = state_with_event()
+    P.update(s, *market(101), at(DAYS[100]))
+    for n, want in ((104, "대기"), (110, "제외")):
+        ch, sh, d = market(n)
+        del ch["000010"]
+        P.update(s, ch, sh, d, at(DAYS[n - 1]))
+        assert s["trades"][0]["status"] == want
+
+
+def test_one_empty_answer_on_the_last_day_does_not_close(monkeypatch):
+    monkeypatch.setattr(R, "HOLD", 10)
+    s = state_with_event()
+    P.update(s, *market(101), at(DAYS[100]))
+    P.update(s, *market(105), at(DAYS[104]))
+    ch, sh, d = market(111)
+    del ch["000010"]
+    P.update(s, ch, sh, d, at(DAYS[110]))
+    assert s["trades"][0]["status"] == "보유"
+    P.update(s, *market(112, after=2), at(DAYS[111]))
+    assert s["trades"][0]["status"] == "종료" and s["trades"][0]["ret"] == pytest.approx(1.0)
+
+
+def test_event_without_price_does_not_wait_forever():
+    s = state_with_event()
+    ch, sh, d = market(112)
+    del ch["000010"]
+    P.update(s, ch, sh, d, at(DAYS[111]))
+    assert "시세" in s["events"][0]["result"] and not s["trades"]
+
+
+def test_half_market_list_is_refused(monkeypatch):
+    rows = {"KOSPI": 900, "KOSDAQ": 100}
+    monkeypatch.setattr(P, "_fetch_market", lambda m, n: [{"code": f"{i:05d}0", "name": "x", "mv_eok": 6000} for i in range(rows[m])])
+    with pytest.raises(RuntimeError, match="KOSDAQ"):
+        P.fetch_caps()
+    rows["KOSDAQ"] = 1700
+    assert P.fetch_caps()["000000"] == 6000e8
+
+
+class Run:
+    """run() 을 네트워크 없이 돌린다"""
+    def __init__(self, mp, tmp):
+        self.state, self.rows, self.read, self.listing, self.seen_scan = {**blank(), "history": [[f"{DAYS[90]}", f"h{i}", 2026, 3, i / 1e6] for i in range(300)]}, [], {}, None, []
+        self.state["scanned"] = DAYS[99]
+        self.n = 100
+        mp.setattr(P, "DOCS", str(tmp))
+        mp.setattr(P, "_key", lambda: "k")
+        mp.setattr(P, "load_state", lambda *a: self.state)
+        mp.setattr(P, "save_state", lambda n, s, d: bool(self.__setattr__("state", copy.deepcopy(s))) or True)
+        mp.setattr(P, "fetch_caps", lambda: {c: 1e12 for c in self.market()[0]})
+        mp.setattr(P.time, "sleep", lambda s: None)
+        mp.setattr(P, "fetch_chart", lambda c, a, b: dict(self.market()[0].get(c) or self.market()[0]["001000"]))
+        mp.setattr(P, "dart_list", self.list)
+        mp.setattr(P, "read_filing", self.reader)
+
+    def market(self):
+        return market(self.n)
+
+    def list(self, key, kind, a, b):
+        if self.listing:
+            raise self.listing
+        return [r for r in self.rows if kind == "I" and a <= r["rcept_dt"] <= b]
+
+    def reader(self, key, row):
+        v = self.read.get(row["rcept_no"])
+        if isinstance(v, Exception):
+            raise v
+        return v or (2026, 4, 9e11, 0.0)
+
+    def go(self, n):
+        self.n = n
+        P.run(at(DAYS[n - 1]))
+
+
+@pytest.fixture
+def runner(monkeypatch, tmp_path):
+    return Run(monkeypatch, tmp_path)
+
+
+def row_at(k, **kw):
+    return filing(rcept_dt=DAYS[k].replace("-", ""), **kw)
+
+
+@pytest.mark.parametrize("err", [RuntimeError("DART 재무 오류 900"), P.NotReady("공시 원문이 아직 없음")])
+def test_failed_filing_is_read_again_even_after_the_scan_window(runner, err):
+    runner.rows, runner.read = [row_at(99, rcept_no="7")], {"7": err}
+    runner.state["history"] = [[DAYS[90], f"h{i}", 2026, 3, i / 1e6] for i in range(300)]
+    runner.go(100)
+    assert "7" in runner.state["retry"] and not runner.state["events"] and runner.state["scanned"] == DAYS[99]
+    runner.rows = []                          # 목록 창을 벗어나도
+    runner.go(101)
+    assert "7" in runner.state["retry"]
+    runner.read = {"7": quarter_of(DAYS[99])}
+    runner.go(102)
+    assert runner.state["events"][0]["rcept_no"] == "7" and not runner.state["retry"] and "7" in runner.state["seen"]
+
+
+def quarter_of(day):
+    """그 날짜 직전에 끝난 분기"""
+    y, m = int(day[:4]), int(day[5:7])
+    q = (m - 1) // 3
+    return (y, q, 9e11, 0.0) if q else (y - 1, 4, 9e11, 0.0)
+
+
+def test_listing_failure_still_updates_open_trades(runner):
+    runner.state["events"] = state_with_event()["events"]
+    runner.go(101)
+    assert runner.state["trades"][0]["status"] == "대기"
+    runner.listing = RuntimeError("DART 목록 오류 800")
+    with pytest.raises(RuntimeError, match="800"):
+        runner.go(102)
+    assert runner.state["trades"][0]["status"] == "보유" and runner.state["scanned"] == DAYS[100]
+
+
+def test_many_failures_turn_the_run_red_after_saving(runner):
+    runner.rows = [row_at(99, rcept_no=str(i), stock_code="000010") for i in range(3)]
+    runner.read = {str(i): RuntimeError("x") for i in range(3)}
+    with pytest.raises(RuntimeError, match="3건"):
+        runner.go(100)
+    assert len(runner.state["retry"]) == 3
+
+
+@pytest.mark.parametrize("has_cfs", [True, False])
+def test_separate_figures_only_when_there_is_no_consolidated(monkeypatch, has_cfs):
+    monkeypatch.setattr(P, "filing_html", lambda *a: "")
+    monkeypatch.setattr(R, "parse_filing", lambda h: {"kind": "q", "con": False, "end": "2026-09-30", "cur": 2.0, "prev": 1.0})
+    monkeypatch.setattr(P, "accounts", lambda *a: {("000010", "CFS" if has_cfs else "OFS"): (1.0, 3.0)})
+    row = filing(corp_code="c")
+    if has_cfs:
+        with pytest.raises(ValueError, match="별도"):
+            P.read_filing("k", row)
+    else:
+        assert P.read_filing("k", row) == (2026, 3, 2.0, 1.0)
