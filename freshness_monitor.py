@@ -47,7 +47,7 @@ MONITORED = [
     ("morning_report.json", 27), ("investor_flow.json", 30), ("market_investor_breakdown.json", 30),
     ("market_breadth.json", 30), ("flow_streak.json", 30),
     ("market_cap_tracker.json", 8), ("machine_economy.json", 8),
-    # 2026-12-05 추가: 공매도 압력 스크리너 — 로컬 PC(18:30)가 KRX 로그인으로 수집. PC 꺼짐·KRX 잠금이면 여기서 드러나야 한다.
+    # 2026-12-05 추가: 공매도 압력 스크리너 — 로컬 PC(18:30)가 수집. PC 꺼짐·KRX 접근 제한이면 여기서 드러나야 한다.
     ("short_pressure.json", 30),
     ("crypto_breadth.json", 30),    # 매일 09:25 KST (주말 포함)
     # kospi_valuation.json: 원천(INDEXerGO)이 GitHub 데이터센터 IP를 지역차단(403) → 자동갱신 불가.

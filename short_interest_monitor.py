@@ -1,10 +1,8 @@
 """
 공매도 잔고 모니터 — 관심종목 잔고비율·추세·신호등
 ====================================================
-KRX는 2024년경부터 공매도 통계(정보데이터시스템·공매도종합포털 모두)에
-회원 로그인을 요구 + GitHub 데이터센터 IP 차단 → GitHub cron 불가.
-→ 내 PC(한국 IP) 로컬 스케줄러에서 pykrx(KRX 로그인)로 수집.
-   KRX_ID/KRX_PW 는 Windows 사용자 환경변수(setx)로 설정 (코드/저장소에 미포함).
+KRX가 GitHub 데이터센터 IP를 차단 → GitHub cron 불가.
+→ 내 PC(한국 IP) 로컬 스케줄러에서 pykrx로 수집. 로그인은 필요 없다(core/krx.py).
 
 수집 — 성격이 다른 두 지표를 함께 담는다
   1) 공매도 '잔고' 비율 (시총 대비 %)  · T+2 · 누적 잔량 → 느린 배경 지표
@@ -112,25 +110,12 @@ def main():
         except Exception:
             pass
 
-    if not (os.environ.get("KRX_ID") and os.environ.get("KRX_PW")):
-        print("[INFO] KRX_ID/KRX_PW 환경변수 미설정 — 공매도 잔고는 KRX 로그인 필수라 수집 불가.")
-        print("       setx KRX_ID / setx KRX_PW 로 설정 후 재실행하세요. 기존 파일 보존.")
-        return 0                       # 스케줄러 전체 실패 방지
-
     try:
-        from pykrx import stock
+        from core.krx import load_stock
+        stock = load_stock()
     except Exception as e:
-        print(f"[ERROR] pykrx import 실패: {e}")
+        print(f"[ERROR] pykrx 준비 실패: {e}")
         return 1
-
-    # 로그인 사전 점검 — 실패 시 즉시 중단(종목마다 재시도해 계정 잠금되는 것 방지)
-    try:
-        from pykrx.website.comm.auth import login_krx
-        if not login_krx(os.environ["KRX_ID"], os.environ["KRX_PW"]):
-            print("[ERROR] KRX 로그인 거부 — ID/비밀번호를 확인하세요. (반복 시도 방지 위해 중단, 기존 파일 보존)")
-            return 1
-    except ImportError:
-        pass                            # pykrx 구조 변경 시 사전점검 생략
 
     now = datetime.now(KST)
     frm = (now - timedelta(days=45)).strftime("%Y%m%d")   # ~20영업일 확보
@@ -203,13 +188,13 @@ def main():
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     print(f"[OK] {OUTPUT_FILE}  ({len(stocks)}종목 · 기준 {out['asof']})")
 
-    # 전 종목 공매도 압력·숏커버 스크리너 — 같은 로그인 세션을 재사용 (로그인 횟수를 늘리지 않는다)
+    # 전 종목 공매도 압력·숏커버 스크리너
     try:
         import short_pressure_screener
-        short_pressure_screener.run(stock, now)
+        return short_pressure_screener.run(stock, now)
     except Exception as e:
         print(f"[WARN] 공매도 압력 스크리너 실패(관심종목 파일은 정상): {str(e)[:120]}")
-    return 0
+        return 1
 
 
 if __name__ == "__main__":

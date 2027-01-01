@@ -11,6 +11,7 @@ GitHub Pages 정적 대시보드(`docs/`). 수집기(`*.py`)가 `docs/*.json`을
 
 | 날짜 | 실수 | 대처 |
 |---|---|---|
+| 2027-01-01 | KRX가 2026-12-25에 구매 이력 없는 회원 정보를 파기하고 통계를 로그인 없이 열었는데, 수집기는 로그인 거부(CD005 아이디 미존재)면 스스로 멈춰 로컬 데이터가 12-24에서 멈춤. 처음에는 계정 문제로 보고 재가입을 안내함 | pykrx는 `core/krx.py`의 `load_stock()`으로만 불러온다(로그인 안 함). 로그인 거부가 나오면 자격증명을 의심하기 전에 사이트 로그인 화면의 공지를 먼저 읽는다 (`tests/test_krx_no_login.py`) |
 | 2027-01-01 | 시세만 갱신하는 워크플로(`sao-aggregator`·`overseas-market` 등)가 `generate_dashboard_data.py`를 돌릴 때 러너에 `output/daily/`(gitignore)가 없어 포트폴리오·지정학 세부를 빈 값으로, 레짐·심리를 기술적 대체값으로 덮어씀 → 분석 직후 20분 만에 대시보드에서 사라짐 | 새 분석이 없으면 기존 `data.json`의 분석 값과 `generated_at`을 이어받는다 (`tests/test_dashboard_carry_over.py`). `data.json`에 분석 전용 값을 추가할 때는 분석 폴더 없이 재생성해도 남는지 확인한다 |
 | 2026-12-25 | 급락 알림(`_check_circuit_breakers`)이 국내 종목을 접미사 없이(`005930`) yfinance로 조회하고 실패를 `continue`로 삼킴 → 국내 16종목이 알림에서 계속 빠짐 | 6자리 코드는 `.KS` → `.KQ` 순으로 조회하고, 시세를 못 받은 종목은 로그에 남긴다 (`tests/test_circuit_breakers.py`) |
 | 2026-12-18 | `.bat`의 `for /f ('"%GIT%" ... --grep="..."')`처럼 따옴표 쌍이 둘 이상이면 `cmd /c`가 바깥 따옴표를 벗겨 명령이 조용히 실패(변수가 빈 값) → 가드가 엉뚱하게 동작 | `for /f` 명령 안에는 따옴표 쌍을 하나만 둔다(필요하면 `--fixed-strings` 등 따옴표 없는 형태). 새 `for /f` 줄은 실제 cmd.exe로 한 번 돌려 값을 확인한다 |
@@ -18,8 +19,8 @@ GitHub Pages 정적 대시보드(`docs/`). 수집기(`*.py`)가 `docs/*.json`을
 | 2026-12-10 | `.bat`의 `PATHS`에 아직 생성되지 않은 `loan_balance.json`이 있어 `git add`·`git commit`이 통째로 실패 → 로컬 KRX 데이터가 게시되지 않고 master가 origin과 갈라짐 | `.bat`이 실제로 있는 파일만 골라 커밋한다. `PATHS`에 새 파일을 넣을 때 첫 실행에 파일이 없는 경우를 확인한다 |
 | 2026-11-16 | 10-08 18:30 로컬 실행의 `pull --rebase`가 중단돼 `.git/rebase-merge`가 남고 HEAD가 떨어짐. 이후 5.5주 동안 detached HEAD에 커밋되어 push가 매번 실패했는데 `.bat`은 무조건 `PUSHED`를 기록함 → 공개 대시보드의 KRX 데이터 5종이 10-07에 멈춤 | `update_kospi_valuation.bat`에 중단 rebase 정리·브랜치 가드·push 결과 검사 추가. 확인: `git status -sb`가 `## master...origin/master`인지 |
 | 2026-11-16 | 오래된 rebase 상태를 `git rebase --abort`로 치우면 브랜치가 rebase 이전 시점으로 돌아간다 | 이미 브랜치를 따로 맞췄다면 HEAD를 건드리지 않는 `git rebase --quit`을 쓴다 |
-| 2026-11-16 | KRX 비밀번호 만료("패스워드 변경 필요") → 로컬 수집기 4개가 `KRX 로그인 거부`로 매일 중단 | 사용자가 krx.co.kr에서 변경 후 `KRX_PW` 재설정. Claude는 자격증명을 입력하지 않는다 |
-| 2026-11-16 | 비밀번호를 바꾼 뒤 확인 없이 전체 실행 + 단일 수집기 시험을 돌려 실패가 약 7번 쌓임 → KRX가 아이디/비밀번호 로그인을 잠금(카카오 로그인은 정상) | 자격증명을 바꾼 뒤에는 `python krx_login_check.py --registry`로 **한 번만** 확인하고 CD001일 때만 수집기를 돌린다. `.bat`은 이제 사전 점검 1회 후 실패하면 KRX 로그인 없이 진행하고 알린다 |
+| 2026-11-16 | KRX 비밀번호 만료("패스워드 변경 필요") → 로컬 수집기 4개가 `KRX 로그인 거부`로 매일 중단 | 사용자가 krx.co.kr에서 변경 후 `KRX_PW` 재설정. Claude는 자격증명을 입력하지 않는다 — **2027-01-01 이후 해당 없음(로그인 폐지, `krx_login_check.py` 삭제)** |
+| 2026-11-16 | 비밀번호를 바꾼 뒤 확인 없이 전체 실행 + 단일 수집기 시험을 돌려 실패가 약 7번 쌓임 → KRX가 아이디/비밀번호 로그인을 잠금(카카오 로그인은 정상) | 자격증명을 바꾼 뒤에는 `python krx_login_check.py --registry`로 **한 번만** 확인하고 CD001일 때만 수집기를 돌린다. `.bat`은 이제 사전 점검 1회 후 실패하면 KRX 로그인 없이 진행하고 알린다 — **2027-01-01 이후 해당 없음(로그인 폐지, `krx_login_check.py` 삭제)** |
 | 2026-11-17 | 이전 세션이 "한국 시장 폭 지표가 없다"며 새 KRX 수집기를 제안했지만 `market_breadth.py`(시총 상위 800, GitHub Actions)가 이미 있었다 | 새 지표를 계획하기 전에 `grep -rli <주제> --include=*.py .`와 `docs/*.json`부터 확인한다 |
 | 2026-12-06 | 네이버 링크를 공용 함수 `extLink()`로 바꾸며 문자열을 전역 치환했더니 함수 자신의 본문까지 치환돼 무한 재귀 → 국내 종목 클릭이 전부 무반응(렌더 try/catch가 예외를 삼킴). 미국 종목만 확인하고 국내 클릭은 재확인하지 않음 | `docs/index.html` 전역 치환 뒤에는 헤드리스 브라우저로 **기존 경로(국내 종목 클릭)**까지 다시 확인한다. 렌더 함수의 `catch (e) {}`는 조용히 삼키므로 디버그 때는 `window.__dbgErr`에 담아 본다 |
 | 2026-12-06 | `python3 -m pytest … \| tail -1 && git commit …` 은 tail의 종료 코드(0)만 보므로 테스트가 실패해도 커밋·병합이 진행됨 (PR #50) | 병합 전 검사는 `set -o pipefail` 또는 파이프 없이 실행해 pytest 종료 코드를 그대로 본다 |
@@ -29,7 +30,7 @@ GitHub Pages 정적 대시보드(`docs/`). 수집기(`*.py`)가 `docs/*.json`을
 ## 로컬 전용 수집기
 
 KRX·INDEXerGO는 GitHub 데이터센터 IP를 막는다. 아래는 작업 스케줄러 "KOSPI Valuation Update"(매일 18:30)가 `update_kospi_valuation.bat`으로 실행한다:
-`kospi_valuation_monitor.py`, `short_interest_monitor.py`(끝에서 `short_pressure_screener.run()`을 같은 KRX 로그인으로 호출 → `docs/short_pressure.json`), `loan_balance_monitor.py`(KOFIA 대차잔고, 로그인 불필요 — 첫 실행은 `docs/loan_balance_probe.json`에 응답 열을 기록하고 메뉴 ID·잔고 열을 확정한 뒤 본 수집), `personal_buy_dist.py`, `stock_financials.py`, `stock_screener.py`.
+`kospi_valuation_monitor.py`, `short_interest_monitor.py`(끝에서 `short_pressure_screener.run()`을 이어서 호출 → `docs/short_pressure.json`), `loan_balance_monitor.py`(KOFIA 대차잔고, 로그인 불필요 — 첫 실행은 `docs/loan_balance_probe.json`에 응답 열을 기록하고 메뉴 ID·잔고 열을 확정한 뒤 본 수집), `personal_buy_dist.py`, `stock_financials.py`, `stock_screener.py`.
 KOFIA(freesis.kofia.or.kr)·세이브로도 GitHub IP를 막는다(2026-12-06 `probe-kofia.yml` 점검).
 주요 인사 발언 요약 `speech_monitor.py`는 작업 스케줄러 "Speech Monitor"(15분)가 `speech_monitor.bat`으로 실행한다. 요약은 구독 `claude -p`(`core/claude_cli.py`, `--safe-mode`·도구 끔·ANTHROPIC env 제거)라 Actions로 옮기지 않는다(비용금지).
 `.bat`은 수집 뒤에 pull하므로 새 수집기 코드는 **다음다음 실행**부터 돈다 (첫 실행이 pull, 그다음 실행이 새 코드).

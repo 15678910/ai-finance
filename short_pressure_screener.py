@@ -1,8 +1,8 @@
 """
 공매도 압력·숏커버 스크리너 — 시총 상위 800 전 종목 (KRX, 로컬 스케줄러)
 =========================================================================
-short_interest_monitor.py(관심종목 8개)가 KRX 로그인에 성공한 뒤 같은 세션에서 `run(stock, now)`을
-부른다. 로그인을 따로 하지 않는다 — 로그인 시도가 쌓이면 KRX가 아이디/비밀번호 로그인을 잠근다(2026-11-16).
+short_interest_monitor.py(관심종목 8개)가 수집 끝에 `run(stock, now)`을 부른다.
+KRX 로그인은 필요 없다(core/krx.py).
 
 무엇을 보는가 (모두 '실행된 공매도'의 결과이지 미래 예측이 아니다)
   1) 거래비중 (T+1)  : 그날 거래량 중 공매도 비율. 전 종목(시장별 1회 호출) → 급증 종목 탐지
@@ -398,13 +398,13 @@ def screen(raw, state, xref, names=None):
 
 
 def run(stock_mod, now=None, docs=DOCS, output=OUTPUT_FILE):
-    """short_interest_monitor 가 로그인 뒤 호출. 실패 시 기존 파일 보존, 1 반환."""
+    """short_interest_monitor 가 수집 끝에 호출. 실패 시 기존 파일 보존, 1 반환."""
     now = now or datetime.now(KST)
     raw = collect(stock_mod, now)
     for e in raw["errors"]:
         print(f"  [WARN] {e}")
-    if not raw["vol"]:
-        print("[ERROR] 공매도 거래비중 전 종목 수집 실패 — short_pressure.json 기존 파일 보존.")
+    if not raw["vol"] or not raw["bal"]:
+        print("[ERROR] 공매도 거래비중 또는 잔고 상위 수집 실패 — short_pressure.json 기존 파일 보존.")
         return 1
     state = update_history(load_state(STATE_NAME, state_dir=docs), raw)
     save_state(STATE_NAME, state, state_dir=docs)
@@ -478,21 +478,15 @@ def notify(out, state, docs=DOCS):
 
 
 def main():
-    """단독 실행(수동 점검용). 평소에는 short_interest_monitor.py 가 로그인 뒤 run() 을 부른다."""
+    """단독 실행(수동 점검용). 평소에는 short_interest_monitor.py 가 run() 을 부른다."""
     if hasattr(sys.stdout, "reconfigure"):
         try:
             sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # type: ignore
         except Exception:
             pass
-    if not (os.environ.get("KRX_ID") and os.environ.get("KRX_PW")):
-        print("[INFO] KRX_ID/KRX_PW 미설정 — KRX 로그인 필수. 기존 파일 보존.")
-        return 0
     try:
-        from pykrx import stock
-        from pykrx.website.comm.auth import login_krx
-        if not login_krx(os.environ["KRX_ID"], os.environ["KRX_PW"]):
-            print("[ERROR] KRX 로그인 거부 — 반복 시도 금지(계정 잠금). 기존 파일 보존.")
-            return 1
+        from core.krx import load_stock
+        stock = load_stock()
     except Exception as e:
         print(f"[ERROR] pykrx 준비 실패: {e}")
         return 1
