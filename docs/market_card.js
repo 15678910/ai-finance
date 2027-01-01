@@ -36,7 +36,7 @@
       next: '두 평균선 위면 좋음, 둘 다 아래면 주의' }));
 
     const f = s.flow || {}, m = (f.markets || {}).kospi || {}, f5 = (m.summary_5d || {}).foreign, f20 = (m.summary_20d || {}).foreign, fd = ((m.rows || [])[0] || {}).date;
-    add('foreign', '외국인 수급', ok(f5, f20), !f.stale && fresh(fd, now, DAILY_MAX), md(fd), () => ({
+    add('foreign', '외국인 수급', ok(f5, f20) && (m.rows || []).length >= 20, !f.stale && fresh(fd, now, DAILY_MAX), md(fd), () => ({
       state: f20 > 0 ? 'good' : f5 > 0 ? 'mid' : 'bad',
       value: `20일 ${jo(f20)} · 최근 5일 ${jo(f5)} 원`,
       read: f20 > 0 ? (f5 < 0 ? '20일로는 샀지만 최근에는 파는 중' : '사는 중') : f5 > 0 ? '최근 사기 시작' : f5 / 5 > f20 / 20 ? '팔고 있지만 속도는 줄어듦' : '파는 속도가 줄지 않음',
@@ -44,21 +44,25 @@
 
     const pick = id => ((s.credit || {}).results || []).find(r => r.id === id) || {};
     const h = pick('BAMLH0A0HYM2'), t = pick('DGS10');
-    add('credit', '미국 신용 위험', ok(h.latest_value, h.median_1y, h.max_1y), fresh(h.latest_date, now, DAILY_MAX), md(h.latest_date), () => ({
-      state: h.latest_value >= h.max_1y || h.latest_value >= 5 ? 'bad' : h.latest_value <= h.median_1y ? 'good' : 'mid',
-      value: `위험 회사채 가산금리 ${h.latest_value.toFixed(2)}%p${ok(t.latest_value) ? ` · 10년 금리 ${t.latest_value.toFixed(2)}%` : ''}`,
-      read: h.latest_value >= h.max_1y ? '최근 1년 중 가장 높음' : h.latest_value <= h.median_1y ? '평소보다 낮아 안정적' : '위기는 아니지만 평소보다 높음',
-      next: `${h.median_1y.toFixed(2)} 이하면 좋음, ${Math.min(5, h.max_1y).toFixed(2)} 이상이면 주의` }));
+    const v = h.latest_value, mid = h.median_1y, limit = Math.min(5, h.max_1y);
+    add('credit', '미국 신용 위험', ok(v, mid, h.max_1y), fresh(h.latest_date, now, DAILY_MAX), md(h.latest_date), () => ({
+      state: v >= limit ? 'bad' : v <= mid ? 'good' : 'mid',
+      value: `위험 회사채 가산금리 ${v.toFixed(2)}%p${ok(t.latest_value) ? ` · 10년 금리 ${t.latest_value.toFixed(2)}%` : ''}`,
+      read: v >= h.max_1y ? '최근 1년 중 가장 높음' : v >= 5 ? '5%p 이상으로 위험을 크게 보는 수준' : v <= mid ? '평소보다 낮아 안정적' : '위기는 아니지만 평소보다 높음',
+      next: mid < limit ? `${mid.toFixed(2)} 이하면 좋음, ${limit.toFixed(2)} 이상이면 주의` : `${limit.toFixed(2)} 이상이면 주의, 그 아래면 좋음` }));
 
     const e = (s.trade || {}).summary || {}, period = (s.trade || {}).period, g = (s.world || {}).generated_at;
     const x = ((s.world || {}).all_markets || []).find(r => r.ticker === '^SOX') || {};
-    add('chip', '반도체 경기', ok(e.total_export_bn, e.yoy_pct, x.current, x.high_52w) && x.high_52w > 0, fresh(period, now, MONTHLY_MAX) && fresh(g, now, DAILY_MAX), md(g), () => {
+    // 수집기는 반도체 품목이 없으면 다른 최대 품목을 summary 에 넣는다
+    const isChip = String(e.headline_label || '').includes('반도체'), exportFresh = fresh(period, now, MONTHLY_MAX);
+    add('chip', '반도체 경기', ok(e.total_export_bn, e.yoy_pct, x.current, x.high_52w) && x.high_52w > 0 && isChip,
+      exportFresh && fresh(g, now, DAILY_MAX), md(exportFresh ? g : period), () => {
       const off = (1 - x.current / x.high_52w) * 100, up = e.yoy_pct > 0, near = x.current >= x.high_52w * 0.8;
       return {
         state: level(up, near),
-        value: `${Number(ymd(period).slice(5, 7))}월 수출 ${Math.round(e.total_export_bn)}억 달러 · 미국 반도체지수 고점보다 ${off.toFixed(0)}% 낮음`,
+        value: `${Number(ymd(period).slice(5, 7))}월 반도체 수출 ${Math.round(e.total_export_bn)}억 달러 · 미국 반도체지수 1년 고점${off < 0.5 ? ' 부근' : `보다 ${off.toFixed(0)}% 낮음`}`,
         read: up ? (near ? '수출과 주가가 모두 좋음' : '수출은 늘었지만 주가는 크게 내려온 상태') : (near ? '주가는 버티지만 수출이 줄어듦' : '수출과 주가가 모두 약함'),
-        next: '수출이 1년 전보다 늘고 지수가 고점의 80% 이상이면 좋음, 둘 다 아니면 주의' };
+        next: '반도체 수출이 1년 전보다 늘고 지수가 고점의 80% 이상이면 좋음, 둘 다 아니면 주의' };
     });
 
     const n = st => rows.filter(r => r.state === st).length;
@@ -75,7 +79,7 @@
       const [word, color] = LOOK[r.state];
       return `<div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--border);">
         <span style="flex:0 0 42px;text-align:center;font-size:0.6rem;font-weight:700;color:${color};border:1px solid ${color};border-radius:6px;padding:1px 0;">${word}</span>
-        <span style="flex:0 0 92px;font-size:0.7rem;font-weight:700;">${r.name}</span>
+        <span style="flex:0 0 104px;font-size:0.7rem;font-weight:700;">${r.name}</span>
         <span style="flex:1 1 240px;min-width:0;font-size:0.68rem;">${esc(r.value)}<span style="display:block;font-size:0.6rem;color:var(--text-muted);margin-top:2px;">${esc(r.read)}${r.date ? ` · ${esc(r.date)} 기준` : ''}</span></span>
         ${r.next ? `<span style="flex:1 1 200px;min-width:0;font-size:0.56rem;color:var(--text-muted);">${esc(r.next)}</span>` : ''}
       </div>`;

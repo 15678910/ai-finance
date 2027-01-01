@@ -15,7 +15,7 @@ BASE = {
     "flow": {"markets": {"kospi": {"rows": [{"date": "2026-12-30", "foreign": -1}] * 20, "summary_5d": {"foreign": -493360}, "summary_20d": {"foreign": -12648863}}}},
     "credit": {"results": [{"id": "BAMLH0A0HYM2", "latest_value": 3.56, "latest_date": "2026-12-30", "median_1y": 2.85, "max_1y": 3.91},
                            {"id": "DGS10", "latest_value": 5.06, "latest_date": "2026-12-30"}]},
-    "trade": {"period": "2026-11", "summary": {"total_export_bn": 461.18, "yoy_pct": 221.3}},
+    "trade": {"period": "2026-11", "summary": {"total_export_bn": 461.18, "yoy_pct": 221.3, "headline_label": "반도체 수출 (HS 8541+8542)"}},
     "world": {"generated_at": "2027-01-01 22:35:53 KST", "all_markets": [{"ticker": "^SOX", "current": 9339.92, "high_52w": 14655.29}]},
 }
 
@@ -87,6 +87,35 @@ def test_chip(yoy, sox, state):
     assert states(s)["chip"] == state
 
 
+def row(key, src):
+    return next(r for r in call("judge", src)["rows"] if r["key"] == key)
+
+
+@pytest.mark.parametrize("v,median", [(6.0, 2.85), (5.5, 6.0)])
+def test_credit_text_agrees_with_a_bad_state(v, median):
+    r = row("credit", edit(credit__results__0__latest_value=v, credit__results__0__median_1y=median, credit__results__0__max_1y=8.0))
+    assert r["state"] == "bad" and "5%p 이상" in r["read"]
+    assert "6.00 이하면 좋음" not in r["next"]
+
+
+def test_sox_above_its_recorded_high_is_not_a_negative_drop():
+    r = row("chip", edit(world__all_markets=[{"ticker": "^SOX", "current": 103, "high_52w": 100}]))
+    assert r["state"] == "good" and "-" not in r["value"] and "1년 고점 부근" in r["value"]
+
+
+def test_other_export_item_is_not_read_as_chips():
+    assert row("chip", edit(trade__summary__headline_label="승용차 수출"))["state"] == "none"
+
+
+def test_stale_export_shows_the_export_month_not_todays_date():
+    r = row("chip", edit(trade__period="2026-08"))
+    assert r["value"] == "오래된 자료" and r["date"] == "08/01"
+
+
+def test_fewer_than_20_days_is_not_called_20_days():
+    assert row("foreign", edit(flow__markets__kospi__rows=[{"date": "2026-12-30"}] * 12))["state"] == "none"
+
+
 def test_missing_or_old_data_is_never_judged():
     d = call("judge", {})
     assert [r["state"] for r in d["rows"]] == ["none"] * 5 and d["title"] == "판단 보류"
@@ -113,7 +142,7 @@ def test_render_has_no_broken_values(src):
 
 def test_render_shows_numbers_and_escapes():
     h = call("render")
-    for x in ("71.5%", "32.0%", "5,178", "43%", "−12.6조", "−0.5조", "3.56%p", "5.06%", "461억 달러", "36%", "12/30"):
+    for x in ("71.5%", "32.0%", "5,178", "43%", "−12.6조", "−0.5조", "3.56%p", "5.06%", "반도체 수출 461억 달러", "36%", "12/30"):
         assert x in h, x
     assert "<img" not in call("render", edit(breadth__as_of="2026-12-30<img src=x>", trade__period="2026-11<img src=x>"))
 
