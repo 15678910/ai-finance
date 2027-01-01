@@ -42,7 +42,8 @@
     const end = status => Object.assign(out, { status });
     if (base.as_of >= now.date) return end('settled');
     const codes = Object.keys(quotes).filter(c => Object.prototype.hasOwnProperty.call(base.stocks, c));
-    if (codes.length && codes.every(c => quotes[c].volume === undefined)) return end('relay');
+    if (!codes.length) return end('error');
+    if (codes.every(c => quotes[c].volume === undefined)) return end('relay');
     const today = codes.filter(c => String(quotes[c].at || '').slice(0, 10) === now.date);
     if (!today.length) return end('closed');
     const part = share(now.hm);
@@ -81,7 +82,7 @@
     const tags = [r.both ? chip('외국인·기관 동반', '#22c55e') : '', r.broke_peak ? chip('3개월 매물대 위', '#22d3ee') : '',
       ...(r.sectors || []).map(i => chip(d.sectors[i], '#a78bfa'))].join('');
     const flow = r.live ? '<span style="color:var(--text-muted);">마감 후 확인</span>' : `외 ${eok(r.foreign)} · 기 ${eok(r.inst)} · 개 ${eok(r.indiv)}`;
-    const code = esc(r.code), open = s.picked === r.code;
+    const code = /^[0-9][0-9A-Z]{5}$/.test(r.code) ? r.code : '', open = s.picked === r.code;
     const main = `<tr onclick="VolumePicks.pick('${code}')" style="cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.05);">
       ${td(`<b style="color:var(--text-bright);">${esc(r.name)}</b> <span style="font-size:0.5rem;color:var(--text-muted);">${code} · ${esc(r.market)} · ${Number(r.mcap_b).toFixed(1)}조</span><div style="margin-top:2px;">${tags}</div>${r.avoid.map(x => `<div style="color:#f87171;font-size:0.54rem;">⚠ ${esc(x)}</div>`).join('')}`, 'left')}
       ${td(num(r.close))}${td(signed(r.chg, '%', 1))}
@@ -106,7 +107,8 @@
     const names = { live: '장중 후보', confirmed: '저녁 확정', waiting: '수급 미충족', avoid: '회피', history: '성적' };
     const tabs = Object.keys(names).map(k => btn(tab === k, names[k] + (lists[k] ? ' ' + lists[k].filter(has).length : ''), `VolumePicks.set('tab','${k}')`)).join('');
     const sectors = [[-1, '전체 업종']].concat(d.sectors.map((n, i) => [i, n])).map(([i, n]) => btn((s.sector == null ? -1 : s.sector) === i, n, `VolumePicks.set('sector',${i})`)).join('');
-    const stat = n => { const x = d.stats['d' + n]; return x && x.n ? `${n}일 뒤 중앙값 ${signed(x.median, '%', 1)}, 시장 대비 ${signed(x.excess, '%p', 1)}, 시장을 이긴 비율 ${x.win}% (${x.n}건)` : `${n}일 뒤 기록 없음`; };
+    const stat = (n, from) => { const x = (from || d.stats)['d' + n]; return x && x.n ? `${n}일 뒤 중앙값 ${signed(x.median, '%', 1)}, 시장 대비 ${signed(x.excess, '%p', 1)}, 시장을 이긴 비율 ${x.win}% (${x.n}건)` : `${n}일 뒤 기록 없음`; };
+    const old = d.stats.seeded, seeded = old && old.d5 && old.d5.n ? `<div style="font-size:0.54rem;color:var(--text-muted);">소급 참고: ${stat(5, old)}<br>${stat(10, old)}<br>소급분은 지금 시총으로 과거 종목을 골라 실제와 차이가 날 수 있습니다.</div>` : '';
     const th = (t, i) => `<th style="padding:4px 6px;text-align:${i ? 'right' : 'left'};font-size:0.54rem;color:var(--text-muted);font-weight:500;">${t}</th>`;
     let body;
     if (tab === 'history') {
@@ -123,7 +125,7 @@
       <div class="glass-card" style="padding:14px 16px;">
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">${tabs}</div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">${sectors}</div>
-        <div style="font-size:0.6rem;margin-bottom:8px;line-height:1.6;color:var(--text);">지금까지 성적: ${stat(5)}<br>${stat(10)}</div>
+        <div style="font-size:0.6rem;margin-bottom:8px;line-height:1.6;color:var(--text);">지금까지 성적: ${stat(5)}<br>${stat(10)}${seeded}</div>
         <div style="overflow-x:auto;">${body}</div>
         <div style="font-size:0.54rem;color:var(--text-muted);margin-top:9px;line-height:1.5;">관찰 목록이며 매수 신호가 아닙니다. 시총 5,000억 이상에서 거래량이 전일과 20일 평균의 2배 이상, 윗꼬리가 짧은 양봉, 20일선이나 60일선 첫 돌파를 모두 만족한 종목입니다. 저녁 확정은 그날 외국인이나 기관이 순매수한 종목만 남깁니다.</div>
       </div></section>`;
@@ -131,7 +133,7 @@
 
   // ── 화면 연결 ──
   const st = { tab: 'confirmed', sector: -1, live: null, picked: null };
-  let data = null, rebuildNav = null, proxy = '', timer = null, busy = false;
+  let data = null, rebuildNav = null, proxy = '', timer = null, busy = false, loaded = 0, doneDay = '';
   function draw() {
     if (!data) return;
     const old = document.getElementById('volume-picks-section'), html = render(data, st);
@@ -146,10 +148,24 @@
     const t = new Date(Date.now() + 9 * 3600e3).toISOString();
     return { date: t.slice(0, 10), hm: t.slice(11, 13) + t.slice(14, 16), day: new Date(Date.now() + 9 * 3600e3).getUTCDay() };
   }
+  // 밤새 열어 둔 탭은 기준값이 어제 것이다 — 날짜가 바뀌었거나, 기준이 오래됐거나, 저녁 확정이 나올 시간이면 10분에 한 번 다시 받는다
+  async function reload(now) {
+    const day = new Date(loaded + 9 * 3600e3).toISOString().slice(0, 10), stale = st.live && st.live.status === 'stale';
+    const due = data.base.as_of < now.date && (stale || now.hm >= '1830');
+    if (day === now.date && !(due && Date.now() - loaded >= 600e3)) return;
+    loaded = Date.now();
+    try {
+      const r = await fetch('./volume_picks.json?v=' + loaded, { cache: 'no-store' }), d = r.ok ? await r.json() : null;
+      if (d && d.base && d.base.as_of > data.base.as_of) { data = d; st.live = null; draw(); }
+    } catch (e) { /* 다음 차례에 다시 받는다 */ }
+  }
   async function poll() {
     const now = kst();
     if (busy || document.hidden || now.day === 0 || now.day === 6 || now.hm < '0900' || now.hm >= '2000') return;
+    await reload(now);
     if (data.base.as_of >= now.date) { st.live = evaluate(data.base, {}, now); draw(); return; }
+    if (now.hm < '0930') { st.live = { status: 'early', candidates: [], avoid: [] }; draw(); return; }
+    if (doneDay === now.date) return;              // 휴장일이거나 마감 뒤 마지막 판정이 끝났다
     busy = true;
     try {
       const codes = Object.keys(data.base.stocks), quotes = {};
@@ -158,9 +174,11 @@
         if (!r.ok) throw new Error('relay ' + r.status);
         const part = await r.json();
         Object.assign(quotes, part);
-        if (i === 0 && Object.values(part).every(q => q.volume === undefined)) break;   // 구버전 중계 서버면 나머지를 부르지 않는다
+        const first = Object.values(part);
+        if (i === 0 && first.length && first.every(q => q.volume === undefined)) break;   // 구버전 중계 서버면 나머지를 부르지 않는다
       }
       st.live = evaluate(data.base, quotes, kst());
+      if (st.live.status === 'closed' || (st.live.status === 'ok' && now.hm >= '1540')) doneDay = now.date;
     } catch (e) {
       st.live = { status: 'error', candidates: [], avoid: [] };
     } finally { busy = false; }
@@ -168,7 +186,7 @@
   }
   function start(d, relayUrl, onInsert) {
     if (!d || !d.base) return;
-    data = d; proxy = relayUrl; rebuildNav = onInsert;
+    data = d; proxy = relayUrl; rebuildNav = onInsert; loaded = Date.now();
     draw();
     if (proxy && !timer) { poll(); timer = setInterval(poll, 60000); }
   }

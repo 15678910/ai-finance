@@ -16,6 +16,8 @@ import re
 import sys
 from datetime import datetime, timezone, timedelta
 
+from core.expiry import holiday_data_ok, is_closed
+
 KST = timezone(timedelta(hours=9))
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(BASE_DIR, "docs")
@@ -134,7 +136,12 @@ def _chk_dashboard_refresh(d, now):
 
 def _chk_volume_picks(d, now):
     n = len((d.get("base") or {}).get("stocks") or {})
-    return n >= 300, f"장중 판정 기준 {n}종목"
+    day = now.date() - timedelta(days=1)
+    while is_closed(day, "KR"):
+        day -= timedelta(days=1)
+    as_of = d.get("as_of") or ""
+    # 생성 시각만 새롭고 기준일이 밀린 경우. 음력 공휴일을 모르는 환경에서는 거짓 경보가 나므로 보지 않는다
+    return n >= 300 and (as_of >= day.isoformat() or not holiday_data_ok()), f"장중 판정 기준 {n}종목 (기준일 {as_of or '없음'})"
 
 
 CONTENT_CHECKS = {

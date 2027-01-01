@@ -20,7 +20,10 @@ def test_batch_runs_and_publishes_it():
 def test_freshness_watches_it():
     assert "volume_picks.json" in F.WEEKDAY_ONLY
     chk = F.CONTENT_CHECKS["volume_picks.json"]
-    assert chk({"base": {"stocks": {str(i): {} for i in range(465)}}}, NOW)[0]
+    full = {"stocks": {str(i): {} for i in range(465)}}
+    assert chk({"as_of": "2027-01-04", "base": full}, NOW)[0]
+    assert not chk({"as_of": "2026-12-30", "base": full}, NOW)[0]            # 새로 만들었는데 기준일이 밀림
+    assert chk({"as_of": "2026-12-30", "base": full}, NOW.replace(day=4))[0]  # 연말 휴장·주말은 정상
     assert not chk({"base": {"stocks": {}}}, NOW)[0]
 
 

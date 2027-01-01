@@ -2,6 +2,7 @@
 import json
 import pathlib
 import random
+import re
 import shutil
 import subprocess
 
@@ -145,3 +146,57 @@ console.log(JSON.stringify({a,b,asked}));""", encoding="utf-8")
     assert (q["open"], q["high"], q["low"], q["close"], q["change"], q["volume"]) == (1000, 1060, 995, 1050, 5, 2500)
     assert r["asked"][0].endswith("/stock/0030R0") and r["b"][0] == 400
     assert len(r["asked"][1].rsplit("/", 1)[1].split(",")) == 100
+
+
+def test_no_quotes_at_all_is_an_error_not_a_holiday():
+    assert evaluate({**payload(), "q": {}})["status"] == "error"
+
+
+def test_code_that_is_not_a_stock_code_never_reaches_a_handler():
+    d = doc()
+    d["confirmed"][0]["code"] = "x');alert(1);('"
+    h = view("V.render(D.d,D.s)", {"d": d, "s": {"tab": "confirmed", "sector": -1, "live": None}})
+    assert not any("alert" in a for a in re.findall(r'onclick="([^"]*)"', h))
+    assert "pick('x" not in h
+
+
+def test_backfilled_results_are_labelled():
+    d = doc()
+    d["stats"]["seeded"] = {"d5": {"n": 60, "median": 0.3, "excess": 0.1, "win": 50}, "d10": {"n": 0}}
+    h = view("V.render(D.d,D.s)", {"d": d, "s": {"tab": "confirmed", "sector": -1, "live": None}})
+    assert "소급" in h and "60건" in h
+
+
+def polls(steps, reply="Q", fresh=None):
+    """steps = [KST 시각]. 시각마다 타이머를 한 번 돌리고 그때까지의 요청 주소 목록 길이를 돌려준다."""
+    script = """
+const D=JSON.parse(require('fs').readFileSync(0,'utf8'));let now=0,tick,calls=[],html='';
+Date.now=()=>now;const at=s=>Date.parse(s+'+09:00');
+globalThis.setInterval=f=>{tick=f;return 1};
+const el={set outerHTML(h){html=h}};
+globalThis.document={hidden:false,getElementById:()=>el};
+globalThis.fetch=async u=>{calls.push(u);return {ok:true,json:async()=>u.includes('volume_picks.json')?D.fresh:D.reply}};
+const V=require(process.argv[1]),wait=()=>new Promise(r=>setTimeout(r,5));
+(async()=>{const out=[];now=at(D.steps[0]);V.start(D.d,'https://relay/',()=>{});await wait();out.push([calls.length,html]);
+for(const s of D.steps.slice(1)){now=at(s);tick();await wait();out.push([calls.length,html])}
+process.stdout.write(JSON.stringify({out,calls}))})()"""
+    q = {"000001": QUOTE} if reply == "Q" else reply
+    return node(script, str(VIEW), stdin=json.dumps({"d": doc(), "steps": steps, "reply": q, "fresh": fresh or doc()}))
+
+
+def test_quotes_are_asked_only_while_they_can_be_judged():
+    r = polls(["2027-01-04T09:10:00", "2027-01-04T10:00:00", "2027-01-04T15:45:00", "2027-01-04T15:46:00"])
+    assert [n for n, _ in r["out"]] == [0, 1, 2, 2]          # 개장 직후 0회, 마감 뒤에는 한 번만
+
+
+def test_polling_stops_for_the_day_on_a_holiday():
+    old = {"000001": {**QUOTE, "at": "2026-12-30T15:30:00+09:00"}}
+    r = polls(["2027-01-04T10:00:00", "2027-01-04T10:01:00", "2027-01-04T10:02:00"], reply=old)
+    assert len([u for u in r["calls"] if "codes=" in u]) == 1
+
+
+def test_open_tab_picks_up_the_next_base():
+    newer = doc()
+    newer["as_of"] = newer["base"]["as_of"] = "2027-01-04"
+    r = polls(["2027-01-04T10:00:00", "2027-01-05T10:00:00"], fresh=newer)
+    assert any("volume_picks.json" in u for u in r["calls"]) and "2027-01-04" in r["out"][1][1]

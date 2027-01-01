@@ -17,6 +17,7 @@ import time
 from datetime import datetime, timedelta, timezone
 
 from core import load_state, save_state
+from core.expiry import is_closed
 from core import volume_rules as R
 import sector_map
 
@@ -30,6 +31,10 @@ CATCH_UP = 5              # PC가 꺼져 있던 날은 최근 5거래일까지 �
 HISTORY_MAX = 400
 
 
+class NoData(Exception):
+    """거래일인데 시세 표가 비었다(수집 실패). 휴장일로 넘기면 그날 판정이 조용히 사라진다."""
+
+
 def load_sectors(now):
     return sector_map.load(os.path.join(DOCS, "sector_map.json"), now, pause=0.15)
 
@@ -40,36 +45,40 @@ def _read(name):
 
 
 def fetch_bars(stock, ymd):
-    """{코드: (시,고,저,종,량,등락률)}. 휴장일(거래량 합 0)이면 {}."""
-    out = {}
+    """{코드: (시,고,저,종,량,등락률)}. 휴장일(거래량 합 0)이면 {}. 거래일에 한 시장이라도 비면 NoData
+    (pykrx는 응답 오류도 빈 표로 돌려준다)."""
+    out, closed = {}, is_closed(datetime.strptime(ymd, "%Y%m%d").date(), "KR")
     for m in MARKETS:
         df = stock.get_market_ohlcv_by_ticker(ymd, market=m)
         if df is None or df.empty:
-            continue
+            if closed:
+                continue
+            raise NoData(f"{ymd} {m} 시세가 비어 있음")
         for code, r in zip(df.index, df[["시가", "고가", "저가", "종가", "거래량", "등락률"]].itertuples(index=False)):
             out[str(code)] = tuple(float(x) for x in r)
     return out if sum(r[4] for r in out.values()) > 0 else {}
 
 
 def fetch_flow(stock, ymd):
-    """{코드: [외국인, 기관, 개인] 순매수대금}. 어느 투자자든 표가 비면 None(아직 집계 전)."""
+    """{코드: [외국인, 기관, 개인] 순매수대금}. 어느 시장·투자자든 표가 비면 None(아직 집계 전)."""
     out = {}
     for k, inv in enumerate(INVESTORS):
-        rows = 0
         for m in MARKETS:
             df = stock.get_market_net_purchases_of_equities(ymd, ymd, m, inv)
-            if df is None or df.empty:
-                continue
-            rows += len(df)
+            if df is None or len(df) < MIN_FLOW_ROWS:
+                return None
             for code, v in df["순매수거래대금"].items():
                 out.setdefault(str(code), [0, 0, 0])[k] = int(v)
-        if rows < MIN_FLOW_ROWS:
-            return None
     return out
 
 
 def extend(charts, stock, now):
     """일봉을 오늘(장 마감 뒤)까지 잇는다. 가격 기준이 바뀐 종목(분할 등)은 뺀다. → 거래일 목록"""
+    today = now.date().isoformat()
+    for ch in charts.values():          # 장중에 받은 오늘 봉은 미완성이라 버리고 마감 뒤 KRX 값으로 다시 잇는다
+        while len(ch["d"]) > 1 and ch["d"][-1] >= today:
+            for key in "dohlcv":
+                ch[key].pop()
     last = max(ch["d"][-1] for ch in charts.values())
     end = now.date() if (now.hour, now.minute) >= (16, 0) else now.date() - timedelta(days=1)
     day = datetime.strptime(last, "%Y-%m-%d").date() + timedelta(days=1)
@@ -146,6 +155,11 @@ def settle(history, charts, info, days):
 
 
 def summarize(history):
+    """실제로 매일 저녁 쌓은 기록의 성적. 소급분은 오늘의 시총으로 과거 종목을 골라 치우침이 있으므로 seeded 로 따로 둔다."""
+    return {**_stats([h for h in history if not h.get("seeded")]), "seeded": _stats([h for h in history if h.get("seeded")])}
+
+
+def _stats(history):
     out = {}
     for n in (5, 10):
         r = [h[f"r{n}"] for h in history if h.get(f"r{n}") is not None]
@@ -159,19 +173,23 @@ def run(stock, now, seed=0):
     charts = {c: ch for c, ch in _read("stock_charts.json").items() if ch.get("d") and ch.get("c") and ch["c"][-1]}
     info = {s["code"]: s for s in _read("market_breadth.json")["stocks"] if (s.get("mcap_b") or 0) >= MCAP_MIN}
     sectors = load_sectors(now)
-    days = extend(charts, stock, now)
+    try:
+        days = extend(charts, stock, now)
+    except NoData as e:
+        print(f"[volume_picks] {e} — 기존 파일을 유지합니다")
+        return 1
     state = load_state("volume_picks", {"history": []}, DOCS)
     history = state["history"]
     done = state.get("last_date") or ""
     # 마지막 날은 다시 실행해도 목록을 새로 만든다(기록은 중복하지 않는다)
     todo = days[-seed:] if seed else sorted({d for d in days[-CATCH_UP:] if done and d > done} | {days[-1]})
-    res = None
+    res, gap = None, None
     for day in todo:
         k = days.index(day)
         flow = fetch_flow(stock, day.replace("-", "")) if k else None
         if flow is None:
             print(f"[volume_picks] {day} 투자자별 수급 없음")
-            res = None
+            res, gap = None, gap or day
             continue
         res = evaluate(charts, info, flow, days[k - 1], day, sectors)
         history = [h for h in history if h["date"] != day] + [
@@ -196,10 +214,12 @@ def run(stock, now, seed=0):
            "history": history[::-1][:80], "sectors": sectors["names"], "base": {"as_of": days[-1], "stocks": base}}
     with open(os.path.join(DOCS, "volume_picks.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
-    save_state("volume_picks", {"last_date": days[-1], "history": history}, DOCS)
+    # 수급이 빠진 날이 있으면 그 전날까지만 끝낸 것으로 적어 다음 실행이 다시 시도한다
+    last = days[max(0, days.index(gap) - 1)] if gap else days[-1]
+    save_state("volume_picks", {"last_date": last, "history": history}, DOCS)
     print(f"[volume_picks] {days[-1]} 확정 {len(res['confirmed'])} · 대기 {len(res['waiting'])} · 회피 {len(res['avoid'])}"
           f" · 기준 {len(base)}종목 · 성적 {out['stats']}")
-    return 0
+    return 1 if gap else 0
 
 
 if __name__ == "__main__":

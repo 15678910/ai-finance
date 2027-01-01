@@ -31,14 +31,19 @@ class FakeKrx:
     """AAA… 종목 봉과 수급. bars[날짜][코드] = (시,고,저,종,량,등락률)"""
     def __init__(self, bars, flows):
         self.bars, self.flows, self.flow_calls = bars, flows, []
+        self.no_kosdaq = self.no_kosdaq_flow = False
 
     def get_market_ohlcv_by_ticker(self, d, market):
-        rows = self.bars.get(d, {}) if market == "KOSPI" else {}
+        rows = self.bars.get(d, {})
+        if market == "KOSDAQ" and rows:
+            rows = {} if self.no_kosdaq else {"900001": FLAT if any(r[4] for r in rows.values()) else (0, 0, 0, 100, 0, 0.0)}
         return pd.DataFrame.from_dict(rows, orient="index", columns=["시가", "고가", "저가", "종가", "거래량", "등락률"])
 
     def get_market_net_purchases_of_equities(self, a, b, market, investor):
         self.flow_calls.append(a)
-        rows = self.flows.get(a, {}).get(investor, {}) if market == "KOSPI" else {}
+        rows = self.flows.get(a, {}).get(investor, {})
+        if market == "KOSDAQ" and rows:
+            rows = {} if self.no_kosdaq_flow else {"900001": 1}
         return pd.DataFrame.from_dict({k: [v] for k, v in rows.items()}, orient="index", columns=["순매수거래대금"])
 
 
@@ -149,3 +154,62 @@ def test_sector_map_builds_from_themes_and_keeps_old_on_failure(tmp_path, monkey
     def boom(url):
         raise OSError("down")
     assert S.load(str(path), TODAY + timedelta(days=30), boom)["map"] == m["map"]
+
+
+def test_empty_price_table_on_a_trading_day_is_a_failure_not_a_holiday(env):
+    k = krx()
+    k.flows["20261229"] = good_flow()          # 전날은 정상이라 휴장일로 넘기면 전날 기준으로 성공해 버린다
+    del k.bars["20261230"]
+    assert VP.run(k, TODAY) == 1
+    assert not (env / "volume_picks.json").exists()
+
+
+def test_one_market_without_prices_is_a_failure(env):
+    k = krx()
+    k.no_kosdaq = True
+    assert VP.run(k, TODAY) == 1
+
+
+def test_empty_price_table_on_a_known_holiday_is_fine(env):
+    assert VP.run(krx(), datetime(2027, 1, 1, 18, 30, tzinfo=KST)) == 0        # 12-31 폐장일·1-1 모두 빈 표
+    assert out(env)["as_of"] == "2026-12-30"
+
+
+def test_one_market_without_flow_is_a_failure(env):
+    k = krx()
+    k.no_kosdaq_flow = True
+    assert VP.run(k, TODAY) == 1
+    assert not (env / "volume_picks.json").exists()
+
+
+def test_day_with_missing_flow_is_retried_after_a_later_day_succeeds(env):
+    k = krx()
+    k.bars["20261229"] = {c: FLAT for c in ("000001", "000002", "000003", "0030R0")}
+    k.flows["20261229"] = good_flow()
+    assert VP.run(k, datetime(2026, 12, 29, 18, 30, tzinfo=KST)) == 0
+    k.bars["20270104"] = {c: (105, 106, 104, 105, 1000, 0.0) for c in ("000001", "000002", "0030R0")} | {"000003": FLAT}
+    k.flows["20270104"] = good_flow()
+    missing = k.flows.pop("20261230")
+    later = datetime(2027, 1, 4, 18, 30, tzinfo=KST)
+    assert VP.run(k, later) == 1                                                # 빠진 날이 있으면 알린다
+    assert out(env)["as_of"] == "2027-01-04" and out(env, "volume_picks_state.json")["last_date"] == "2026-12-29"
+    k.flows["20261230"] = missing
+    assert VP.run(k, later) == 0
+    assert [h["date"] for h in out(env)["history"]] == ["2026-12-30"]
+
+
+def test_backfilled_records_are_counted_apart(env):
+    rec = {"code": "000001", "name": "가", "both": True, "r5": 3.0, "x5": 2.0}
+    s = VP.summarize([{**rec, "seeded": True}, {**rec, "seeded": False, "r5": -1.0, "x5": -2.0}])
+    assert s["d5"]["n"] == 1 and s["d5"]["median"] == -1.0
+    assert s["seeded"]["d5"]["n"] == 1 and s["seeded"]["d5"]["median"] == 3.0
+
+
+def test_partial_bar_for_today_is_replaced(env):
+    charts = json.loads((env / "stock_charts.json").read_text(encoding="utf-8"))
+    for key, val in zip("dohlcv", ("2026-12-30", 100, 101, 99, 100, 10)):
+        charts["000001"][key].append(val)
+    (env / "stock_charts.json").write_text(json.dumps(charts), encoding="utf-8")
+    assert VP.run(krx(), TODAY) == 0
+    assert [x["code"] for x in out(env)["confirmed"]] == ["000001"]
+    assert out(env)["base"]["stocks"]["000001"]["v1"] == 2500
