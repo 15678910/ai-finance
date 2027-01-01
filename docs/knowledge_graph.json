@@ -1,23 +1,23 @@
 {
-  "generated_at": "2026-12-31 12:48:45 KST",
+  "generated_at": "2027-01-01 12:56:47 KST",
   "methodology": "ai-finance 모듈 JSON 통합 → 노드(엔티티) + 엣지(관계) 그래프. vis.js network 형식 호환. 클릭 가능한 객체 중심 탐색.",
   "entity_types": [
     "Sector",
-    "Currency",
-    "Stock",
     "NewsItem",
-    "Index",
+    "Currency",
     "Bill",
-    "MacroEvent"
+    "MacroEvent",
+    "Stock",
+    "Index"
   ],
   "relation_types": [
+    "AFFECTED_BY",
+    "SUPPLIES",
+    "IN_SECTOR",
     "COMPETES_WITH",
     "SENSITIVE_TO",
     "MENTIONS",
-    "IN_SECTOR",
-    "AFFECTED_BY",
-    "CORRELATES_WITH",
-    "SUPPLIES"
+    "CORRELATES_WITH"
   ],
   "nodes": [
     {
@@ -42,26 +42,26 @@
           "roe_pct": 11.43,
           "operating_margin_pct": 6.95,
           "debt_to_equity": 3.0,
-          "dividend_yield_pct": 6.23,
+          "dividend_yield_pct": 6.26,
           "revenue_growth_pct": 10.1
         },
         "value_score": 86.5,
         "irr_basic": {
-          "gordon_irr_pct": 6.43,
+          "gordon_irr_pct": 6.46,
           "earnings_yield_pct": 17.25,
           "implied_growth_pct": 0.2,
           "growth_source": "revenue/earnings growth (capped 8%)",
-          "primary_irr_pct": 6.43,
+          "primary_irr_pct": 6.46,
           "irr_method": "gordon",
-          "risk_premium_pct": 2.93,
+          "risk_premium_pct": 2.96,
           "risk_free_rate_pct": 3.5
         },
         "filter_passed": true,
         "irr_full": {
-          "gordon_pct": 1.23,
+          "gordon_pct": 1.26,
           "earnings_yield_pct": 17.25,
-          "roic_retention_pct": 13.53,
-          "primary_irr_pct": 13.53,
+          "roic_retention_pct": 13.54,
+          "primary_irr_pct": 13.54,
           "implied_growth_pct": -5.0,
           "growth_source": "min(매출, 이익) 성장률",
           "method": "median of available methods"
@@ -75,7 +75,7 @@
           "beta_used": 1.032,
           "beta_source": "yfinance (1.03)"
         },
-        "margin_of_safety_pct": 2.34,
+        "margin_of_safety_pct": 2.35,
         "rating": "매수 검토",
         "rating_color": "cyan",
         "is_strong_buy": false,
@@ -83,7 +83,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 11.43,
-          "dividend_yield_pct": 6.23,
+          "dividend_yield_pct": 6.26,
           "debt_to_equity_pct": 3.2
         },
         "dcf": {
@@ -117,8 +117,8 @@
       "emoji": "🏢",
       "data": {
         "name": "자동차",
-        "mean_irr_pct": 9.67,
-        "median_irr_pct": 8.21,
+        "mean_irr_pct": 9.68,
+        "median_irr_pct": 8.22,
         "count": 3
       }
     },
@@ -136,8 +136,8 @@
         "current_price": 176100.0,
         "market_cap_billion": 11467504.0,
         "metrics": {
-          "per": 2.33,
-          "forward_per": 2.33,
+          "per": 2.35,
+          "forward_per": 2.35,
           "per_basis": "forward",
           "pbr": 2.7,
           "psr": 1.93,
@@ -150,7 +150,7 @@
         "value_score": 84.2,
         "irr_basic": {
           "gordon_irr_pct": 18.45,
-          "earnings_yield_pct": 42.91,
+          "earnings_yield_pct": 42.6,
           "implied_growth_pct": 8.0,
           "growth_source": "sustainable growth (ROE × retention)",
           "primary_irr_pct": 18.45,
@@ -160,10 +160,10 @@
         },
         "filter_passed": true,
         "irr_full": {
-          "gordon_pct": 20.16,
-          "earnings_yield_pct": 42.91,
-          "roic_retention_pct": 20.16,
-          "primary_irr_pct": 20.16,
+          "gordon_pct": 20.45,
+          "earnings_yield_pct": 42.6,
+          "roic_retention_pct": 20.45,
+          "primary_irr_pct": 20.45,
           "implied_growth_pct": 10.0,
           "growth_source": "지속가능성장률 (ROE×retention)",
           "method": "median of available methods"
@@ -177,7 +177,7 @@
           "beta_used": 1.617,
           "beta_source": "yfinance (1.62)"
         },
-        "margin_of_safety_pct": 5.46,
+        "margin_of_safety_pct": 5.75,
         "rating": "강력 매수 후보",
         "rating_color": "green",
         "is_strong_buy": true,
@@ -185,7 +185,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 41.58,
-          "dividend_yield_pct": 10.16,
+          "dividend_yield_pct": 10.45,
           "debt_to_equity_pct": 2.8
         },
         "semi_betas_v1": {
@@ -193,127 +193,127 @@
             "benchmark_name": "Nasdaq 100 선물",
             "benchmark_ticker": "NQ=F",
             "primary": true,
-            "beta": 1.1216,
-            "alpha": 0.00165,
-            "r_squared": 0.1188,
-            "correlation": 0.3447,
-            "n_samples": 238,
+            "beta": 1.1342,
+            "alpha": 0.001306,
+            "r_squared": 0.1223,
+            "correlation": 0.3497,
+            "n_samples": 237,
             "interpretation": {
               "level": "동조 민감",
               "confidence": "낮음",
               "color": "amber"
             },
             "impact": {
-              "up_1pct": 1.122,
-              "up_3pct": 3.365,
-              "down_1pct": -1.122,
-              "down_3pct": -3.365
+              "up_1pct": 1.134,
+              "up_3pct": 3.403,
+              "down_1pct": -1.134,
+              "down_3pct": -3.403
             }
           },
           "es": {
             "benchmark_name": "S&P 500 선물",
             "benchmark_ticker": "ES=F",
             "primary": false,
-            "beta": 1.4096,
-            "alpha": 0.001752,
-            "r_squared": 0.0807,
-            "correlation": 0.2841,
-            "n_samples": 238,
+            "beta": 1.4353,
+            "alpha": 0.001402,
+            "r_squared": 0.0842,
+            "correlation": 0.2901,
+            "n_samples": 237,
             "interpretation": {
               "level": "동조 민감",
               "confidence": "낮음",
               "color": "amber"
             },
             "impact": {
-              "up_1pct": 1.41,
-              "up_3pct": 4.229,
-              "down_1pct": -1.41,
-              "down_3pct": -4.229
+              "up_1pct": 1.435,
+              "up_3pct": 4.306,
+              "down_1pct": -1.435,
+              "down_3pct": -4.306
             }
           },
           "sox": {
             "benchmark_name": "PHLX 반도체 지수",
             "benchmark_ticker": "^SOX",
             "primary": true,
-            "beta": 0.6073,
-            "alpha": 0.00083,
-            "r_squared": 0.1746,
-            "correlation": 0.4179,
-            "n_samples": 237,
+            "beta": 0.6006,
+            "alpha": 0.000632,
+            "r_squared": 0.1714,
+            "correlation": 0.414,
+            "n_samples": 236,
             "interpretation": {
               "level": "동조 보통",
               "confidence": "낮음",
               "color": "cyan"
             },
             "impact": {
-              "up_1pct": 0.607,
-              "up_3pct": 1.822,
-              "down_1pct": -0.607,
-              "down_3pct": -1.822
+              "up_1pct": 0.601,
+              "up_3pct": 1.802,
+              "down_1pct": -0.601,
+              "down_3pct": -1.802
             }
           },
           "spx": {
             "benchmark_name": "S&P 500",
             "benchmark_ticker": "^GSPC",
             "primary": false,
-            "beta": 1.5905,
-            "alpha": 0.001353,
-            "r_squared": 0.1028,
-            "correlation": 0.3207,
-            "n_samples": 237,
+            "beta": 1.5862,
+            "alpha": 0.001056,
+            "r_squared": 0.1032,
+            "correlation": 0.3212,
+            "n_samples": 236,
             "interpretation": {
               "level": "동조 매우 민감",
               "confidence": "낮음",
               "color": "red"
             },
             "impact": {
-              "up_1pct": 1.591,
-              "up_3pct": 4.771,
-              "down_1pct": -1.591,
-              "down_3pct": -4.771
+              "up_1pct": 1.586,
+              "up_3pct": 4.759,
+              "down_1pct": -1.586,
+              "down_3pct": -4.759
             }
           },
           "ixic": {
             "benchmark_name": "Nasdaq",
             "benchmark_ticker": "^IXIC",
             "primary": false,
-            "beta": 1.2699,
-            "alpha": 0.001321,
-            "r_squared": 0.1286,
-            "correlation": 0.3585,
-            "n_samples": 237,
+            "beta": 1.2712,
+            "alpha": 0.001008,
+            "r_squared": 0.1299,
+            "correlation": 0.3605,
+            "n_samples": 236,
             "interpretation": {
               "level": "동조 민감",
               "confidence": "낮음",
               "color": "amber"
             },
             "impact": {
-              "up_1pct": 1.27,
-              "up_3pct": 3.81,
-              "down_1pct": -1.27,
-              "down_3pct": -3.81
+              "up_1pct": 1.271,
+              "up_3pct": 3.814,
+              "down_1pct": -1.271,
+              "down_3pct": -3.814
             }
           }
         },
         "semi_v2": {
-          "alpha": 0.000907,
+          "alpha": 0.000806,
           "betas": {
-            "nq": -0.1597,
-            "sox": 0.014,
-            "ust10y": 0.0127,
-            "usdkrw": 0.022,
-            "kospi": 1.3094
+            "nq": -0.1089,
+            "sox": -0.0093,
+            "ust10y": 0.0117,
+            "usdkrw": 0.0346,
+            "kospi": 1.3087
           },
           "t_stats": {
-            "nq": -1.02,
-            "sox": 0.19,
-            "ust10y": 0.53,
-            "usdkrw": 0.12,
-            "kospi": 39.31
+            "nq": -0.68,
+            "sox": -0.13,
+            "ust10y": 0.49,
+            "usdkrw": 0.2,
+            "kospi": 39.46
           },
-          "r_squared": 0.9014,
-          "adj_r_squared": 0.8993,
-          "n_samples": 237,
+          "r_squared": 0.9019,
+          "adj_r_squared": 0.8998,
+          "n_samples": 236,
           "n_predictors": 5
         },
         "dcf": {
@@ -347,8 +347,8 @@
       "emoji": "🏢",
       "data": {
         "name": "IT/반도체",
-        "mean_irr_pct": 16.06,
-        "median_irr_pct": 16.06,
+        "mean_irr_pct": 16.23,
+        "median_irr_pct": 16.23,
         "count": 2
       }
     },
@@ -390,10 +390,10 @@
         },
         "filter_passed": true,
         "irr_full": {
-          "gordon_pct": 11.96,
+          "gordon_pct": 12.01,
           "earnings_yield_pct": 47.31,
-          "roic_retention_pct": 11.96,
-          "primary_irr_pct": 11.96,
+          "roic_retention_pct": 12.01,
+          "primary_irr_pct": 12.01,
           "implied_growth_pct": 10.0,
           "growth_source": "지속가능성장률 (ROE×retention)",
           "method": "median of available methods"
@@ -407,7 +407,7 @@
           "beta_used": 2.485,
           "beta_source": "yfinance (2.48)"
         },
-        "margin_of_safety_pct": -7.95,
+        "margin_of_safety_pct": -7.9,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -415,7 +415,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 92.54,
-          "dividend_yield_pct": 1.96,
+          "dividend_yield_pct": 2.01,
           "debt_to_equity_pct": 5.9
         },
         "semi_betas_v1": {
@@ -423,95 +423,95 @@
             "benchmark_name": "Nasdaq 100 선물",
             "benchmark_ticker": "NQ=F",
             "primary": true,
-            "beta": 1.3825,
-            "alpha": 0.002117,
-            "r_squared": 0.1285,
-            "correlation": 0.3585,
-            "n_samples": 238,
+            "beta": 1.3904,
+            "alpha": 0.001903,
+            "r_squared": 0.13,
+            "correlation": 0.3606,
+            "n_samples": 237,
             "interpretation": {
               "level": "동조 민감",
               "confidence": "낮음",
               "color": "amber"
             },
             "impact": {
-              "up_1pct": 1.383,
-              "up_3pct": 4.147,
-              "down_1pct": -1.383,
-              "down_3pct": -4.147
+              "up_1pct": 1.39,
+              "up_3pct": 4.171,
+              "down_1pct": -1.39,
+              "down_3pct": -4.171
             }
           },
           "es": {
             "benchmark_name": "S&P 500 선물",
             "benchmark_ticker": "ES=F",
             "primary": false,
-            "beta": 1.6253,
-            "alpha": 0.002286,
-            "r_squared": 0.0764,
-            "correlation": 0.2764,
-            "n_samples": 238,
+            "beta": 1.6411,
+            "alpha": 0.00207,
+            "r_squared": 0.0778,
+            "correlation": 0.279,
+            "n_samples": 237,
             "interpretation": {
               "level": "동조 매우 민감",
               "confidence": "낮음",
               "color": "red"
             },
             "impact": {
-              "up_1pct": 1.625,
-              "up_3pct": 4.876,
-              "down_1pct": -1.625,
-              "down_3pct": -4.876
+              "up_1pct": 1.641,
+              "up_3pct": 4.923,
+              "down_1pct": -1.641,
+              "down_3pct": -4.923
             }
           },
           "sox": {
             "benchmark_name": "PHLX 반도체 지수",
             "benchmark_ticker": "^SOX",
             "primary": true,
-            "beta": 0.7695,
-            "alpha": 0.001272,
-            "r_squared": 0.1983,
-            "correlation": 0.4453,
-            "n_samples": 237,
+            "beta": 0.77,
+            "alpha": 0.001288,
+            "r_squared": 0.1977,
+            "correlation": 0.4446,
+            "n_samples": 236,
             "interpretation": {
               "level": "동조 보통",
               "confidence": "낮음",
               "color": "cyan"
             },
             "impact": {
-              "up_1pct": 0.769,
-              "up_3pct": 2.308,
-              "down_1pct": -0.769,
-              "down_3pct": -2.308
+              "up_1pct": 0.77,
+              "up_3pct": 2.31,
+              "down_1pct": -0.77,
+              "down_3pct": -2.31
             }
           },
           "spx": {
             "benchmark_name": "S&P 500",
             "benchmark_ticker": "^GSPC",
             "primary": false,
-            "beta": 1.8197,
-            "alpha": 0.002013,
-            "r_squared": 0.0952,
-            "correlation": 0.3086,
-            "n_samples": 237,
+            "beta": 1.8183,
+            "alpha": 0.001918,
+            "r_squared": 0.0951,
+            "correlation": 0.3084,
+            "n_samples": 236,
             "interpretation": {
               "level": "동조 매우 민감",
               "confidence": "낮음",
               "color": "red"
             },
             "impact": {
-              "up_1pct": 1.82,
-              "up_3pct": 5.459,
-              "down_1pct": -1.82,
-              "down_3pct": -5.459
+              "up_1pct": 1.818,
+              "up_3pct": 5.455,
+              "down_1pct": -1.818,
+              "down_3pct": -5.455
             }
           },
           "ixic": {
             "benchmark_name": "Nasdaq",
             "benchmark_ticker": "^IXIC",
             "primary": false,
-            "beta": 1.5166,
-            "alpha": 0.001943,
-            "r_squared": 0.1297,
-            "correlation": 0.3601,
-            "n_samples": 237,
+            "beta": 1.517,
+            "alpha": 0.00183,
+            "r_squared": 0.1298,
+            "correlation": 0.3603,
+            "n_samples": 236,
             "interpretation": {
               "level": "동조 매우 민감",
               "confidence": "낮음",
@@ -519,31 +519,31 @@
             },
             "impact": {
               "up_1pct": 1.517,
-              "up_3pct": 4.55,
+              "up_3pct": 4.551,
               "down_1pct": -1.517,
-              "down_3pct": -4.55
+              "down_3pct": -4.551
             }
           }
         },
         "semi_v2": {
-          "alpha": 0.001555,
+          "alpha": 0.001675,
           "betas": {
-            "nq": -0.4131,
-            "sox": 0.2014,
-            "ust10y": -0.0377,
-            "usdkrw": 0.4247,
-            "kospi": 1.5136
+            "nq": -0.4735,
+            "sox": 0.229,
+            "ust10y": -0.0366,
+            "usdkrw": 0.4097,
+            "kospi": 1.5144
           },
           "t_stats": {
-            "nq": -2.02,
-            "sox": 2.15,
-            "ust10y": -1.21,
-            "usdkrw": 1.84,
-            "kospi": 34.91
+            "nq": -2.28,
+            "sox": 2.41,
+            "ust10y": -1.18,
+            "usdkrw": 1.78,
+            "kospi": 35.05
           },
-          "r_squared": 0.8819,
-          "adj_r_squared": 0.8794,
-          "n_samples": 237,
+          "r_squared": 0.8831,
+          "adj_r_squared": 0.8806,
+          "n_samples": 236,
           "n_predictors": 5
         },
         "dcf": {
@@ -607,10 +607,10 @@
         },
         "filter_passed": true,
         "irr_full": {
-          "gordon_pct": 4.11,
+          "gordon_pct": 4.1,
           "earnings_yield_pct": 22.49,
-          "roic_retention_pct": 15.71,
-          "primary_irr_pct": 15.71,
+          "roic_retention_pct": 15.7,
+          "primary_irr_pct": 15.7,
           "implied_growth_pct": -1.6,
           "growth_source": "min(매출, 이익) 성장률",
           "method": "median of available methods"
@@ -624,7 +624,7 @@
           "beta_used": 1.236,
           "beta_source": "yfinance (1.24)"
         },
-        "margin_of_safety_pct": 2.79,
+        "margin_of_safety_pct": 2.78,
         "rating": "매수 검토",
         "rating_color": "cyan",
         "is_strong_buy": false,
@@ -632,7 +632,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 25.82,
-          "dividend_yield_pct": 5.71,
+          "dividend_yield_pct": 5.7,
           "debt_to_equity_pct": 12.1
         },
         "investor_flow": {
@@ -678,8 +678,8 @@
         "current_price": 118900.0,
         "market_cap_billion": 47000.0,
         "metrics": {
-          "per": 9.24,
-          "forward_per": 9.24,
+          "per": 9.28,
+          "forward_per": 9.28,
           "per_basis": "forward",
           "pbr": 1.23,
           "psr": 1.28,
@@ -692,7 +692,7 @@
         "value_score": 75.3,
         "irr_basic": {
           "gordon_irr_pct": 12.42,
-          "earnings_yield_pct": 10.83,
+          "earnings_yield_pct": 10.77,
           "implied_growth_pct": 8.0,
           "growth_source": "revenue/earnings growth (capped 8%)",
           "primary_irr_pct": 12.42,
@@ -702,10 +702,10 @@
         },
         "filter_passed": true,
         "irr_full": {
-          "gordon_pct": 14.43,
-          "earnings_yield_pct": 10.83,
-          "roic_retention_pct": 10.3,
-          "primary_irr_pct": 10.83,
+          "gordon_pct": 14.42,
+          "earnings_yield_pct": 10.77,
+          "roic_retention_pct": 10.28,
+          "primary_irr_pct": 10.77,
           "implied_growth_pct": 10.0,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -719,7 +719,7 @@
           "beta_used": 0.178,
           "beta_source": "yfinance (0.18)"
         },
-        "margin_of_safety_pct": 4.76,
+        "margin_of_safety_pct": 4.7,
         "rating": "매수 검토",
         "rating_color": "cyan",
         "is_strong_buy": false,
@@ -727,7 +727,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 9.94,
-          "dividend_yield_pct": 4.43,
+          "dividend_yield_pct": 4.42,
           "debt_to_equity_pct": 3.6
         },
         "investor_flow": {
@@ -754,8 +754,8 @@
       "emoji": "🏢",
       "data": {
         "name": "소비재",
-        "mean_irr_pct": 10.52,
-        "median_irr_pct": 10.52,
+        "mean_irr_pct": 10.46,
+        "median_irr_pct": 10.46,
         "count": 2
       }
     },
@@ -781,26 +781,26 @@
           "roe_pct": 9.21,
           "operating_margin_pct": 48.88,
           "debt_to_equity": null,
-          "dividend_yield_pct": 4.2,
+          "dividend_yield_pct": 4.25,
           "revenue_growth_pct": 12.3
         },
         "value_score": 73.8,
         "irr_basic": {
-          "gordon_irr_pct": 12.2,
+          "gordon_irr_pct": 12.25,
           "earnings_yield_pct": 15.52,
           "implied_growth_pct": 8.0,
           "growth_source": "revenue/earnings growth (capped 8%)",
-          "primary_irr_pct": 12.2,
+          "primary_irr_pct": 12.25,
           "irr_method": "gordon",
-          "risk_premium_pct": 8.7,
+          "risk_premium_pct": 8.75,
           "risk_free_rate_pct": 3.5
         },
         "filter_passed": true,
         "irr_full": {
-          "gordon_pct": 14.2,
+          "gordon_pct": 14.25,
           "earnings_yield_pct": 15.52,
-          "roic_retention_pct": 10.92,
-          "primary_irr_pct": 14.2,
+          "roic_retention_pct": 10.94,
+          "primary_irr_pct": 14.25,
           "implied_growth_pct": 10.0,
           "growth_source": "min(매출, 이익) 성장률",
           "method": "median of available methods"
@@ -814,7 +814,7 @@
           "beta_used": 0.71,
           "beta_source": "yfinance (0.71)"
         },
-        "margin_of_safety_pct": 4.94,
+        "margin_of_safety_pct": 4.99,
         "rating": "매수 검토",
         "rating_color": "cyan",
         "is_strong_buy": false,
@@ -822,7 +822,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 9.21,
-          "dividend_yield_pct": 4.2,
+          "dividend_yield_pct": 4.25,
           "debt_to_equity_pct": null
         },
         "investor_flow": {
@@ -849,8 +849,8 @@
       "emoji": "🏢",
       "data": {
         "name": "금융",
-        "mean_irr_pct": 11.37,
-        "median_irr_pct": 10.96,
+        "mean_irr_pct": 11.4,
+        "median_irr_pct": 10.97,
         "count": 6
       }
     },
@@ -892,10 +892,10 @@
         },
         "filter_passed": true,
         "irr_full": {
-          "gordon_pct": -0.35,
+          "gordon_pct": -0.27,
           "earnings_yield_pct": 16.14,
-          "roic_retention_pct": 10.3,
-          "primary_irr_pct": 10.3,
+          "roic_retention_pct": 10.34,
+          "primary_irr_pct": 10.34,
           "implied_growth_pct": -5.0,
           "growth_source": "min(매출, 이익) 성장률",
           "method": "median of available methods"
@@ -909,7 +909,7 @@
           "beta_used": 0.559,
           "beta_source": "yfinance (0.56)"
         },
-        "margin_of_safety_pct": 1.95,
+        "margin_of_safety_pct": 1.99,
         "rating": "시장 평균",
         "rating_color": "amber",
         "is_strong_buy": false,
@@ -917,7 +917,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 7.93,
-          "dividend_yield_pct": 4.65,
+          "dividend_yield_pct": 4.73,
           "debt_to_equity_pct": null
         },
         "investor_flow": {
@@ -974,9 +974,9 @@
         },
         "filter_passed": true,
         "irr_full": {
-          "gordon_pct": 11.67,
+          "gordon_pct": 11.7,
           "earnings_yield_pct": 8.47,
-          "roic_retention_pct": 6.0,
+          "roic_retention_pct": 6.02,
           "primary_irr_pct": 8.47,
           "implied_growth_pct": 10.0,
           "growth_source": "매출 성장률",
@@ -999,7 +999,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 5.4,
-          "dividend_yield_pct": 1.67,
+          "dividend_yield_pct": 1.7,
           "debt_to_equity_pct": 17.3
         },
         "dcf": {
@@ -1076,10 +1076,10 @@
         },
         "filter_passed": true,
         "irr_full": {
-          "gordon_pct": 5.7,
+          "gordon_pct": 5.76,
           "earnings_yield_pct": 14.11,
-          "roic_retention_pct": 11.31,
-          "primary_irr_pct": 11.31,
+          "roic_retention_pct": 11.32,
+          "primary_irr_pct": 11.32,
           "implied_growth_pct": 2.2,
           "growth_source": "min(매출, 이익) 성장률",
           "method": "median of available methods"
@@ -1093,7 +1093,7 @@
           "beta_used": 0.672,
           "beta_source": "yfinance (0.67)"
         },
-        "margin_of_safety_pct": 2.28,
+        "margin_of_safety_pct": 2.29,
         "rating": "매수 검토",
         "rating_color": "cyan",
         "is_strong_buy": false,
@@ -1101,7 +1101,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 10.38,
-          "dividend_yield_pct": 3.5,
+          "dividend_yield_pct": 3.56,
           "debt_to_equity_pct": null
         },
         "investor_flow": {
@@ -1158,9 +1158,9 @@
         },
         "filter_passed": true,
         "irr_full": {
-          "gordon_pct": 11.08,
+          "gordon_pct": 11.07,
           "earnings_yield_pct": 10.55,
-          "roic_retention_pct": 6.03,
+          "roic_retention_pct": 6.02,
           "primary_irr_pct": 10.55,
           "implied_growth_pct": 10.0,
           "growth_source": "매출 성장률",
@@ -1183,7 +1183,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 5.51,
-          "dividend_yield_pct": 1.08,
+          "dividend_yield_pct": 1.07,
           "debt_to_equity_pct": 6.9
         },
         "investor_flow": {
@@ -1286,127 +1286,127 @@
             "benchmark_name": "Nasdaq 100 선물",
             "benchmark_ticker": "NQ=F",
             "primary": true,
-            "beta": 1.3183,
-            "alpha": 0.00227,
-            "r_squared": 0.0902,
-            "correlation": 0.3004,
-            "n_samples": 238,
+            "beta": 1.341,
+            "alpha": 0.001652,
+            "r_squared": 0.0947,
+            "correlation": 0.3078,
+            "n_samples": 237,
             "interpretation": {
               "level": "동조 민감",
               "confidence": "낮음",
               "color": "amber"
             },
             "impact": {
-              "up_1pct": 1.318,
-              "up_3pct": 3.955,
-              "down_1pct": -1.318,
-              "down_3pct": -3.955
+              "up_1pct": 1.341,
+              "up_3pct": 4.023,
+              "down_1pct": -1.341,
+              "down_3pct": -4.023
             }
           },
           "es": {
             "benchmark_name": "S&P 500 선물",
             "benchmark_ticker": "ES=F",
             "primary": false,
-            "beta": 1.5201,
-            "alpha": 0.002443,
-            "r_squared": 0.0516,
-            "correlation": 0.2272,
-            "n_samples": 238,
+            "beta": 1.5658,
+            "alpha": 0.00182,
+            "r_squared": 0.0555,
+            "correlation": 0.2356,
+            "n_samples": 237,
             "interpretation": {
               "level": "동조 매우 민감",
               "confidence": "낮음",
               "color": "red"
             },
             "impact": {
-              "up_1pct": 1.52,
-              "up_3pct": 4.56,
-              "down_1pct": -1.52,
-              "down_3pct": -4.56
+              "up_1pct": 1.566,
+              "up_3pct": 4.697,
+              "down_1pct": -1.566,
+              "down_3pct": -4.697
             }
           },
           "sox": {
             "benchmark_name": "PHLX 반도체 지수",
             "benchmark_ticker": "^SOX",
             "primary": true,
-            "beta": 0.7221,
-            "alpha": 0.001082,
-            "r_squared": 0.1368,
-            "correlation": 0.3698,
-            "n_samples": 237,
+            "beta": 0.7048,
+            "alpha": 0.000571,
+            "r_squared": 0.1326,
+            "correlation": 0.3641,
+            "n_samples": 236,
             "interpretation": {
               "level": "동조 보통",
               "confidence": "낮음",
               "color": "cyan"
             },
             "impact": {
-              "up_1pct": 0.722,
-              "up_3pct": 2.166,
-              "down_1pct": -0.722,
-              "down_3pct": -2.166
+              "up_1pct": 0.705,
+              "up_3pct": 2.114,
+              "down_1pct": -0.705,
+              "down_3pct": -2.114
             }
           },
           "spx": {
             "benchmark_name": "S&P 500",
             "benchmark_ticker": "^GSPC",
             "primary": false,
-            "beta": 1.7488,
-            "alpha": 0.001761,
-            "r_squared": 0.0689,
-            "correlation": 0.2624,
-            "n_samples": 237,
+            "beta": 1.7395,
+            "alpha": 0.001117,
+            "r_squared": 0.0697,
+            "correlation": 0.264,
+            "n_samples": 236,
             "interpretation": {
               "level": "동조 매우 민감",
               "confidence": "낮음",
               "color": "red"
             },
             "impact": {
-              "up_1pct": 1.749,
-              "up_3pct": 5.246,
-              "down_1pct": -1.749,
-              "down_3pct": -5.246
+              "up_1pct": 1.74,
+              "up_3pct": 5.219,
+              "down_1pct": -1.74,
+              "down_3pct": -5.219
             }
           },
           "ixic": {
             "benchmark_name": "Nasdaq",
             "benchmark_ticker": "^IXIC",
             "primary": false,
-            "beta": 1.4595,
-            "alpha": 0.001693,
-            "r_squared": 0.0941,
-            "correlation": 0.3067,
-            "n_samples": 237,
+            "beta": 1.4621,
+            "alpha": 0.001028,
+            "r_squared": 0.0966,
+            "correlation": 0.3107,
+            "n_samples": 236,
             "interpretation": {
               "level": "동조 민감",
               "confidence": "낮음",
               "color": "amber"
             },
             "impact": {
-              "up_1pct": 1.46,
-              "up_3pct": 4.378,
-              "down_1pct": -1.46,
-              "down_3pct": -4.378
+              "up_1pct": 1.462,
+              "up_3pct": 4.386,
+              "down_1pct": -1.462,
+              "down_3pct": -4.386
             }
           }
         },
         "semi_v2": {
-          "alpha": 0.001262,
+          "alpha": 0.000884,
           "betas": {
-            "nq": -0.3971,
-            "sox": 0.2451,
-            "ust10y": -0.0635,
-            "usdkrw": -0.3013,
-            "kospi": 1.2505
+            "nq": -0.2066,
+            "sox": 0.1581,
+            "ust10y": -0.067,
+            "usdkrw": -0.2541,
+            "kospi": 1.2479
           },
           "t_stats": {
-            "nq": -0.86,
-            "sox": 1.16,
-            "ust10y": -0.91,
-            "usdkrw": -0.58,
-            "kospi": 12.77
+            "nq": -0.44,
+            "sox": 0.74,
+            "ust10y": -0.96,
+            "usdkrw": -0.49,
+            "kospi": 12.86
           },
-          "r_squared": 0.5283,
-          "adj_r_squared": 0.5181,
-          "n_samples": 237,
+          "r_squared": 0.5281,
+          "adj_r_squared": 0.5178,
+          "n_samples": 236,
           "n_predictors": 5
         },
         "dcf": {
@@ -1516,127 +1516,127 @@
             "benchmark_name": "Nasdaq 100 선물",
             "benchmark_ticker": "NQ=F",
             "primary": true,
-            "beta": 0.9067,
-            "alpha": 0.002707,
-            "r_squared": 0.073,
-            "correlation": 0.2702,
-            "n_samples": 238,
+            "beta": 0.9034,
+            "alpha": 0.002798,
+            "r_squared": 0.0725,
+            "correlation": 0.2692,
+            "n_samples": 237,
             "interpretation": {
               "level": "동조 보통",
               "confidence": "낮음",
               "color": "cyan"
             },
             "impact": {
-              "up_1pct": 0.907,
-              "up_3pct": 2.72,
-              "down_1pct": -0.907,
-              "down_3pct": -2.72
+              "up_1pct": 0.903,
+              "up_3pct": 2.71,
+              "down_1pct": -0.903,
+              "down_3pct": -2.71
             }
           },
           "es": {
             "benchmark_name": "S&P 500 선물",
             "benchmark_ticker": "ES=F",
             "primary": false,
-            "beta": 1.3749,
-            "alpha": 0.002699,
-            "r_squared": 0.0722,
-            "correlation": 0.2687,
-            "n_samples": 238,
+            "beta": 1.369,
+            "alpha": 0.002779,
+            "r_squared": 0.0715,
+            "correlation": 0.2674,
+            "n_samples": 237,
             "interpretation": {
               "level": "동조 민감",
               "confidence": "낮음",
               "color": "amber"
             },
             "impact": {
-              "up_1pct": 1.375,
-              "up_3pct": 4.125,
-              "down_1pct": -1.375,
-              "down_3pct": -4.125
+              "up_1pct": 1.369,
+              "up_3pct": 4.107,
+              "down_1pct": -1.369,
+              "down_3pct": -4.107
             }
           },
           "sox": {
             "benchmark_name": "PHLX 반도체 지수",
             "benchmark_ticker": "^SOX",
             "primary": true,
-            "beta": 0.4404,
-            "alpha": 0.002502,
-            "r_squared": 0.0858,
-            "correlation": 0.2929,
-            "n_samples": 237,
+            "beta": 0.4367,
+            "alpha": 0.002393,
+            "r_squared": 0.0842,
+            "correlation": 0.2901,
+            "n_samples": 236,
             "interpretation": {
               "level": "동조 둔감",
               "confidence": "낮음",
               "color": "green"
             },
             "impact": {
-              "up_1pct": 0.44,
-              "up_3pct": 1.321,
-              "down_1pct": -0.44,
-              "down_3pct": -1.321
+              "up_1pct": 0.437,
+              "up_3pct": 1.31,
+              "down_1pct": -0.437,
+              "down_3pct": -1.31
             }
           },
           "spx": {
             "benchmark_name": "S&P 500",
             "benchmark_ticker": "^GSPC",
             "primary": false,
-            "beta": 1.5493,
-            "alpha": 0.002719,
+            "beta": 1.5468,
+            "alpha": 0.002543,
             "r_squared": 0.0911,
-            "correlation": 0.3019,
-            "n_samples": 237,
+            "correlation": 0.3018,
+            "n_samples": 236,
             "interpretation": {
               "level": "동조 매우 민감",
               "confidence": "낮음",
               "color": "red"
             },
             "impact": {
-              "up_1pct": 1.549,
-              "up_3pct": 4.648,
-              "down_1pct": -1.549,
-              "down_3pct": -4.648
+              "up_1pct": 1.547,
+              "up_3pct": 4.64,
+              "down_1pct": -1.547,
+              "down_3pct": -4.64
             }
           },
           "ixic": {
             "benchmark_name": "Nasdaq",
             "benchmark_ticker": "^IXIC",
             "primary": false,
-            "beta": 1.1242,
-            "alpha": 0.002749,
-            "r_squared": 0.0941,
-            "correlation": 0.3068,
-            "n_samples": 237,
+            "beta": 1.1249,
+            "alpha": 0.002557,
+            "r_squared": 0.0945,
+            "correlation": 0.3074,
+            "n_samples": 236,
             "interpretation": {
               "level": "동조 민감",
               "confidence": "낮음",
               "color": "amber"
             },
             "impact": {
-              "up_1pct": 1.124,
-              "up_3pct": 3.373,
-              "down_1pct": -1.124,
-              "down_3pct": -3.373
+              "up_1pct": 1.125,
+              "up_3pct": 3.375,
+              "down_1pct": -1.125,
+              "down_3pct": -3.375
             }
           }
         },
         "semi_v2": {
-          "alpha": 0.002273,
+          "alpha": 0.002214,
           "betas": {
-            "nq": 0.0121,
-            "sox": -0.0184,
-            "ust10y": 0.02,
-            "usdkrw": -1.2041,
-            "kospi": 0.7771
+            "nq": 0.0422,
+            "sox": -0.0321,
+            "ust10y": 0.0195,
+            "usdkrw": -1.1967,
+            "kospi": 0.7767
           },
           "t_stats": {
-            "nq": 0.03,
-            "sox": -0.1,
-            "ust10y": 0.32,
-            "usdkrw": -2.63,
-            "kospi": 9.02
+            "nq": 0.1,
+            "sox": -0.17,
+            "ust10y": 0.31,
+            "usdkrw": -2.61,
+            "kospi": 9.0
           },
-          "r_squared": 0.3841,
-          "adj_r_squared": 0.3708,
-          "n_samples": 237,
+          "r_squared": 0.3827,
+          "adj_r_squared": 0.3692,
+          "n_samples": 236,
           "n_predictors": 5
         },
         "dcf": {
@@ -1688,10 +1688,10 @@
         "market": "KOSPI",
         "current_price": 190300.0,
         "irr_full": {
-          "gordon_pct": 10.21,
+          "gordon_pct": 10.15,
           "earnings_yield_pct": 12.95,
-          "roic_retention_pct": 0.88,
-          "primary_irr_pct": 10.21,
+          "roic_retention_pct": 0.81,
+          "primary_irr_pct": 10.15,
           "implied_growth_pct": 7.0,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -1705,7 +1705,7 @@
           "beta_used": 0.087,
           "beta_source": "yfinance (0.09)"
         },
-        "margin_of_safety_pct": 4.69,
+        "margin_of_safety_pct": 4.63,
         "rating": "매수 검토",
         "rating_color": "cyan",
         "is_strong_buy": false,
@@ -1713,7 +1713,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": -3.1,
-          "dividend_yield_pct": 3.21,
+          "dividend_yield_pct": 3.15,
           "debt_to_equity_pct": 110.8
         },
         "investor_flow": {
@@ -1733,62 +1733,6 @@
       }
     },
     {
-      "id": "stock:023530",
-      "label": "롯데쇼핑",
-      "type": "Stock",
-      "color": "#22d3ee",
-      "emoji": "📈",
-      "data": {
-        "ticker": "023530",
-        "name": "롯데쇼핑",
-        "sector": "유통",
-        "market": "KOSPI",
-        "current_price": 75900.0,
-        "irr_full": {
-          "gordon_pct": 12.54,
-          "earnings_yield_pct": 17.37,
-          "roic_retention_pct": 7.13,
-          "primary_irr_pct": 12.54,
-          "implied_growth_pct": 7.1,
-          "growth_source": "매출 성장률",
-          "method": "median of available methods"
-        },
-        "required_return": {
-          "required_return_pct": 8.46,
-          "base_capm_pct": 6.96,
-          "korea_discount_pct": 1.5,
-          "debt_penalty_pct": 0.0,
-          "sector_penalty_pct": 0.0,
-          "beta_used": 0.576,
-          "beta_source": "yfinance (0.58)"
-        },
-        "margin_of_safety_pct": 4.08,
-        "rating": "매수 검토",
-        "rating_color": "cyan",
-        "is_strong_buy": false,
-        "snapshot": {
-          "per": null,
-          "pbr": null,
-          "roe_pct": 2.46,
-          "dividend_yield_pct": 5.44,
-          "debt_to_equity_pct": 80.3
-        }
-      }
-    },
-    {
-      "id": "sector:유통",
-      "label": "유통",
-      "type": "Sector",
-      "color": "#a78bfa",
-      "emoji": "🏢",
-      "data": {
-        "name": "유통",
-        "mean_irr_pct": 8.55,
-        "median_irr_pct": 8.55,
-        "count": 2
-      }
-    },
-    {
       "id": "stock:024110",
       "label": "기업은행",
       "type": "Stock",
@@ -1801,10 +1745,10 @@
         "market": "KOSPI",
         "current_price": 18580.0,
         "irr_full": {
-          "gordon_pct": 8.63,
+          "gordon_pct": 8.67,
           "earnings_yield_pct": 19.51,
-          "roic_retention_pct": 11.47,
-          "primary_irr_pct": 11.47,
+          "roic_retention_pct": 11.5,
+          "primary_irr_pct": 11.5,
           "implied_growth_pct": 1.9,
           "growth_source": "min(매출, 이익) 성장률",
           "method": "median of available methods"
@@ -1818,7 +1762,7 @@
           "beta_used": 0.401,
           "beta_source": "yfinance (0.40)"
         },
-        "margin_of_safety_pct": 4.06,
+        "margin_of_safety_pct": 4.09,
         "rating": "매수 검토",
         "rating_color": "cyan",
         "is_strong_buy": false,
@@ -1826,7 +1770,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 7.24,
-          "dividend_yield_pct": 6.73,
+          "dividend_yield_pct": 6.77,
           "debt_to_equity_pct": null
         },
         "investor_flow": {
@@ -1846,6 +1790,62 @@
       }
     },
     {
+      "id": "stock:023530",
+      "label": "롯데쇼핑",
+      "type": "Stock",
+      "color": "#22d3ee",
+      "emoji": "📈",
+      "data": {
+        "ticker": "023530",
+        "name": "롯데쇼핑",
+        "sector": "유통",
+        "market": "KOSPI",
+        "current_price": 75900.0,
+        "irr_full": {
+          "gordon_pct": 12.5,
+          "earnings_yield_pct": 17.37,
+          "roic_retention_pct": 7.1,
+          "primary_irr_pct": 12.5,
+          "implied_growth_pct": 7.1,
+          "growth_source": "매출 성장률",
+          "method": "median of available methods"
+        },
+        "required_return": {
+          "required_return_pct": 8.46,
+          "base_capm_pct": 6.96,
+          "korea_discount_pct": 1.5,
+          "debt_penalty_pct": 0.0,
+          "sector_penalty_pct": 0.0,
+          "beta_used": 0.576,
+          "beta_source": "yfinance (0.58)"
+        },
+        "margin_of_safety_pct": 4.04,
+        "rating": "매수 검토",
+        "rating_color": "cyan",
+        "is_strong_buy": false,
+        "snapshot": {
+          "per": null,
+          "pbr": null,
+          "roe_pct": 2.46,
+          "dividend_yield_pct": 5.4,
+          "debt_to_equity_pct": 80.3
+        }
+      }
+    },
+    {
+      "id": "sector:유통",
+      "label": "유통",
+      "type": "Sector",
+      "color": "#a78bfa",
+      "emoji": "🏢",
+      "data": {
+        "name": "유통",
+        "mean_irr_pct": 8.47,
+        "median_irr_pct": 8.47,
+        "count": 2
+      }
+    },
+    {
       "id": "stock:036460",
       "label": "한국가스공사",
       "type": "Stock",
@@ -1858,10 +1858,10 @@
         "market": "KOSPI",
         "current_price": 36000.0,
         "irr_full": {
-          "gordon_pct": 13.14,
+          "gordon_pct": 13.21,
           "earnings_yield_pct": 33.82,
-          "roic_retention_pct": 9.12,
-          "primary_irr_pct": 13.14,
+          "roic_retention_pct": 9.17,
+          "primary_irr_pct": 13.21,
           "implied_growth_pct": 10.0,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -1875,7 +1875,7 @@
           "beta_used": 0.568,
           "beta_source": "yfinance (0.57)"
         },
-        "margin_of_safety_pct": 3.73,
+        "margin_of_safety_pct": 3.8,
         "rating": "매수 검토",
         "rating_color": "cyan",
         "is_strong_buy": false,
@@ -1883,7 +1883,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 6.59,
-          "dividend_yield_pct": 3.14,
+          "dividend_yield_pct": 3.21,
           "debt_to_equity_pct": 296.4
         }
       }
@@ -1896,8 +1896,8 @@
       "emoji": "🏢",
       "data": {
         "name": "유틸리티",
-        "mean_irr_pct": 13.28,
-        "median_irr_pct": 13.28,
+        "mean_irr_pct": 13.33,
+        "median_irr_pct": 13.33,
         "count": 2
       }
     },
@@ -1914,10 +1914,10 @@
         "market": "KOSPI",
         "current_price": 47000.0,
         "irr_full": {
-          "gordon_pct": 0.04,
+          "gordon_pct": 0.11,
           "earnings_yield_pct": 13.09,
-          "roic_retention_pct": 9.17,
-          "primary_irr_pct": 9.17,
+          "roic_retention_pct": 9.21,
+          "primary_irr_pct": 9.21,
           "implied_growth_pct": -5.0,
           "growth_source": "min(매출, 이익) 성장률",
           "method": "median of available methods"
@@ -1931,7 +1931,7 @@
           "beta_used": 0.159,
           "beta_source": "yfinance (0.16)"
         },
-        "margin_of_safety_pct": 3.22,
+        "margin_of_safety_pct": 3.26,
         "rating": "매수 검토",
         "rating_color": "cyan",
         "is_strong_buy": false,
@@ -1939,7 +1939,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 6.72,
-          "dividend_yield_pct": 5.04,
+          "dividend_yield_pct": 5.11,
           "debt_to_equity_pct": 61.3
         },
         "investor_flow": {
@@ -1966,8 +1966,8 @@
       "emoji": "🏢",
       "data": {
         "name": "통신",
-        "mean_irr_pct": 9.18,
-        "median_irr_pct": 9.19,
+        "mean_irr_pct": 9.21,
+        "median_irr_pct": 9.21,
         "count": 3
       }
     },
@@ -1984,10 +1984,10 @@
         "market": "KOSPI",
         "current_price": 14960.0,
         "irr_full": {
-          "gordon_pct": 3.79,
+          "gordon_pct": 3.85,
           "earnings_yield_pct": 12.87,
-          "roic_retention_pct": 9.19,
-          "primary_irr_pct": 9.19,
+          "roic_retention_pct": 9.22,
+          "primary_irr_pct": 9.22,
           "implied_growth_pct": -0.7,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -2001,7 +2001,7 @@
           "beta_used": 0.264,
           "beta_source": "yfinance (0.26)"
         },
-        "margin_of_safety_pct": 2.61,
+        "margin_of_safety_pct": 2.64,
         "rating": "매수 검토",
         "rating_color": "cyan",
         "is_strong_buy": false,
@@ -2009,7 +2009,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 7.22,
-          "dividend_yield_pct": 4.49,
+          "dividend_yield_pct": 4.55,
           "debt_to_equity_pct": 65.1
         }
       }
@@ -2027,10 +2027,10 @@
         "market": "KOSPI",
         "current_price": 27200.0,
         "irr_full": {
-          "gordon_pct": 3.0,
+          "gordon_pct": 3.07,
           "earnings_yield_pct": 25.55,
-          "roic_retention_pct": 13.41,
-          "primary_irr_pct": 13.41,
+          "roic_retention_pct": 13.45,
+          "primary_irr_pct": 13.45,
           "implied_growth_pct": -2.6,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -2044,7 +2044,7 @@
           "beta_used": 0.805,
           "beta_source": "yfinance (0.81)"
         },
-        "margin_of_safety_pct": 2.58,
+        "margin_of_safety_pct": 2.62,
         "rating": "매수 검토",
         "rating_color": "cyan",
         "is_strong_buy": false,
@@ -2052,7 +2052,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 10.0,
-          "dividend_yield_pct": 5.6,
+          "dividend_yield_pct": 5.67,
           "debt_to_equity_pct": 262.4
         },
         "investor_flow": {
@@ -2084,9 +2084,9 @@
         "market": "KOSPI",
         "current_price": 160500.0,
         "irr_full": {
-          "gordon_pct": 8.43,
+          "gordon_pct": 8.41,
           "earnings_yield_pct": 8.46,
-          "roic_retention_pct": 10.34,
+          "roic_retention_pct": 10.35,
           "primary_irr_pct": 8.46,
           "implied_growth_pct": 4.3,
           "growth_source": "매출 성장률",
@@ -2109,7 +2109,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 12.13,
-          "dividend_yield_pct": 4.13,
+          "dividend_yield_pct": 4.11,
           "debt_to_equity_pct": 21.4
         },
         "investor_flow": {
@@ -2154,10 +2154,10 @@
         "market": "KOSPI",
         "current_price": 154100.0,
         "irr_full": {
-          "gordon_pct": 0.68,
+          "gordon_pct": 0.64,
           "earnings_yield_pct": 22.68,
-          "roic_retention_pct": 15.68,
-          "primary_irr_pct": 15.68,
+          "roic_retention_pct": 15.64,
+          "primary_irr_pct": 15.64,
           "implied_growth_pct": -5.0,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -2171,7 +2171,7 @@
           "beta_used": 1.383,
           "beta_source": "yfinance (1.38)"
         },
-        "margin_of_safety_pct": 2.38,
+        "margin_of_safety_pct": 2.34,
         "rating": "매수 검토",
         "rating_color": "cyan",
         "is_strong_buy": false,
@@ -2179,7 +2179,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 20.09,
-          "dividend_yield_pct": 5.68,
+          "dividend_yield_pct": 5.64,
           "debt_to_equity_pct": null
         }
       }
@@ -2192,8 +2192,8 @@
       "emoji": "🏢",
       "data": {
         "name": "증권",
-        "mean_irr_pct": 13.39,
-        "median_irr_pct": 13.39,
+        "mean_irr_pct": 13.37,
+        "median_irr_pct": 13.37,
         "count": 2
       }
     },
@@ -2210,10 +2210,10 @@
         "market": "KOSPI",
         "current_price": 13520.0,
         "irr_full": {
-          "gordon_pct": 1.06,
+          "gordon_pct": 1.1,
           "earnings_yield_pct": 20.42,
-          "roic_retention_pct": 10.33,
-          "primary_irr_pct": 10.33,
+          "roic_retention_pct": 10.36,
+          "primary_irr_pct": 10.36,
           "implied_growth_pct": -5.0,
           "growth_source": "min(매출, 이익) 성장률",
           "method": "median of available methods"
@@ -2227,7 +2227,7 @@
           "beta_used": 0.583,
           "beta_source": "yfinance (0.58)"
         },
-        "margin_of_safety_pct": 1.83,
+        "margin_of_safety_pct": 1.86,
         "rating": "시장 평균",
         "rating_color": "amber",
         "is_strong_buy": false,
@@ -2235,7 +2235,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 6.07,
-          "dividend_yield_pct": 6.06,
+          "dividend_yield_pct": 6.1,
           "debt_to_equity_pct": null
         }
       }
@@ -2253,10 +2253,10 @@
         "market": "KOSPI",
         "current_price": 86500.0,
         "irr_full": {
-          "gordon_pct": 4.53,
+          "gordon_pct": 4.58,
           "earnings_yield_pct": 15.28,
-          "roic_retention_pct": 10.6,
-          "primary_irr_pct": 10.6,
+          "roic_retention_pct": 10.62,
+          "primary_irr_pct": 10.62,
           "implied_growth_pct": 1.0,
           "growth_source": "min(매출, 이익) 성장률",
           "method": "median of available methods"
@@ -2270,7 +2270,7 @@
           "beta_used": 0.714,
           "beta_source": "yfinance (0.71)"
         },
-        "margin_of_safety_pct": 1.32,
+        "margin_of_safety_pct": 1.34,
         "rating": "시장 평균",
         "rating_color": "amber",
         "is_strong_buy": false,
@@ -2278,7 +2278,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 9.19,
-          "dividend_yield_pct": 3.53,
+          "dividend_yield_pct": 3.58,
           "debt_to_equity_pct": null
         },
         "investor_flow": {
@@ -2310,9 +2310,9 @@
         "market": "KOSPI",
         "current_price": 29700.0,
         "irr_full": {
-          "gordon_pct": 12.52,
+          "gordon_pct": 12.53,
           "earnings_yield_pct": 12.12,
-          "roic_retention_pct": 7.42,
+          "roic_retention_pct": 7.43,
           "primary_irr_pct": 12.12,
           "implied_growth_pct": 10.0,
           "growth_source": "매출 성장률",
@@ -2335,7 +2335,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 6.19,
-          "dividend_yield_pct": 2.52,
+          "dividend_yield_pct": 2.53,
           "debt_to_equity_pct": 210.0
         },
         "investor_flow": {
@@ -2380,11 +2380,11 @@
         "market": "KOSPI",
         "current_price": 232500.0,
         "irr_full": {
-          "gordon_pct": 7.34,
+          "gordon_pct": 7.35,
           "earnings_yield_pct": 3.43,
-          "roic_retention_pct": 7.34,
-          "primary_irr_pct": 7.34,
-          "implied_growth_pct": 7.02,
+          "roic_retention_pct": 7.35,
+          "primary_irr_pct": 7.35,
+          "implied_growth_pct": 7.04,
           "growth_source": "지속가능성장률 (ROE×retention)",
           "method": "median of available methods"
         },
@@ -2397,7 +2397,7 @@
           "beta_used": 0.214,
           "beta_source": "yfinance (0.21)"
         },
-        "margin_of_safety_pct": 0.56,
+        "margin_of_safety_pct": 0.57,
         "rating": "시장 평균",
         "rating_color": "amber",
         "is_strong_buy": false,
@@ -2405,7 +2405,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 7.74,
-          "dividend_yield_pct": 0.32,
+          "dividend_yield_pct": 0.31,
           "debt_to_equity_pct": 21.8
         },
         "dcf": {
@@ -2457,10 +2457,10 @@
         "market": "KOSPI",
         "current_price": 99500.0,
         "irr_full": {
-          "gordon_pct": 10.81,
+          "gordon_pct": 10.8,
           "earnings_yield_pct": 21.2,
-          "roic_retention_pct": 10.81,
-          "primary_irr_pct": 10.81,
+          "roic_retention_pct": 10.8,
+          "primary_irr_pct": 10.8,
           "implied_growth_pct": 10.0,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -2474,7 +2474,7 @@
           "beta_used": 0.867,
           "beta_source": "yfinance (0.87)"
         },
-        "margin_of_safety_pct": 0.11,
+        "margin_of_safety_pct": 0.1,
         "rating": "시장 평균",
         "rating_color": "amber",
         "is_strong_buy": false,
@@ -2482,7 +2482,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 28.86,
-          "dividend_yield_pct": 0.81,
+          "dividend_yield_pct": 0.8,
           "debt_to_equity_pct": 76.3
         },
         "investor_flow": {
@@ -2584,9 +2584,9 @@
         "market": "KOSDAQ",
         "current_price": 97000.0,
         "irr_full": {
-          "gordon_pct": -3.22,
+          "gordon_pct": -3.33,
           "earnings_yield_pct": 6.59,
-          "roic_retention_pct": 6.94,
+          "roic_retention_pct": 6.95,
           "primary_irr_pct": 6.59,
           "implied_growth_pct": -5.0,
           "growth_source": "매출 성장률",
@@ -2609,7 +2609,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 7.07,
-          "dividend_yield_pct": 1.78,
+          "dividend_yield_pct": 1.67,
           "debt_to_equity_pct": 7.4
         }
       }
@@ -2622,7 +2622,7 @@
       "emoji": "🏢",
       "data": {
         "name": "엔터",
-        "mean_irr_pct": 2.77,
+        "mean_irr_pct": 2.76,
         "median_irr_pct": 6.43,
         "count": 3
       }
@@ -2704,9 +2704,9 @@
         "market": "KOSDAQ",
         "current_price": 53300.0,
         "irr_full": {
-          "gordon_pct": -3.2,
+          "gordon_pct": -3.35,
           "earnings_yield_pct": 6.43,
-          "roic_retention_pct": 11.8,
+          "roic_retention_pct": 11.65,
           "primary_irr_pct": 6.43,
           "implied_growth_pct": -5.0,
           "growth_source": "min(매출, 이익) 성장률",
@@ -2729,7 +2729,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 16.67,
-          "dividend_yield_pct": 1.8,
+          "dividend_yield_pct": 1.65,
           "debt_to_equity_pct": 1.2
         }
       }
@@ -2833,11 +2833,11 @@
         "market": "KOSPI",
         "current_price": 190400.0,
         "irr_full": {
-          "gordon_pct": 8.91,
+          "gordon_pct": 8.9,
           "earnings_yield_pct": 11.31,
-          "roic_retention_pct": 8.91,
-          "primary_irr_pct": 8.91,
-          "implied_growth_pct": 8.29,
+          "roic_retention_pct": 8.9,
+          "primary_irr_pct": 8.9,
+          "implied_growth_pct": 8.3,
           "growth_source": "지속가능성장률 (ROE×retention)",
           "method": "median of available methods"
         },
@@ -2850,7 +2850,7 @@
           "beta_used": 0.98,
           "beta_source": "yfinance (0.98)"
         },
-        "margin_of_safety_pct": -2.47,
+        "margin_of_safety_pct": -2.48,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -2858,7 +2858,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 8.77,
-          "dividend_yield_pct": 0.62,
+          "dividend_yield_pct": 0.6,
           "debt_to_equity_pct": 6.4
         },
         "investor_flow": {
@@ -2890,10 +2890,10 @@
         "market": "KOSPI",
         "current_price": 77200.0,
         "irr_full": {
-          "gordon_pct": 4.57,
+          "gordon_pct": 4.44,
           "earnings_yield_pct": 6.83,
-          "roic_retention_pct": 2.73,
-          "primary_irr_pct": 4.57,
+          "roic_retention_pct": 2.58,
+          "primary_irr_pct": 4.44,
           "implied_growth_pct": 1.2,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -2907,7 +2907,7 @@
           "beta_used": 0.362,
           "beta_source": "yfinance (0.36)"
         },
-        "margin_of_safety_pct": -2.6,
+        "margin_of_safety_pct": -2.73,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -2915,7 +2915,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": -1.26,
-          "dividend_yield_pct": 3.37,
+          "dividend_yield_pct": 3.24,
           "debt_to_equity_pct": 68.2
         },
         "investor_flow": {
@@ -3073,9 +3073,9 @@
         "market": "KOSPI",
         "current_price": 78000.0,
         "irr_full": {
-          "gordon_pct": -4.21,
+          "gordon_pct": -4.23,
           "earnings_yield_pct": 3.64,
-          "roic_retention_pct": 8.1,
+          "roic_retention_pct": 8.13,
           "primary_irr_pct": 3.64,
           "implied_growth_pct": -5.0,
           "growth_source": "min(매출, 이익) 성장률",
@@ -3098,7 +3098,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 9.34,
-          "dividend_yield_pct": 0.79,
+          "dividend_yield_pct": 0.77,
           "debt_to_equity_pct": 13.7
         },
         "investor_flow": {
@@ -3125,8 +3125,8 @@
       "emoji": "🏢",
       "data": {
         "name": "제약",
-        "mean_irr_pct": 4.15,
-        "median_irr_pct": 4.15,
+        "mean_irr_pct": 4.14,
+        "median_irr_pct": 4.14,
         "count": 2
       }
     },
@@ -3156,10 +3156,10 @@
         "market": "KOSPI",
         "current_price": 451500.0,
         "irr_full": {
-          "gordon_pct": 4.65,
+          "gordon_pct": 4.64,
           "earnings_yield_pct": 3.36,
-          "roic_retention_pct": 10.45,
-          "primary_irr_pct": 4.65,
+          "roic_retention_pct": 10.44,
+          "primary_irr_pct": 4.64,
           "implied_growth_pct": 4.2,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -3173,7 +3173,7 @@
           "beta_used": 0.56,
           "beta_source": "yfinance (0.56)"
         },
-        "margin_of_safety_pct": -3.71,
+        "margin_of_safety_pct": -3.72,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -3181,7 +3181,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 14.09,
-          "dividend_yield_pct": 0.45,
+          "dividend_yield_pct": 0.44,
           "debt_to_equity_pct": 25.0
         },
         "dcf": {
@@ -3220,10 +3220,10 @@
         "market": "KOSPI",
         "current_price": 27350.0,
         "irr_full": {
-          "gordon_pct": -0.49,
+          "gordon_pct": -0.5,
           "earnings_yield_pct": 11.85,
-          "roic_retention_pct": 11.11,
-          "primary_irr_pct": 11.11,
+          "roic_retention_pct": 11.1,
+          "primary_irr_pct": 11.1,
           "implied_growth_pct": -1.6,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -3237,7 +3237,7 @@
           "beta_used": 1.496,
           "beta_source": "yfinance (1.50)"
         },
-        "margin_of_safety_pct": -3.87,
+        "margin_of_safety_pct": -3.88,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -3245,7 +3245,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 22.33,
-          "dividend_yield_pct": 1.11,
+          "dividend_yield_pct": 1.1,
           "debt_to_equity_pct": 667.5
         }
       }
@@ -3263,9 +3263,9 @@
         "market": "KOSPI",
         "current_price": 752000.0,
         "irr_full": {
-          "gordon_pct": -4.1,
+          "gordon_pct": -4.07,
           "earnings_yield_pct": 6.89,
-          "roic_retention_pct": 10.9,
+          "roic_retention_pct": 10.93,
           "primary_irr_pct": 6.89,
           "implied_growth_pct": -5.0,
           "growth_source": "매출 성장률",
@@ -3288,7 +3288,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 14.99,
-          "dividend_yield_pct": 0.9,
+          "dividend_yield_pct": 0.93,
           "debt_to_equity_pct": 88.2
         },
         "dcf": {
@@ -3340,10 +3340,10 @@
         "market": "KOSPI",
         "current_price": 74100.0,
         "irr_full": {
-          "gordon_pct": -4.21,
+          "gordon_pct": -4.19,
           "earnings_yield_pct": 10.8,
-          "roic_retention_pct": 10.79,
-          "primary_irr_pct": 10.79,
+          "roic_retention_pct": 10.81,
+          "primary_irr_pct": 10.8,
           "implied_growth_pct": -5.0,
           "growth_source": "min(매출, 이익) 성장률",
           "method": "median of available methods"
@@ -3357,7 +3357,7 @@
           "beta_used": 1.764,
           "beta_source": "yfinance (1.76)"
         },
-        "margin_of_safety_pct": -4.79,
+        "margin_of_safety_pct": -4.78,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -3365,7 +3365,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 24.79,
-          "dividend_yield_pct": 0.79,
+          "dividend_yield_pct": 0.81,
           "debt_to_equity_pct": 4.7
         },
         "dcf": {
@@ -3404,7 +3404,7 @@
         "market": "KOSPI",
         "current_price": 134800.0,
         "irr_full": {
-          "gordon_pct": -4.06,
+          "gordon_pct": -4.08,
           "earnings_yield_pct": 5.25,
           "roic_retention_pct": 5.2,
           "primary_irr_pct": 5.2,
@@ -3429,7 +3429,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 5.19,
-          "dividend_yield_pct": 0.94,
+          "dividend_yield_pct": 0.92,
           "debt_to_equity_pct": 4.7
         },
         "investor_flow": {
@@ -3474,7 +3474,7 @@
         "market": "KOSPI",
         "current_price": 462500.0,
         "irr_full": {
-          "gordon_pct": 6.0,
+          "gordon_pct": 6.01,
           "earnings_yield_pct": 10.39,
           "roic_retention_pct": 7.28,
           "primary_irr_pct": 7.28,
@@ -3499,7 +3499,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 6.79,
-          "dividend_yield_pct": 1.4,
+          "dividend_yield_pct": 1.41,
           "debt_to_equity_pct": 4.9
         },
         "investor_flow": {
@@ -3644,9 +3644,9 @@
         "market": "KOSPI",
         "current_price": 292500.0,
         "irr_full": {
-          "gordon_pct": 12.83,
+          "gordon_pct": 12.74,
           "earnings_yield_pct": 9.29,
-          "roic_retention_pct": 4.34,
+          "roic_retention_pct": 4.27,
           "primary_irr_pct": 9.29,
           "implied_growth_pct": 10.0,
           "growth_source": "매출 성장률",
@@ -3669,7 +3669,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 2.17,
-          "dividend_yield_pct": 2.83,
+          "dividend_yield_pct": 2.74,
           "debt_to_equity_pct": 44.2
         },
         "dcf": {
@@ -3785,10 +3785,10 @@
         "market": "KOSPI",
         "current_price": 288000.0,
         "irr_full": {
-          "gordon_pct": 10.72,
-          "earnings_yield_pct": 7.09,
-          "roic_retention_pct": -4.28,
-          "primary_irr_pct": 7.09,
+          "gordon_pct": 10.69,
+          "earnings_yield_pct": 6.63,
+          "roic_retention_pct": -4.31,
+          "primary_irr_pct": 6.63,
           "implied_growth_pct": 10.0,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -3802,7 +3802,7 @@
           "beta_used": 1.435,
           "beta_source": "yfinance (1.44)"
         },
-        "margin_of_safety_pct": -6.52,
+        "margin_of_safety_pct": -6.98,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -3810,7 +3810,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": -8.3,
-          "dividend_yield_pct": 0.72,
+          "dividend_yield_pct": 0.69,
           "debt_to_equity_pct": 81.6
         },
         "investor_flow": {
@@ -3837,8 +3837,8 @@
       "emoji": "🏢",
       "data": {
         "name": "화학",
-        "mean_irr_pct": 7.09,
-        "median_irr_pct": 7.09,
+        "mean_irr_pct": 6.63,
+        "median_irr_pct": 6.63,
         "count": 1
       }
     },
@@ -3855,10 +3855,10 @@
         "market": "KOSPI",
         "current_price": 317500.0,
         "irr_full": {
-          "gordon_pct": -0.26,
+          "gordon_pct": -0.25,
           "earnings_yield_pct": 12.57,
-          "roic_retention_pct": 8.21,
-          "primary_irr_pct": 8.21,
+          "roic_retention_pct": 8.22,
+          "primary_irr_pct": 8.22,
           "implied_growth_pct": -3.4,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -3872,7 +3872,7 @@
           "beta_used": 1.76,
           "beta_source": "yfinance (1.76)"
         },
-        "margin_of_safety_pct": -7.35,
+        "margin_of_safety_pct": -7.34,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -3880,7 +3880,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 6.76,
-          "dividend_yield_pct": 3.14,
+          "dividend_yield_pct": 3.15,
           "debt_to_equity_pct": 135.4
         },
         "dcf": {
@@ -3976,9 +3976,9 @@
         "market": "KOSPI",
         "current_price": 168200.0,
         "irr_full": {
-          "gordon_pct": 9.69,
+          "gordon_pct": 9.7,
           "earnings_yield_pct": 9.6,
-          "roic_retention_pct": 6.54,
+          "roic_retention_pct": 6.55,
           "primary_irr_pct": 9.6,
           "implied_growth_pct": 8.9,
           "growth_source": "매출 성장률",
@@ -4001,7 +4001,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 6.27,
-          "dividend_yield_pct": 0.79,
+          "dividend_yield_pct": 0.8,
           "debt_to_equity_pct": 44.3
         },
         "investor_flow": {
@@ -4103,9 +4103,9 @@
         "market": "KOSPI",
         "current_price": 298000.0,
         "irr_full": {
-          "gordon_pct": -3.92,
+          "gordon_pct": -3.93,
           "earnings_yield_pct": 3.81,
-          "roic_retention_pct": 5.61,
+          "roic_retention_pct": 5.62,
           "primary_irr_pct": 3.81,
           "implied_growth_pct": -5.0,
           "growth_source": "min(매출, 이익) 성장률",
@@ -4128,7 +4128,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 6.32,
-          "dividend_yield_pct": 1.08,
+          "dividend_yield_pct": 1.07,
           "debt_to_equity_pct": 17.7
         },
         "investor_flow": {
@@ -4160,10 +4160,10 @@
         "market": "KOSPI",
         "current_price": 75000.0,
         "irr_full": {
-          "gordon_pct": 11.07,
+          "gordon_pct": 11.08,
           "earnings_yield_pct": 12.96,
-          "roic_retention_pct": 11.07,
-          "primary_irr_pct": 11.07,
+          "roic_retention_pct": 11.08,
+          "primary_irr_pct": 11.08,
           "implied_growth_pct": 10.0,
           "growth_source": "매출 성장률",
           "method": "median of available methods"
@@ -4177,7 +4177,7 @@
           "beta_used": 2.495,
           "beta_source": "yfinance (2.50)"
         },
-        "margin_of_safety_pct": -8.9,
+        "margin_of_safety_pct": -8.89,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -4185,7 +4185,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 13.43,
-          "dividend_yield_pct": 1.07,
+          "dividend_yield_pct": 1.08,
           "debt_to_equity_pct": 8.1
         },
         "semi_betas_v1": {
@@ -4193,53 +4193,53 @@
             "benchmark_name": "Nasdaq 100 선물",
             "benchmark_ticker": "NQ=F",
             "primary": true,
-            "beta": 0.9549,
-            "alpha": 0.000616,
-            "r_squared": 0.0614,
-            "correlation": 0.2477,
-            "n_samples": 238,
+            "beta": 0.9705,
+            "alpha": 0.000194,
+            "r_squared": 0.0639,
+            "correlation": 0.2527,
+            "n_samples": 237,
             "interpretation": {
               "level": "동조 보통",
               "confidence": "낮음",
               "color": "cyan"
             },
             "impact": {
-              "up_1pct": 0.955,
-              "up_3pct": 2.865,
-              "down_1pct": -0.955,
-              "down_3pct": -2.865
+              "up_1pct": 0.971,
+              "up_3pct": 2.912,
+              "down_1pct": -0.971,
+              "down_3pct": -2.912
             }
           },
           "es": {
             "benchmark_name": "S&P 500 선물",
             "benchmark_ticker": "ES=F",
             "primary": false,
-            "beta": 1.04,
-            "alpha": 0.000764,
-            "r_squared": 0.0313,
-            "correlation": 0.1769,
-            "n_samples": 238,
+            "beta": 1.071,
+            "alpha": 0.000341,
+            "r_squared": 0.0334,
+            "correlation": 0.1828,
+            "n_samples": 237,
             "interpretation": {
               "level": "동조 민감",
               "confidence": "낮음",
               "color": "amber"
             },
             "impact": {
-              "up_1pct": 1.04,
-              "up_3pct": 3.12,
-              "down_1pct": -1.04,
-              "down_3pct": -3.12
+              "up_1pct": 1.071,
+              "up_3pct": 3.213,
+              "down_1pct": -1.071,
+              "down_3pct": -3.213
             }
           },
           "sox": {
             "benchmark_name": "PHLX 반도체 지수",
             "benchmark_ticker": "^SOX",
             "primary": true,
-            "beta": 0.5471,
-            "alpha": -0.000266,
-            "r_squared": 0.1011,
-            "correlation": 0.3179,
-            "n_samples": 237,
+            "beta": 0.5473,
+            "alpha": -0.000261,
+            "r_squared": 0.1007,
+            "correlation": 0.3173,
+            "n_samples": 236,
             "interpretation": {
               "level": "동조 보통",
               "confidence": "낮음",
@@ -4247,41 +4247,41 @@
             },
             "impact": {
               "up_1pct": 0.547,
-              "up_3pct": 1.641,
+              "up_3pct": 1.642,
               "down_1pct": -0.547,
-              "down_3pct": -1.641
+              "down_3pct": -1.642
             }
           },
           "spx": {
             "benchmark_name": "S&P 500",
             "benchmark_ticker": "^GSPC",
             "primary": false,
-            "beta": 1.1998,
-            "alpha": 0.000299,
+            "beta": 1.1987,
+            "alpha": 0.000224,
             "r_squared": 0.0417,
-            "correlation": 0.2043,
-            "n_samples": 237,
+            "correlation": 0.2042,
+            "n_samples": 236,
             "interpretation": {
               "level": "동조 민감",
               "confidence": "낮음",
               "color": "amber"
             },
             "impact": {
-              "up_1pct": 1.2,
-              "up_3pct": 3.599,
-              "down_1pct": -1.2,
-              "down_3pct": -3.599
+              "up_1pct": 1.199,
+              "up_3pct": 3.596,
+              "down_1pct": -1.199,
+              "down_3pct": -3.596
             }
           },
           "ixic": {
             "benchmark_name": "Nasdaq",
             "benchmark_ticker": "^IXIC",
             "primary": false,
-            "beta": 1.0369,
-            "alpha": 0.000233,
-            "r_squared": 0.0611,
-            "correlation": 0.2472,
-            "n_samples": 237,
+            "beta": 1.0372,
+            "alpha": 0.000147,
+            "r_squared": 0.0612,
+            "correlation": 0.2474,
+            "n_samples": 236,
             "interpretation": {
               "level": "동조 민감",
               "confidence": "낮음",
@@ -4289,31 +4289,31 @@
             },
             "impact": {
               "up_1pct": 1.037,
-              "up_3pct": 3.111,
+              "up_3pct": 3.112,
               "down_1pct": -1.037,
-              "down_3pct": -3.111
+              "down_3pct": -3.112
             }
           }
         },
         "semi_v2": {
-          "alpha": -0.00016,
+          "alpha": -7.6e-05,
           "betas": {
-            "nq": -0.2675,
-            "sox": 0.1257,
-            "ust10y": 0.0374,
-            "usdkrw": 0.6761,
-            "kospi": 1.1147
+            "nq": -0.3097,
+            "sox": 0.145,
+            "ust10y": 0.0381,
+            "usdkrw": 0.6656,
+            "kospi": 1.1153
           },
           "t_stats": {
-            "nq": -0.61,
-            "sox": 0.63,
-            "ust10y": 0.56,
-            "usdkrw": 1.38,
-            "kospi": 12.06
+            "nq": -0.7,
+            "sox": 0.71,
+            "ust10y": 0.57,
+            "usdkrw": 1.35,
+            "kospi": 12.05
           },
-          "r_squared": 0.4587,
-          "adj_r_squared": 0.447,
-          "n_samples": 237,
+          "r_squared": 0.4591,
+          "adj_r_squared": 0.4474,
+          "n_samples": 236,
           "n_predictors": 5
         },
         "investor_flow": {
@@ -4340,8 +4340,8 @@
       "emoji": "🏢",
       "data": {
         "name": "반도체",
-        "mean_irr_pct": 11.07,
-        "median_irr_pct": 11.07,
+        "mean_irr_pct": 11.08,
+        "median_irr_pct": 11.08,
         "count": 1
       }
     },
@@ -4358,7 +4358,7 @@
         "market": "KOSPI",
         "current_price": 90800.0,
         "irr_full": {
-          "gordon_pct": -4.14,
+          "gordon_pct": -4.12,
           "earnings_yield_pct": 6.39,
           "roic_retention_pct": 5.66,
           "primary_irr_pct": 5.66,
@@ -4383,7 +4383,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": 5.54,
-          "dividend_yield_pct": 0.86,
+          "dividend_yield_pct": 0.88,
           "debt_to_equity_pct": 43.0
         },
         "investor_flow": {
@@ -4504,127 +4504,127 @@
             "benchmark_name": "Nasdaq 100 선물",
             "benchmark_ticker": "NQ=F",
             "primary": true,
-            "beta": 0.3738,
-            "alpha": 0.000402,
-            "r_squared": 0.0219,
-            "correlation": 0.1481,
-            "n_samples": 238,
+            "beta": 0.371,
+            "alpha": 0.000478,
+            "r_squared": 0.0216,
+            "correlation": 0.147,
+            "n_samples": 237,
             "interpretation": {
               "level": "동조 둔감",
               "confidence": "낮음",
               "color": "green"
             },
             "impact": {
-              "up_1pct": 0.374,
-              "up_3pct": 1.121,
-              "down_1pct": -0.374,
-              "down_3pct": -1.121
+              "up_1pct": 0.371,
+              "up_3pct": 1.113,
+              "down_1pct": -0.371,
+              "down_3pct": -1.113
             }
           },
           "es": {
             "benchmark_name": "S&P 500 선물",
             "benchmark_ticker": "ES=F",
             "primary": false,
-            "beta": 0.7133,
-            "alpha": 0.000342,
-            "r_squared": 0.0344,
-            "correlation": 0.1854,
-            "n_samples": 238,
+            "beta": 0.7084,
+            "alpha": 0.000409,
+            "r_squared": 0.0339,
+            "correlation": 0.184,
+            "n_samples": 237,
             "interpretation": {
               "level": "동조 보통",
               "confidence": "낮음",
               "color": "cyan"
             },
             "impact": {
-              "up_1pct": 0.713,
-              "up_3pct": 2.14,
-              "down_1pct": -0.713,
-              "down_3pct": -2.14
+              "up_1pct": 0.708,
+              "up_3pct": 2.125,
+              "down_1pct": -0.708,
+              "down_3pct": -2.125
             }
           },
           "sox": {
             "benchmark_name": "PHLX 반도체 지수",
             "benchmark_ticker": "^SOX",
             "primary": true,
-            "beta": 0.1388,
-            "alpha": 0.000438,
-            "r_squared": 0.0151,
-            "correlation": 0.1227,
-            "n_samples": 237,
+            "beta": 0.1357,
+            "alpha": 0.000345,
+            "r_squared": 0.0143,
+            "correlation": 0.1198,
+            "n_samples": 236,
             "interpretation": {
               "level": "동조 둔감",
               "confidence": "낮음",
               "color": "green"
             },
             "impact": {
-              "up_1pct": 0.139,
-              "up_3pct": 0.416,
-              "down_1pct": -0.139,
-              "down_3pct": -0.416
+              "up_1pct": 0.136,
+              "up_3pct": 0.407,
+              "down_1pct": -0.136,
+              "down_3pct": -0.407
             }
           },
           "spx": {
             "benchmark_name": "S&P 500",
             "benchmark_ticker": "^GSPC",
             "primary": false,
-            "beta": 0.8205,
-            "alpha": 0.00037,
-            "r_squared": 0.0452,
-            "correlation": 0.2126,
-            "n_samples": 237,
+            "beta": 0.8188,
+            "alpha": 0.000256,
+            "r_squared": 0.0451,
+            "correlation": 0.2124,
+            "n_samples": 236,
             "interpretation": {
               "level": "동조 보통",
               "confidence": "낮음",
               "color": "cyan"
             },
             "impact": {
-              "up_1pct": 0.821,
-              "up_3pct": 2.462,
-              "down_1pct": -0.821,
-              "down_3pct": -2.462
+              "up_1pct": 0.819,
+              "up_3pct": 2.456,
+              "down_1pct": -0.819,
+              "down_3pct": -2.456
             }
           },
           "ixic": {
             "benchmark_name": "Nasdaq",
             "benchmark_ticker": "^IXIC",
             "primary": false,
-            "beta": 0.5584,
-            "alpha": 0.000406,
-            "r_squared": 0.041,
-            "correlation": 0.2026,
-            "n_samples": 237,
+            "beta": 0.5589,
+            "alpha": 0.000284,
+            "r_squared": 0.0412,
+            "correlation": 0.203,
+            "n_samples": 236,
             "interpretation": {
               "level": "동조 보통",
               "confidence": "낮음",
               "color": "cyan"
             },
             "impact": {
-              "up_1pct": 0.558,
-              "up_3pct": 1.675,
-              "down_1pct": -0.558,
-              "down_3pct": -1.675
+              "up_1pct": 0.559,
+              "up_3pct": 1.677,
+              "down_1pct": -0.559,
+              "down_3pct": -1.677
             }
           }
         },
         "semi_v2": {
-          "alpha": 0.000229,
+          "alpha": 0.000151,
           "betas": {
-            "nq": 0.2403,
-            "sox": -0.2611,
-            "ust10y": -0.0083,
-            "usdkrw": -1.5071,
-            "kospi": 0.4519
+            "nq": 0.2797,
+            "sox": -0.2791,
+            "ust10y": -0.009,
+            "usdkrw": -1.4974,
+            "kospi": 0.4514
           },
           "t_stats": {
-            "nq": 0.73,
-            "sox": -1.72,
-            "ust10y": -0.16,
-            "usdkrw": -4.05,
-            "kospi": 6.44
+            "nq": 0.83,
+            "sox": -1.81,
+            "ust10y": -0.18,
+            "usdkrw": -4.01,
+            "kospi": 6.43
           },
-          "r_squared": 0.2782,
-          "adj_r_squared": 0.2626,
-          "n_samples": 237,
+          "r_squared": 0.2779,
+          "adj_r_squared": 0.2622,
+          "n_samples": 236,
           "n_predictors": 5
         },
         "dcf": {
@@ -4832,10 +4832,10 @@
         "market": "KOSPI",
         "current_price": 191700.0,
         "irr_full": {
-          "gordon_pct": -4.72,
+          "gordon_pct": -4.74,
           "earnings_yield_pct": 4.48,
-          "roic_retention_pct": -4.72,
-          "primary_irr_pct": -4.72,
+          "roic_retention_pct": -4.74,
+          "primary_irr_pct": -4.74,
           "implied_growth_pct": -5.0,
           "growth_source": "지속가능성장률 (ROE×retention)",
           "method": "median of available methods"
@@ -4849,7 +4849,7 @@
           "beta_used": 0.8,
           "beta_source": "yfinance (0.80)"
         },
-        "margin_of_safety_pct": -15.02,
+        "margin_of_safety_pct": -15.04,
         "rating": "고평가",
         "rating_color": "red",
         "is_strong_buy": false,
@@ -4857,7 +4857,7 @@
           "per": null,
           "pbr": null,
           "roe_pct": -8.76,
-          "dividend_yield_pct": 0.28,
+          "dividend_yield_pct": 0.26,
           "debt_to_equity_pct": 27.4
         },
         "investor_flow": {
@@ -5024,7 +5024,7 @@
       }
     },
     {
-      "id": "news:229314224578",
+      "id": "news:304814277937",
       "label": "New York says new stablecoin regime meets GENIUS A",
       "type": "NewsItem",
       "color": "#9ca3af",
@@ -5039,7 +5039,7 @@
       }
     },
     {
-      "id": "news:494771549511",
+      "id": "news:358967218131",
       "label": "뉴욕 규제 당국, 1월 출시를 앞두고 스테이블 코인 규정을 GENIUS Act에 맞춰 조정",
       "type": "NewsItem",
       "color": "#9ca3af",
@@ -5054,7 +5054,22 @@
       }
     },
     {
-      "id": "news:137761779312",
+      "id": "news:696004595784",
+      "label": "Crypto Crystal Ball 2027: 의회가 명확성법을 통과시킬 수 있을까요?",
+      "type": "NewsItem",
+      "color": "#9ca3af",
+      "emoji": "📰",
+      "data": {
+        "title": "Crypto Crystal Ball 2027: Will Congress Ever Pass the Clarity Act?",
+        "title_ko": "Crypto Crystal Ball 2027: 의회가 명확성법을 통과시킬 수 있을까요?",
+        "summary_ko": "전문가들은 암호화폐 시장 구조 법안이 민주당이 장악한 의회에서 통과될 수는 있지만 처음부터 다시 시작해야 한다고 말합니다.",
+        "source": "Decrypt",
+        "link": "https://decrypt.co/385228/crypto-crystal-ball-2027-will-congress-ever-pass-clarity-act",
+        "matched_keyword": "CLARITY Act"
+      }
+    },
+    {
+      "id": "news:439855252295",
       "label": "The Year in Crypto Policy 2026: Clarity Act Stalls",
       "type": "NewsItem",
       "color": "#9ca3af",
@@ -5069,7 +5084,7 @@
       }
     },
     {
-      "id": "news:26973592368",
+      "id": "news:735478368242",
       "label": "The Year in Stablecoins 2026: Wall Street Moves In",
       "type": "NewsItem",
       "color": "#9ca3af",
@@ -5402,10 +5417,10 @@
         "fred_id": "BAMLH0A0HYM2",
         "category": "credit_spread",
         "subcategory": "high_yield",
-        "latest_value": 3.51,
+        "latest_value": 3.56,
         "unit": "%p",
-        "change_30d": 0.17,
-        "percentile_1y": 89.7,
+        "change_30d": 0.13,
+        "percentile_1y": 92.1,
         "signals_count": 0,
         "max_strength": 0,
         "fred_url": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2"
@@ -5423,8 +5438,8 @@
         "subcategory": "investment_grade",
         "latest_value": 0.46,
         "unit": "%p",
-        "change_30d": 0.01,
-        "percentile_1y": 82.9,
+        "change_30d": -0.01,
+        "percentile_1y": 82.5,
         "signals_count": 0,
         "max_strength": 0,
         "fred_url": "https://fred.stlouisfed.org/series/BAMLC0A1CAAA"
@@ -5442,8 +5457,8 @@
         "subcategory": "investment_grade",
         "latest_value": 1.21,
         "unit": "%p",
-        "change_30d": 0.09,
-        "percentile_1y": 92.1,
+        "change_30d": 0.06,
+        "percentile_1y": 91.7,
         "signals_count": 0,
         "max_strength": 0,
         "fred_url": "https://fred.stlouisfed.org/series/BAMLC0A4CBBB"
@@ -5461,8 +5476,8 @@
         "subcategory": "investment_grade",
         "latest_value": 0.96,
         "unit": "%p",
-        "change_30d": 0.06,
-        "percentile_1y": 91.7,
+        "change_30d": 0.04,
+        "percentile_1y": 91.3,
         "signals_count": 0,
         "max_strength": 0,
         "fred_url": "https://fred.stlouisfed.org/series/BAMLC0A0CM"
@@ -5478,10 +5493,10 @@
         "fred_id": "DGS10",
         "category": "yield",
         "subcategory": null,
-        "latest_value": 5.07,
+        "latest_value": 5.06,
         "unit": "%",
-        "change_30d": -0.08,
-        "percentile_1y": 88.9,
+        "change_30d": -0.06,
+        "percentile_1y": 88.1,
         "signals_count": 0,
         "max_strength": 0,
         "fred_url": "https://fred.stlouisfed.org/series/DGS10"
@@ -5497,10 +5512,10 @@
         "fred_id": "DGS2",
         "category": "yield",
         "subcategory": null,
-        "latest_value": 4.85,
+        "latest_value": 4.83,
         "unit": "%",
-        "change_30d": -0.03,
-        "percentile_1y": 94.0,
+        "change_30d": 0.0,
+        "percentile_1y": 91.7,
         "signals_count": 0,
         "max_strength": 0,
         "fred_url": "https://fred.stlouisfed.org/series/DGS2"
@@ -5518,7 +5533,7 @@
         "subcategory": null,
         "latest_value": 0.23,
         "unit": "%p",
-        "change_30d": -0.06,
+        "change_30d": -0.07,
         "percentile_1y": 8.7,
         "signals_count": 0,
         "max_strength": 0,
@@ -5548,7 +5563,7 @@
         "score": 6,
         "level": "약한 신호",
         "severity": "green",
-        "btc_current": 48358.84
+        "btc_current": 49228.32
       }
     }
   ],
@@ -5645,15 +5660,15 @@
       "data": {}
     },
     {
-      "from": "stock:023530",
-      "to": "sector:유통",
+      "from": "stock:024110",
+      "to": "sector:금융",
       "type": "IN_SECTOR",
       "weight": 1.0,
       "data": {}
     },
     {
-      "from": "stock:024110",
-      "to": "sector:금융",
+      "from": "stock:023530",
+      "to": "sector:유통",
       "type": "IN_SECTOR",
       "weight": 1.0,
       "data": {}
@@ -5991,10 +6006,10 @@
       "from": "stock:005930",
       "to": "index:NQ=F",
       "type": "CORRELATES_WITH",
-      "weight": 1.1216,
+      "weight": 1.1342,
       "data": {
-        "beta": 1.1216,
-        "r_squared": 0.1188,
+        "beta": 1.1342,
+        "r_squared": 0.1223,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6002,10 +6017,10 @@
       "from": "stock:005930",
       "to": "index:ES=F",
       "type": "CORRELATES_WITH",
-      "weight": 1.4096,
+      "weight": 1.4353,
       "data": {
-        "beta": 1.4096,
-        "r_squared": 0.0807,
+        "beta": 1.4353,
+        "r_squared": 0.0842,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6013,10 +6028,10 @@
       "from": "stock:005930",
       "to": "index:^SOX",
       "type": "CORRELATES_WITH",
-      "weight": 0.6073,
+      "weight": 0.6006,
       "data": {
-        "beta": 0.6073,
-        "r_squared": 0.1746,
+        "beta": 0.6006,
+        "r_squared": 0.1714,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6024,10 +6039,10 @@
       "from": "stock:005930",
       "to": "index:^GSPC",
       "type": "CORRELATES_WITH",
-      "weight": 1.5905,
+      "weight": 1.5862,
       "data": {
-        "beta": 1.5905,
-        "r_squared": 0.1028,
+        "beta": 1.5862,
+        "r_squared": 0.1032,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6035,10 +6050,10 @@
       "from": "stock:005930",
       "to": "index:^IXIC",
       "type": "CORRELATES_WITH",
-      "weight": 1.2699,
+      "weight": 1.2712,
       "data": {
-        "beta": 1.2699,
-        "r_squared": 0.1286,
+        "beta": 1.2712,
+        "r_squared": 0.1299,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6046,10 +6061,10 @@
       "from": "stock:000660",
       "to": "index:NQ=F",
       "type": "CORRELATES_WITH",
-      "weight": 1.3825,
+      "weight": 1.3904,
       "data": {
-        "beta": 1.3825,
-        "r_squared": 0.1285,
+        "beta": 1.3904,
+        "r_squared": 0.13,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6057,10 +6072,10 @@
       "from": "stock:000660",
       "to": "index:ES=F",
       "type": "CORRELATES_WITH",
-      "weight": 1.6253,
+      "weight": 1.6411,
       "data": {
-        "beta": 1.6253,
-        "r_squared": 0.0764,
+        "beta": 1.6411,
+        "r_squared": 0.0778,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6068,10 +6083,10 @@
       "from": "stock:000660",
       "to": "index:^SOX",
       "type": "CORRELATES_WITH",
-      "weight": 0.7695,
+      "weight": 0.77,
       "data": {
-        "beta": 0.7695,
-        "r_squared": 0.1983,
+        "beta": 0.77,
+        "r_squared": 0.1977,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6079,10 +6094,10 @@
       "from": "stock:000660",
       "to": "index:^GSPC",
       "type": "CORRELATES_WITH",
-      "weight": 1.8197,
+      "weight": 1.8183,
       "data": {
-        "beta": 1.8197,
-        "r_squared": 0.0952,
+        "beta": 1.8183,
+        "r_squared": 0.0951,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6090,10 +6105,10 @@
       "from": "stock:000660",
       "to": "index:^IXIC",
       "type": "CORRELATES_WITH",
-      "weight": 1.5166,
+      "weight": 1.517,
       "data": {
-        "beta": 1.5166,
-        "r_squared": 0.1297,
+        "beta": 1.517,
+        "r_squared": 0.1298,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6101,10 +6116,10 @@
       "from": "stock:042700",
       "to": "index:NQ=F",
       "type": "CORRELATES_WITH",
-      "weight": 1.3183,
+      "weight": 1.341,
       "data": {
-        "beta": 1.3183,
-        "r_squared": 0.0902,
+        "beta": 1.341,
+        "r_squared": 0.0947,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6112,10 +6127,10 @@
       "from": "stock:042700",
       "to": "index:ES=F",
       "type": "CORRELATES_WITH",
-      "weight": 1.5201,
+      "weight": 1.5658,
       "data": {
-        "beta": 1.5201,
-        "r_squared": 0.0516,
+        "beta": 1.5658,
+        "r_squared": 0.0555,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6123,10 +6138,10 @@
       "from": "stock:042700",
       "to": "index:^SOX",
       "type": "CORRELATES_WITH",
-      "weight": 0.7221,
+      "weight": 0.7048,
       "data": {
-        "beta": 0.7221,
-        "r_squared": 0.1368,
+        "beta": 0.7048,
+        "r_squared": 0.1326,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6134,10 +6149,10 @@
       "from": "stock:042700",
       "to": "index:^GSPC",
       "type": "CORRELATES_WITH",
-      "weight": 1.7488,
+      "weight": 1.7395,
       "data": {
-        "beta": 1.7488,
-        "r_squared": 0.0689,
+        "beta": 1.7395,
+        "r_squared": 0.0697,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6145,10 +6160,10 @@
       "from": "stock:042700",
       "to": "index:^IXIC",
       "type": "CORRELATES_WITH",
-      "weight": 1.4595,
+      "weight": 1.4621,
       "data": {
-        "beta": 1.4595,
-        "r_squared": 0.0941,
+        "beta": 1.4621,
+        "r_squared": 0.0966,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6156,10 +6171,10 @@
       "from": "stock:000990",
       "to": "index:NQ=F",
       "type": "CORRELATES_WITH",
-      "weight": 0.9549,
+      "weight": 0.9705,
       "data": {
-        "beta": 0.9549,
-        "r_squared": 0.0614,
+        "beta": 0.9705,
+        "r_squared": 0.0639,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6167,10 +6182,10 @@
       "from": "stock:000990",
       "to": "index:ES=F",
       "type": "CORRELATES_WITH",
-      "weight": 1.04,
+      "weight": 1.071,
       "data": {
-        "beta": 1.04,
-        "r_squared": 0.0313,
+        "beta": 1.071,
+        "r_squared": 0.0334,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6178,10 +6193,10 @@
       "from": "stock:000990",
       "to": "index:^SOX",
       "type": "CORRELATES_WITH",
-      "weight": 0.5471,
+      "weight": 0.5473,
       "data": {
-        "beta": 0.5471,
-        "r_squared": 0.1011,
+        "beta": 0.5473,
+        "r_squared": 0.1007,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6189,9 +6204,9 @@
       "from": "stock:000990",
       "to": "index:^GSPC",
       "type": "CORRELATES_WITH",
-      "weight": 1.1998,
+      "weight": 1.1987,
       "data": {
-        "beta": 1.1998,
+        "beta": 1.1987,
         "r_squared": 0.0417,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
@@ -6200,10 +6215,10 @@
       "from": "stock:000990",
       "to": "index:^IXIC",
       "type": "CORRELATES_WITH",
-      "weight": 1.0369,
+      "weight": 1.0372,
       "data": {
-        "beta": 1.0369,
-        "r_squared": 0.0611,
+        "beta": 1.0372,
+        "r_squared": 0.0612,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6211,10 +6226,10 @@
       "from": "stock:373220",
       "to": "index:ES=F",
       "type": "CORRELATES_WITH",
-      "weight": 0.7133,
+      "weight": 0.7084,
       "data": {
-        "beta": 0.7133,
-        "r_squared": 0.0344,
+        "beta": 0.7084,
+        "r_squared": 0.0339,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6222,10 +6237,10 @@
       "from": "stock:373220",
       "to": "index:^GSPC",
       "type": "CORRELATES_WITH",
-      "weight": 0.8205,
+      "weight": 0.8188,
       "data": {
-        "beta": 0.8205,
-        "r_squared": 0.0452,
+        "beta": 0.8188,
+        "r_squared": 0.0451,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6233,10 +6248,10 @@
       "from": "stock:373220",
       "to": "index:^IXIC",
       "type": "CORRELATES_WITH",
-      "weight": 0.5584,
+      "weight": 0.5589,
       "data": {
-        "beta": 0.5584,
-        "r_squared": 0.041,
+        "beta": 0.5589,
+        "r_squared": 0.0412,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6244,10 +6259,10 @@
       "from": "stock:006400",
       "to": "index:NQ=F",
       "type": "CORRELATES_WITH",
-      "weight": 0.9067,
+      "weight": 0.9034,
       "data": {
-        "beta": 0.9067,
-        "r_squared": 0.073,
+        "beta": 0.9034,
+        "r_squared": 0.0725,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6255,10 +6270,10 @@
       "from": "stock:006400",
       "to": "index:ES=F",
       "type": "CORRELATES_WITH",
-      "weight": 1.3749,
+      "weight": 1.369,
       "data": {
-        "beta": 1.3749,
-        "r_squared": 0.0722,
+        "beta": 1.369,
+        "r_squared": 0.0715,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6266,9 +6281,9 @@
       "from": "stock:006400",
       "to": "index:^GSPC",
       "type": "CORRELATES_WITH",
-      "weight": 1.5493,
+      "weight": 1.5468,
       "data": {
-        "beta": 1.5493,
+        "beta": 1.5468,
         "r_squared": 0.0911,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
@@ -6277,10 +6292,10 @@
       "from": "stock:006400",
       "to": "index:^IXIC",
       "type": "CORRELATES_WITH",
-      "weight": 1.1242,
+      "weight": 1.1249,
       "data": {
-        "beta": 1.1242,
-        "r_squared": 0.0941,
+        "beta": 1.1249,
+        "r_squared": 0.0945,
         "method": "단변량 OLS (v1, T-1 lag)"
       }
     },
@@ -6288,9 +6303,9 @@
       "from": "stock:005930",
       "to": "index:^KS11",
       "type": "CORRELATES_WITH",
-      "weight": 1.3094,
+      "weight": 1.3087,
       "data": {
-        "beta_kospi": 1.3094,
+        "beta_kospi": 1.3087,
         "method": "다변량 OLS v2"
       }
     },
@@ -6298,9 +6313,9 @@
       "from": "stock:000660",
       "to": "index:^KS11",
       "type": "CORRELATES_WITH",
-      "weight": 1.5136,
+      "weight": 1.5144,
       "data": {
-        "beta_kospi": 1.5136,
+        "beta_kospi": 1.5144,
         "method": "다변량 OLS v2"
       }
     },
@@ -6308,9 +6323,9 @@
       "from": "stock:000660",
       "to": "currency:KRW",
       "type": "SENSITIVE_TO",
-      "weight": 0.4247,
+      "weight": 0.4097,
       "data": {
-        "beta_usdkrw": 0.4247,
+        "beta_usdkrw": 0.4097,
         "method": "다변량 OLS v2"
       }
     },
@@ -6318,9 +6333,9 @@
       "from": "stock:042700",
       "to": "index:^KS11",
       "type": "CORRELATES_WITH",
-      "weight": 1.2505,
+      "weight": 1.2479,
       "data": {
-        "beta_kospi": 1.2505,
+        "beta_kospi": 1.2479,
         "method": "다변량 OLS v2"
       }
     },
@@ -6328,9 +6343,9 @@
       "from": "stock:042700",
       "to": "currency:KRW",
       "type": "SENSITIVE_TO",
-      "weight": 0.3013,
+      "weight": 0.2541,
       "data": {
-        "beta_usdkrw": -0.3013,
+        "beta_usdkrw": -0.2541,
         "method": "다변량 OLS v2"
       }
     },
@@ -6338,9 +6353,9 @@
       "from": "stock:000990",
       "to": "index:^KS11",
       "type": "CORRELATES_WITH",
-      "weight": 1.1147,
+      "weight": 1.1153,
       "data": {
-        "beta_kospi": 1.1147,
+        "beta_kospi": 1.1153,
         "method": "다변량 OLS v2"
       }
     },
@@ -6348,9 +6363,9 @@
       "from": "stock:000990",
       "to": "currency:KRW",
       "type": "SENSITIVE_TO",
-      "weight": 0.6761,
+      "weight": 0.6656,
       "data": {
-        "beta_usdkrw": 0.6761,
+        "beta_usdkrw": 0.6656,
         "method": "다변량 OLS v2"
       }
     },
@@ -6358,9 +6373,9 @@
       "from": "stock:373220",
       "to": "index:^KS11",
       "type": "CORRELATES_WITH",
-      "weight": 0.4519,
+      "weight": 0.4514,
       "data": {
-        "beta_kospi": 0.4519,
+        "beta_kospi": 0.4514,
         "method": "다변량 OLS v2"
       }
     },
@@ -6368,9 +6383,9 @@
       "from": "stock:373220",
       "to": "currency:KRW",
       "type": "SENSITIVE_TO",
-      "weight": 1.5071,
+      "weight": 1.4974,
       "data": {
-        "beta_usdkrw": -1.5071,
+        "beta_usdkrw": -1.4974,
         "method": "다변량 OLS v2"
       }
     },
@@ -6378,9 +6393,9 @@
       "from": "stock:006400",
       "to": "index:^KS11",
       "type": "CORRELATES_WITH",
-      "weight": 0.7771,
+      "weight": 0.7767,
       "data": {
-        "beta_kospi": 0.7771,
+        "beta_kospi": 0.7767,
         "method": "다변량 OLS v2"
       }
     },
@@ -6388,9 +6403,9 @@
       "from": "stock:006400",
       "to": "currency:KRW",
       "type": "SENSITIVE_TO",
-      "weight": 1.2041,
+      "weight": 1.1967,
       "data": {
-        "beta_usdkrw": -1.2041,
+        "beta_usdkrw": -1.1967,
         "method": "다변량 OLS v2"
       }
     },
@@ -6422,28 +6437,35 @@
       }
     },
     {
-      "from": "news:229314224578",
+      "from": "news:304814277937",
       "to": "bill:GENIUSAct",
       "type": "MENTIONS",
       "weight": 1.0,
       "data": {}
     },
     {
-      "from": "news:494771549511",
+      "from": "news:358967218131",
       "to": "bill:GENIUSAct",
       "type": "MENTIONS",
       "weight": 1.0,
       "data": {}
     },
     {
-      "from": "news:137761779312",
+      "from": "news:696004595784",
       "to": "bill:CLARITYAct",
       "type": "MENTIONS",
       "weight": 1.0,
       "data": {}
     },
     {
-      "from": "news:26973592368",
+      "from": "news:439855252295",
+      "to": "bill:CLARITYAct",
+      "type": "MENTIONS",
+      "weight": 1.0,
+      "data": {}
+    },
+    {
+      "from": "news:735478368242",
       "to": "bill:GENIUSAct",
       "type": "MENTIONS",
       "weight": 1.0,
@@ -6946,8 +6968,8 @@
     }
   ],
   "stats": {
-    "node_count": 133,
-    "edge_count": 152,
+    "node_count": 134,
+    "edge_count": 153,
     "node_types": {
       "Stock": 77,
       "Sector": 32,
@@ -6955,14 +6977,14 @@
       "Bill": 3,
       "Currency": 1,
       "MacroEvent": 10,
-      "NewsItem": 4
+      "NewsItem": 5
     },
     "edge_types": {
       "IN_SECTOR": 62,
       "CORRELATES_WITH": 33,
       "SENSITIVE_TO": 5,
       "AFFECTED_BY": 11,
-      "MENTIONS": 4,
+      "MENTIONS": 5,
       "COMPETES_WITH": 23,
       "SUPPLIES": 14
     }
