@@ -6,7 +6,7 @@
   · 가격 버킷별: 매수우위일 수량 합(buy) / 매도우위일 수량 합(sell) / 순합(net)
   · 개인 추정 평균 매수단가 = Σ(종가×순매수량, 순매수일만) / Σ(순매수량)
   · 현재가 위쪽 버킷의 순매수 물량 비율 = '물린 물량' 추정 (잠재 매물대/저항)
-※ KRX가 데이터 API에 로그인 요구 + GitHub IP 차단 → 내 PC(한국 IP) 로컬 스케줄러 전용.
+※ KRX가 GitHub IP를 차단 → 내 PC(한국 IP) 로컬 스케줄러 전용.
 ※ 근사치: 일별 순매수×종가 기반 추정이며 실제 개인 보유단가와 다를 수 있음.
 
 출력: docs/personal_buy_dist.json
@@ -44,24 +44,12 @@ def main():
         except Exception:
             pass
 
-    if not (os.environ.get("KRX_ID") and os.environ.get("KRX_PW")):
-        print("[INFO] KRX_ID/KRX_PW 미설정 — 개인 매수 분포는 KRX 로그인 필수라 수집 불가. 기존 파일 보존.")
-        return 0
-
     try:
-        from pykrx import stock
+        from core.krx import load_stock
+        stock = load_stock()
     except Exception as e:
-        print(f"[ERROR] pykrx import 실패: {e}")
+        print(f"[ERROR] pykrx 준비 실패: {e}")
         return 1
-
-    # 로그인 사전 점검 (반복 실패로 인한 계정 잠금 방지)
-    try:
-        from pykrx.website.comm.auth import login_krx
-        if not login_krx(os.environ["KRX_ID"], os.environ["KRX_PW"]):
-            print("[ERROR] KRX 로그인 거부 — 중단(기존 파일 보존).")
-            return 1
-    except ImportError:
-        pass
 
     now = datetime.now(KST)
     frm = (now - timedelta(days=LOOKBACK_DAYS)).strftime("%Y%m%d")

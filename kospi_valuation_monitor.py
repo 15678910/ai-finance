@@ -1,11 +1,9 @@
 """
 코스피 밸류에이션 자동 수집 — 후행 PER · PBR · 배당수익률 (+ 가능 시 선행 PER)
 ================================================================================
-1순위) KRX 정보데이터시스템 (pykrx 로그인) — 원본·정확. KRX가 2024년경부터 데이터
-       API에 회원 로그인을 요구 → GitHub Secrets의 KRX_ID/KRX_PW 로 인증.
+1순위) KRX 정보데이터시스템 (pykrx) — 원본·정확. 2026-12-25부터 로그인 불필요(core/krx.py).
        get_index_fundamental("1001"=코스피) → PER(후행)·선행PER·PBR·배당수익률.
-       ※ 로그인 방식이라 IP 차단과 무관 → GitHub Actions에서도 동작 기대.
-2순위) INDEXerGO 스크래핑 (원출처 KRX·KOFIA) — KRX 로그인 없을 때/실패 시 폴백.
+2순위) INDEXerGO 스크래핑 (원출처 KRX·KOFIA) — KRX 조회 실패 시 폴백.
        단 GitHub 데이터센터 IP는 지역차단(403)되므로 로컬(한국 IP)에서만 유효.
 
 둘 다 실패하면 기존 파일을 보존(과거값 유지).
@@ -28,14 +26,12 @@ KOSPI_TICKER = "1001"                       # KRX 코스피 지수 티커
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120"
 
 
-# ────────────────────────────── 1순위: KRX (pykrx 로그인) ──────────────────────────────
+# ────────────────────────────── 1순위: KRX (pykrx) ──────────────────────────────
 def from_krx():
-    """KRX 로그인 기반 코스피 지수 밸류에이션. (dict) 또는 실패 시 None."""
-    if not (os.environ.get("KRX_ID") and os.environ.get("KRX_PW")):
-        print("  [INFO] KRX_ID/KRX_PW 미설정 — KRX 자동수집 건너뜀(폴백 시도).")
-        return None
+    """KRX 코스피 지수 밸류에이션. (dict) 또는 실패 시 None."""
     try:
-        from pykrx import stock
+        from core.krx import load_stock
+        stock = load_stock()
     except Exception as e:
         print(f"  [WARN] pykrx import 실패: {e}")
         return None
@@ -46,10 +42,10 @@ def from_krx():
     try:
         df = stock.get_index_fundamental(frm, to, KOSPI_TICKER)
     except Exception as e:
-        print(f"  [WARN] KRX 조회 실패(로그인/네트워크): {e}")
+        print(f"  [WARN] KRX 조회 실패: {e}")
         return None
     if df is None or len(df) == 0:
-        print("  [WARN] KRX 응답 비어있음 — 로그인 실패 또는 데이터 없음.")
+        print("  [WARN] KRX 응답 비어있음 — 데이터 없음 또는 접근 제한.")
         return None
 
     row = df.iloc[-1]                                     # 최신 영업일
@@ -72,7 +68,7 @@ def from_krx():
 
     out = {
         "per": per, "pbr": pbr, "div_yield": div, "asof": asof,
-        "source": "KRX 정보데이터시스템 (pykrx 로그인)",
+        "source": "KRX 정보데이터시스템 (pykrx)",
         "source_url": "https://data.krx.co.kr/contents/MDC/MDI/mdiLoader/index.cmd?menuId=MDC0201020506",
     }
     if fwd is not None:                                   # KRX가 선행PER 제공 시(종종 '-'라 없을 수 있음)
@@ -180,7 +176,7 @@ def main():
     data["generated_at"] = now.strftime("%Y-%m-%d %H:%M:%S KST")
     data["note"] = (
         "코스피 지수 후행 PER·PBR·배당수익률 (마감 기준, 일 1회). "
-        "1순위 KRX 정보데이터시스템(로그인), 실패 시 INDEXerGO(KRX·KOFIA) 폴백. "
+        "1순위 KRX 정보데이터시스템, 실패 시 INDEXerGO(KRX·KOFIA) 폴백. "
         "선행(Forward) PER은 KRX가 제공 시 fwd_per로 포함(종종 미제공) — 없으면 대시보드에서 수동 입력. "
         "실시간 아님 · 투자자문 아님."
     )

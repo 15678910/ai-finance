@@ -7,7 +7,7 @@ KRX 전 종목(코스피+코스닥)에서 아래 조건을 '기계적으로' 걸
   · 배당: 배당수익률(DIV) ≥ 3%
   · 규모: 시가총액 ≥ 3,000억 (소형주 노이즈 제거)
 정렬: 배당률 내림차순 · 상위 20종목.
-※ KRX 로그인 필요(로컬 스케줄러 전용). EPS/배당은 후행 지표 — 미래 보장 없음.
+※ 로컬 스케줄러 전용(KRX가 GitHub IP를 차단). EPS/배당은 후행 지표 — 미래 보장 없음.
 
 출력: docs/stock_screener.json
 🚨 조건 충족 종목의 '나열'이며 종목 추천이 아님 · 투자자문 아님 · 밸류트랩 유의.
@@ -48,17 +48,12 @@ def main():
         except Exception:
             pass
 
-    if not (os.environ.get("KRX_ID") and os.environ.get("KRX_PW")):
-        print("[INFO] KRX_ID/KRX_PW 미설정 — 수집 불가(기존 파일 보존).")
-        return 0
     try:
-        from pykrx import stock
-        from pykrx.website.comm.auth import login_krx
-        if not login_krx(os.environ["KRX_ID"], os.environ["KRX_PW"]):
-            print("[ERROR] KRX 로그인 거부 — 중단.")
-            return 1
-    except ImportError:
-        from pykrx import stock
+        from core.krx import load_stock
+        stock = load_stock()
+    except Exception as e:
+        print(f"[ERROR] pykrx 준비 실패: {e}")
+        return 1
 
     now = datetime.now(KST)
     d_now, err = pick_trading_day(stock, now)
@@ -76,8 +71,11 @@ def main():
             fp = stock.get_market_fundamental_by_ticker(d_prev, market=mkt)
             cap = stock.get_market_cap_by_ticker(d_now, market=mkt)
         except Exception as e:
-            print(f"  [WARN] {mkt} 조회 실패: {e}")
-            continue
+            print(f"[ERROR] {mkt} 조회 실패 — 반쪽 결과를 쓰지 않고 기존 파일 보존: {e}")
+            return 1
+        if f.empty or fp.empty or cap.empty:
+            print(f"[ERROR] {mkt} 응답 비어있음 — 기존 파일 보존.")
+            return 1
         funnel["universe"] += len(f)
         for code, r in f.iterrows():
             per, pbr = float(r["PER"]), float(r["PBR"])

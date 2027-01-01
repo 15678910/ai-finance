@@ -7,7 +7,7 @@ REM   1) kospi_valuation_monitor.py -> docs/kospi_valuation.json
 REM   2) short_interest_monitor.py  -> docs/short_interest.json
 REM      + short_pressure_screener.run() -> docs/short_pressure.json (+ _state.json)
 REM   2b) loan_balance_monitor.py    -> docs/loan_balance.json (KOFIA 대차잔고, 로그인 불필요; 첫 실행은 probe 기록)
-REM      (needs KRX_ID / KRX_PW user env vars; skips if unset)
+REM      No KRX login: statistics are open since 2026-12-25 (see core/krx.py).
 REM  Registered as Windows Scheduled Task "KOSPI Valuation Update".
 REM ============================================================
 REM EnableDelayedExpansion: %VAR% inside an if(...) block expands at parse time,
@@ -44,25 +44,20 @@ if not defined BR (
   goto end
 )
 
-REM 0.5) KRX login pre-check — ONE attempt. Each collector logs in twice (pykrx import + body),
-REM      so a wrong or expired password used to cost ~10 failures per run, and KRX locked the
-REM      ID/password login on 2026-11-16. On failure, clear the credentials for this run only
-REM      (setlocal scope): the collectors then skip KRX without trying to log in.
-"%PY%" krx_login_check.py >> "%LOG%" 2>&1
-if errorlevel 1 (
-  echo [%date% %time%] WARN: KRX login check failed - KRX collectors run WITHOUT credentials this time >> "%LOG%"
-  set "KRX_ID="
-  set "KRX_PW="
-  call :alert "KRX login check failed - KRX data skipped today to avoid an account lock. See update_kospi_valuation.log"
+REM 1) collect. A collector exits non-zero when it got no data and kept the old file.
+REM    Alert once with the names: KRX closing access again must not go unnoticed.
+set "FAILED="
+for %%c in (kospi_valuation_monitor short_interest_monitor personal_buy_dist stock_financials stock_screener) do (
+  "%PY%" %%c.py >> "%LOG%" 2>&1
+  if errorlevel 1 set "FAILED=!FAILED! %%c"
+)
+if defined FAILED (
+  echo [%date% %time%] WARN: collectors failed:!FAILED! >> "%LOG%"
+  call :alert "KRX local update: some data NOT updated by!FAILED! (old data kept). See update_kospi_valuation.log"
 )
 
-REM 1) collect
-"%PY%" kospi_valuation_monitor.py >> "%LOG%" 2>&1
-"%PY%" short_interest_monitor.py >> "%LOG%" 2>&1
+REM    Not in the list above: its KOFIA table is still unconfirmed, so it exits 1 every day.
 "%PY%" loan_balance_monitor.py >> "%LOG%" 2>&1
-"%PY%" personal_buy_dist.py >> "%LOG%" 2>&1
-"%PY%" stock_financials.py >> "%LOG%" 2>&1
-"%PY%" stock_screener.py >> "%LOG%" 2>&1
 
 REM 1.5) Keep only files that exist. One missing pathspec makes "git add" and "git commit"
 REM      fail as a whole: 2026-12-07..09 published nothing because loan_balance.json was absent.

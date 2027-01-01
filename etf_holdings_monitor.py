@@ -30,7 +30,8 @@ ETF_LIST = [
 def fetch_holdings_pykrx(ticker: str, today_str: str) -> list:
     """pykrx로 ETF 구성종목 비중 수집."""
     try:
-        from pykrx import stock as pkstock
+        from core.krx import load_stock
+        pkstock = load_stock()
         df = pkstock.get_etf_portfolio_deposit_file(ticker, today_str)
         if df is None or df.empty:
             return []

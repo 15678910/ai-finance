@@ -1,11 +1,11 @@
 """
 종목 재무 스냅샷 — PER·PBR·ROE·배당 + 1년 밸류에이션 밴드 (Valley '종목 재무분석' 대응)
 =======================================================================================
-pykrx(KRX 로그인)로 종목별 기초 재무지표를 수집해 추세추종 보드의 '재무' 뷰에 공급.
+pykrx(KRX)로 종목별 기초 재무지표를 수집해 추세추종 보드의 '재무' 뷰에 공급.
   · PER/PBR: 현재값 + 최근 1년 밴드(최소~최대)와 백분위 → '역사적으로 싼가/비싼가'
   · ROE 근사 = EPS/BPS×100 (재무제표 기반 아님 — 근사치)
   · 배당수익률·DPS·EPS·BPS·시가총액·52주 위치
-※ KRX 로그인 필요 → 내 PC(한국 IP) 로컬 스케줄러 전용.
+※ KRX가 GitHub IP를 차단 → 내 PC(한국 IP) 로컬 스케줄러 전용.
 
 출력: docs/stock_financials.json
 🚨 정보 제공용 · 투자자문 아님.
@@ -51,21 +51,12 @@ def main():
         except Exception:
             pass
 
-    if not (os.environ.get("KRX_ID") and os.environ.get("KRX_PW")):
-        print("[INFO] KRX_ID/KRX_PW 미설정 — 수집 불가(기존 파일 보존).")
-        return 0
     try:
-        from pykrx import stock
-        from pykrx.website.comm.auth import login_krx
-        if not login_krx(os.environ["KRX_ID"], os.environ["KRX_PW"]):
-            print("[ERROR] KRX 로그인 거부 — 중단.")
-            return 1
-    except ImportError:
-        pass
+        from core.krx import load_stock
+        stock = load_stock()
     except Exception as e:
         print(f"[ERROR] pykrx 준비 실패: {e}")
         return 1
-    from pykrx import stock
 
     now = datetime.now(KST)
     frm = (now - timedelta(days=370)).strftime("%Y%m%d")

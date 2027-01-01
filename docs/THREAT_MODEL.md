@@ -124,7 +124,7 @@
 | T-E1 | branch protection rule 설정 | GitHub 설정 레벨 | 0.5h | Med |
 | T-D5 | CDN 스크립트 버전 고정 + `integrity`/`crossorigin` + CSP `<meta>` (MEDIUM, 2026-12-08 security-review) | vis-network가 unpkg 최신 버전을 따라감. 고정 버전 선정과 회귀 확인 필요. 인라인 핸들러 약 760개라 CSP는 `'unsafe-inline'` 없이 불가 | 2h | Med |
 | T-D4r | 숫자 필드(가격·비율 등)는 h() 없이 삽입됨(잔여 위험). innerHTML 재주입(소스 패널 복제)은 `cloneNode`로 교체 권장 | 수집기가 숫자로 파싱해 기록하므로 현재 위험 낮음 | 1h | Low |
-| T-K1 | KRX 계정 잠금(로그인 실패 누적) | 사전 점검(`krx_login_check.py`)으로 실행당 실패를 약 10회→1회로 줄임. 다만 잠긴 동안에도 매일 1회 시도하므로, 잠김 중에는 작업 스케줄러 "KOSPI Valuation Update"를 꺼 둔다(2026-11-16 Disabled) | 0.5h(잠금 플래그) | Med |
+| T-K1 | (해소 2027-01-01) KRX 계정 잠금(로그인 실패 누적) | KRX가 통계를 로그인 없이 열어 수집기에서 로그인을 제거함. `core/krx.py`가 pykrx를 부르기 전에 `KRX_ID`/`KRX_PW`를 비우므로 값이 PC에 남아 있어도 전송·출력되지 않음 | - | - |
 | T-D6b | 분류는 25건 1회 배치라 심은 기사 하나가 같은 배치의 실제 발언을 relevant/market_moving=false로 바꿀 수 있고, 그 사건은 재분류되지 않음 (MEDIUM, 2026-12-18 security-review) | 공식 출처를 별도 배치로 분류하거나 공식 출처는 relevant를 강제. 구독 사용량이 배치 수만큼 늘어 보류 | 1h | Med |
 | T-F3b | 즉시 알림 하드 상한 없음(이론상 5건×96회/일) (MEDIUM) | 사용자 결정(스펙 "하드 상한은 두지 않음, 10건/일 넘으면 confidence 상향"). 24h 10건 초과 시 로그 경고만 | 0.5h | Low |
 | T-S1 | `speech_monitor.bat`과 `update_kospi_valuation.bat`이 같은 체크아웃에서 18:30에 겹치면 git index 잠금·공유 stash 충돌 가능. 공용 stash 목록의 pop이 다른 stash를 꺼낼 수 있음 (MEDIUM) | 기존 KRX .bat과 같은 노출. 마스터 외 브랜치·사람 커밋이 있으면 push 생략(2026-12-18 적용). 근본 해결은 자동 커밋 전용 worktree. 잔여(LOW, 재검토): push 가드는 메시지 어디든 `[automated]`가 든 커밋을 자동 커밋으로 본다(cmd `for /f` 안에서 따옴표 있는 정규식이 깨져 고정 문자열 사용) | 2h | Med |
@@ -155,3 +155,4 @@
 | 2026-11-16 | T-K1 추가: KRX 로그인 사전 점검, 잠금 중 작업 비활성화 | Claude |
 | 2026-12-08 | T-D4 완화(대시보드 stored XSS: h() 이스케이프, safeUrl, jsArg), T-D5·T-D4r DEFER 등록 | Claude |
 | 2026-12-18 | T-D6~T-D8·T-F3 추가: 주요 인사 발언 요약(`speech_monitor.py`, 사용자 PC의 구독 `claude -p`). security-review(opus) HIGH 1(`--safe-mode` 추가로 수정)·MEDIUM 2 수정(카드 전 필드 검사, .bat 공개 push 가드), MEDIUM 3·LOW DEFER(T-D6b·T-F3b·T-S1·T-S2) | Claude |
+| 2027-01-01 | T-K1 해소: KRX 로그인 제거 | Claude |
