@@ -132,13 +132,13 @@ def test_short_interest_reports_pressure_failure(monkeypatch, tmp_path):
     assert (tmp_path / "i.json").exists()
 
 
-def test_batch_alert_excludes_unconfirmed_loan_balance():
-    """대차잔고는 표가 확정되지 않아 매일 1로 끝난다 — 알림 목록에 넣으면 매일 거짓 알림이 온다."""
+def test_batch_alert_covers_loan_balance():
+    """대차잔고 표가 확정됐다 — 수집이 멈추면 다른 수집기처럼 알림이 와야 한다."""
     with open(os.path.join(ROOT, "update_kospi_valuation.bat"), encoding="utf-8") as fh:
         text = fh.read()
     loop = re.search(r"for %%c in \(([^)]*)\)", text).group(1)
-    assert "loan_balance_monitor" not in loop
-    assert '"%PY%" loan_balance_monitor.py' in text
+    assert "loan_balance_monitor" in loop.split()
+    assert text.count("loan_balance_monitor.py") == 1      # 머리말 설명뿐 — 두 번 돌리지 않는다
 
 
 def test_pykrx_is_imported_only_through_load_stock():
