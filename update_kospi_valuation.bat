@@ -6,7 +6,7 @@ REM  on the local PC and pushes the collected JSON files.
 REM   1) kospi_valuation_monitor.py -> docs/kospi_valuation.json
 REM   2) short_interest_monitor.py  -> docs/short_interest.json
 REM      + short_pressure_screener.run() -> docs/short_pressure.json (+ _state.json)
-REM   2b) loan_balance_monitor.py    -> docs/loan_balance.json (KOFIA 대차잔고, 로그인 불필요; 첫 실행은 probe 기록)
+REM   2b) loan_balance_monitor.py    -> docs/loan_balance.json (KOFIA 대차잔고, 로그인 불필요)
 REM      No KRX login: statistics are open since 2026-12-25 (see core/krx.py).
 REM  Registered as Windows Scheduled Task "KOSPI Valuation Update".
 REM ============================================================
@@ -17,7 +17,7 @@ cd /d "C:\Users\lacoi\Desktop\ai-finance"
 set "PY=C:\Python313\python.exe"
 set "GIT=C:\Program Files\Git\mingw64\bin\git.exe"
 set "LOG=update_kospi_valuation.log"
-set "PATHS=docs/kospi_valuation.json docs/short_interest.json docs/short_pressure.json docs/short_pressure_state.json docs/loan_balance.json docs/loan_balance_state.json docs/loan_balance_probe.json docs/personal_buy_dist.json docs/stock_financials.json docs/stock_screener.json"
+set "PATHS=docs/kospi_valuation.json docs/short_interest.json docs/short_pressure.json docs/short_pressure_state.json docs/loan_balance.json docs/loan_balance_state.json docs/personal_buy_dist.json docs/stock_financials.json docs/stock_screener.json"
 
 echo [%date% %time%] START >> "%LOG%"
 
@@ -47,7 +47,7 @@ if not defined BR (
 REM 1) collect. A collector exits non-zero when it got no data and kept the old file.
 REM    Alert once with the names: KRX closing access again must not go unnoticed.
 set "FAILED="
-for %%c in (kospi_valuation_monitor short_interest_monitor personal_buy_dist stock_financials stock_screener) do (
+for %%c in (kospi_valuation_monitor short_interest_monitor loan_balance_monitor personal_buy_dist stock_financials stock_screener) do (
   "%PY%" %%c.py >> "%LOG%" 2>&1
   if errorlevel 1 set "FAILED=!FAILED! %%c"
 )
@@ -55,9 +55,6 @@ if defined FAILED (
   echo [%date% %time%] WARN: collectors failed:!FAILED! >> "%LOG%"
   call :alert "KRX local update: some data NOT updated by!FAILED! (old data kept). See update_kospi_valuation.log"
 )
-
-REM    Not in the list above: its KOFIA table is still unconfirmed, so it exits 1 every day.
-"%PY%" loan_balance_monitor.py >> "%LOG%" 2>&1
 
 REM 1.5) Keep only files that exist. One missing pathspec makes "git add" and "git commit"
 REM      fail as a whole: 2026-12-07..09 published nothing because loan_balance.json was absent.

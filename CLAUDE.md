@@ -11,6 +11,7 @@ GitHub Pages 정적 대시보드(`docs/`). 수집기(`*.py`)가 `docs/*.json`을
 
 | 날짜 | 실수 | 대처 |
 |---|---|---|
+| 2027-01-01 | 대차잔고 수집기가 추측한 KOFIA 메뉴 ID 4개로 배포돼 한 번도 수집하지 못함(시장 합계 표만 응답). 매일 실패하는데 알림 목록에서도 빠져 있었음 | 외부 통계의 메뉴 ID·요청 값은 추측하지 않는다. 이 PC에서 실제 화면을 열어 브라우저가 보내는 요청을 그대로 옮긴다. 종목코드는 숫자 6자리만이 아니다(`0030R0`) (`tests/test_loan_balance.py`) |
 | 2027-01-01 | KRX가 휴장일에도 전 종목을 거래량 0으로 채운 표를 돌려줘 공매도 스크리너가 휴장일을 거래일로 저장 → 기준일이 `2027-01-01`로 찍히고 평균 비중이 낮아짐 | 행 수만 보고 거래일로 판단하지 않는다. 거래량 합이 0이면 휴장일이다 (`tests/test_short_pressure.py`) |
 | 2027-01-01 | KRX가 2026-12-25에 구매 이력 없는 회원 정보를 파기하고 통계를 로그인 없이 열었는데, 수집기는 로그인 거부(CD005 아이디 미존재)면 스스로 멈춰 로컬 데이터가 12-24에서 멈춤. 처음에는 계정 문제로 보고 재가입을 안내함 | pykrx는 `core/krx.py`의 `load_stock()`으로만 불러온다(로그인 안 함). 로그인 거부가 나오면 자격증명을 의심하기 전에 사이트 로그인 화면의 공지를 먼저 읽는다 (`tests/test_krx_no_login.py`) |
 | 2027-01-01 | 시세만 갱신하는 워크플로(`sao-aggregator`·`overseas-market` 등)가 `generate_dashboard_data.py`를 돌릴 때 러너에 `output/daily/`(gitignore)가 없어 포트폴리오·지정학 세부를 빈 값으로, 레짐·심리를 기술적 대체값으로 덮어씀 → 분석 직후 20분 만에 대시보드에서 사라짐 | 새 분석이 없으면 기존 `data.json`의 분석 값과 `generated_at`을 이어받는다 (`tests/test_dashboard_carry_over.py`). `data.json`에 분석 전용 값을 추가할 때는 분석 폴더 없이 재생성해도 남는지 확인한다 |
@@ -31,7 +32,7 @@ GitHub Pages 정적 대시보드(`docs/`). 수집기(`*.py`)가 `docs/*.json`을
 ## 로컬 전용 수집기
 
 KRX·INDEXerGO는 GitHub 데이터센터 IP를 막는다. 아래는 작업 스케줄러 "KOSPI Valuation Update"(매일 18:30)가 `update_kospi_valuation.bat`으로 실행한다:
-`kospi_valuation_monitor.py`, `short_interest_monitor.py`(끝에서 `short_pressure_screener.run()`을 이어서 호출 → `docs/short_pressure.json`), `loan_balance_monitor.py`(KOFIA 대차잔고, 로그인 불필요 — 첫 실행은 `docs/loan_balance_probe.json`에 응답 열을 기록하고 메뉴 ID·잔고 열을 확정한 뒤 본 수집), `personal_buy_dist.py`, `stock_financials.py`, `stock_screener.py`.
+`kospi_valuation_monitor.py`, `short_interest_monitor.py`(끝에서 `short_pressure_screener.run()`을 이어서 호출 → `docs/short_pressure.json`), `loan_balance_monitor.py`(KOFIA 대차잔고 `docs/loan_balance.json`, 로그인 불필요), `personal_buy_dist.py`, `stock_financials.py`, `stock_screener.py`.
 KOFIA(freesis.kofia.or.kr)·세이브로도 GitHub IP를 막는다(2026-12-06 `probe-kofia.yml` 점검).
 주요 인사 발언 요약 `speech_monitor.py`는 작업 스케줄러 "Speech Monitor"(15분)가 `speech_monitor.bat`으로 실행한다. 요약은 구독 `claude -p`(`core/claude_cli.py`, `--safe-mode`·도구 끔·ANTHROPIC env 제거)라 Actions로 옮기지 않는다(비용금지).
 `.bat`은 수집 뒤에 pull하므로 새 수집기 코드는 **다음다음 실행**부터 돈다 (첫 실행이 pull, 그다음 실행이 새 코드).
