@@ -29,8 +29,8 @@
       list.map(t => [stock(t), day(t.entry_day), won(t.entry), won(t.price), `${esc(t.days)}/${hold}`, pct(t.ret), pct(t.bench), pct(t.excess, '%p')]));
     const verdict = d.closed.n >= NEED ? '' : ` 끝난 기록이 ${NEED}건이 되기 전에는 평균이 우연에 크게 흔들립니다(현재 ${d.closed.n}건).`;
     return `<section class="section-wrap" id="earnings-paper-section">
-      <div class="section-title">실적 급증 모의 기록 <span style="font-size:0.56rem;color:#f59e0b;border:1px solid #f59e0b;border-radius:6px;padding:0 5px;margin-left:6px;">모의 · 매수 추천 아님</span></div>
-      <div class="card" style="padding:12px 14px;">
+      <div class="section-label" style="color:#22d3ee;">🧪 실적 급증 모의 기록 <span style="font-size:0.56rem;color:#f59e0b;border:1px solid #f59e0b;border-radius:6px;padding:0 5px;margin-left:6px;">모의 · 매수 추천 아님</span></div>
+      <div class="glass-card" style="padding:14px 16px;">
       <div style="font-size:0.58rem;color:var(--text-muted);margin-bottom:8px;">${esc(d.started)}부터 기록 · 시세 기준 ${esc(d.as_of)} · 읽은 발표 ${d.events}건 중 실적 급증 ${d.hits}건</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         ${sum('끝난 기록의 초과수익', d.closed, `첫 결과는 첫 매수 ${hold}거래일 뒤`)}
@@ -47,11 +47,14 @@
       </div></section>`;
   }
 
-  function start(d, rebuildNav) {
+  // 이 파일은 작아서 앞 섹션보다 먼저 도착한다 — 붙을 자리가 생길 때까지 최대 15초 기다린다
+  function start(d, rebuildNav, tries) {
     const old = document.getElementById('earnings-paper-section'), html = render(d);
     if (old) { old.outerHTML = html; return; }
+    const left = tries == null ? 30 : tries, at = i => document.getElementById(i);
+    const anchor = at('volume-picks-section') || (left <= 0 && (at('market-gate-section') || at('market-cap-tracker-section')));
+    if (!anchor && left > 0) { setTimeout(() => start(d, rebuildNav, left - 1), 500); return; }
     const box = document.createElement('div'); box.innerHTML = html;
-    const anchor = ['volume-picks-section', 'market-gate-section', 'market-cap-tracker-section'].map(i => document.getElementById(i)).find(Boolean);
     if (anchor) anchor.insertAdjacentElement('afterend', box.firstElementChild);
     else (document.getElementById('app') || document.body).appendChild(box.firstElementChild);
     if (rebuildNav) rebuildNav();

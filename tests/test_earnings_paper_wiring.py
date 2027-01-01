@@ -29,6 +29,7 @@ def render(**kw):
 
 def test_empty_view_says_it_is_paper():
     h = render()
+    assert 'class="section-label"' in h     # 메뉴는 이 클래스가 있는 제목만 모은다
     assert "매수 추천 아님" in h and "합격선을 넘지 못했습니다" in h and "성적에서 뺀" not in h
 
 
