@@ -95,11 +95,21 @@ REM Waits with ping: "timeout" needs a console.
 set "WAIT=10"
 set /a PINGS=WAIT+1
 set "TRY=0"
+call :mine
+set "MINE0=!MINE!"
 :sync
 set /a TRY+=1
 set "STEP=fetch"
 "%GIT%" fetch >> "%LOG%" 2>&1
 if errorlevel 1 goto again
+REM Someone may have switched branch or committed while we waited. Pushing would publish
+REM their unfinished work to the PUBLIC repo, so check again on every try and stop.
+set "NOWBR="
+for /f "delims=" %%b in ('"%GIT%" symbolic-ref --short -q HEAD') do set "NOWBR=%%b"
+if not "!NOWBR!"=="!BR!" goto moved
+call :mine
+if not defined MINE goto moved
+if !MINE! GTR !MINE0! goto moved
 set "STEP=rebase"
 call :rebase
 if errorlevel 1 goto again
@@ -116,6 +126,11 @@ echo [%date% %time%] ERROR: git !STEP! failed 4 times - data NOT published >> "%
 call :alert "KRX local update: git !STEP! failed 4 times, data NOT published. See update_kospi_valuation.log"
 goto end
 
+:moved
+echo [%date% %time%] STOP: branch or commits changed while publishing - data NOT published >> "%LOG%"
+call :alert "KRX local update: someone committed or switched branch in ai-finance while publishing, data NOT published. See update_kospi_valuation.log"
+goto end
+
 :synced
 REM Trust the ref, not the exit code: confirm nothing is left unpushed.
 set "AHEAD="
@@ -130,6 +145,13 @@ if not defined AHEAD (
   call :alert "KRX local update: commits still unpushed after git push. See update_kospi_valuation.log"
 )
 goto end
+
+:mine
+REM Unpushed commits that are not our own "[automated]" data commits.
+REM One quoted pair only: a second one breaks cmd /c parsing in for /f.
+set "MINE="
+for /f "delims=" %%a in ('"%GIT%" rev-list --count --invert-grep --fixed-strings --grep=[automated] @{u}..HEAD 2^>nul') do set "MINE=%%a"
+goto :eof
 
 :rebase
 REM Never touch a rebase someone else started after check 2a.

@@ -166,3 +166,25 @@ def test_never_aborts_a_rebase_it_did_not_start(repo):
     assert (foreign / 'head-name').exists()
     assert 'PUSHED' not in log.read_bytes().decode('utf-8', 'replace')
     assert len(alerts(work)) == 1
+
+
+def test_work_committed_during_the_wait_is_not_published(repo):
+    work, remote, log, data = repo
+
+    def commit():
+        (work / 'note.txt').write_text('private wip')
+        git(work, 'commit', '-qm', 'private wip', '--', 'note.txt')
+    run_while_ref_is_locked(work, log, commit)
+    assert 'private wip' not in git(remote, 'log', '--format=%s', 'master')
+    assert 'PUSHED' not in log.read_bytes().decode('utf-8', 'replace')
+    assert git(work, 'log', '-1', '--format=%s') == 'private wip'
+    assert len(alerts(work)) == 1
+
+
+def test_branch_switched_during_the_wait_is_left_alone(repo):
+    work, remote, log, data = repo
+    run_while_ref_is_locked(work, log, lambda: git(work, 'switch', '-q', '-c', 'feat', '--track', 'origin/master'))
+    assert git(work, 'rev-parse', 'feat') == git(work, 'rev-parse', 'master')   # 다시 쓰지 않았다
+    assert git(remote, 'branch', '--format=%(refname:short)') == 'master'
+    assert 'PUSHED' not in log.read_bytes().decode('utf-8', 'replace')
+    assert len(alerts(work)) == 1
