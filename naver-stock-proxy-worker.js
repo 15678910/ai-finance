@@ -37,7 +37,8 @@ export default {
   async fetch(request) {
     if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
     const url = new URL(request.url);
-    const codes = (url.searchParams.get('codes') || '').replace(/[^0-9,]/g, '');
+    // 종목코드 형식(숫자로 시작하는 6자리, 0030R0 같은 새 코드 포함)만, 한 번에 100개까지
+    const codes = (url.searchParams.get('codes') || '').split(',').filter((c) => /^[0-9][0-9A-Z]{5}$/.test(c)).slice(0, 100).join(',');
     if (!codes) {
       return new Response(JSON.stringify({ error: 'codes 파라미터 필요 (예: ?codes=000660,108490)' }), { status: 400, headers: CORS });
     }
@@ -69,6 +70,13 @@ export default {
           session,
           market: d.marketStatus || null,
           at: d.localTradedAt || null,
+          // 정규장 봉 — '거래량 돌파 후보'(volume_picks_view.js)의 장중 판정용
+          open: toNum(d.openPrice),
+          high: toNum(d.highPrice),
+          low: toNum(d.lowPrice),
+          close: toNum(d.closePrice),
+          change: toNum(d.fluctuationsRatio),
+          volume: toNum(d.accumulatedTradingVolume),
         };
       }
       return new Response(JSON.stringify(out), { headers: CORS });

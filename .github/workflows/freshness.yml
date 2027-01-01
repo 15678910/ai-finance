@@ -35,6 +35,7 @@ jobs:
           TELEGRAM_FINANCE_CHAT_ID: ${{ secrets.TELEGRAM_FINANCE_CHAT_ID }}
           PYTHONIOENCODING: utf-8
         run: |
+          pip install -q "holidays>=0.60" || true   # 음력 공휴일까지 알아야 기준일 지연을 가린다
           python freshness_monitor.py
 
       - name: Commit results

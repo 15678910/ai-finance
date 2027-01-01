@@ -90,6 +90,7 @@
 | T-F1 | GitHub Actions 분당 과다 실행 (cron 오설정) | A1~A3 | Low | High | cron 스케줄 검토, Actions 실행 횟수 모니터링 | test_f1_actions_overcall |
 | T-F2 | Telegram Bot 스팸 알림 (무한 알림 루프) | A1 | Med | Med | 중복 알림 방지 로직 (*_state.json deduplication) | test_f2_telegram_spam |
 | T-F3 | 발언 요약 알림 폭주·구독 사용량 소진(첫 실행 백로그, 카드 무한 재시도, git 고장 시 15분마다 운영 알림) | A1 | Med | Low | 실행당 분류 25·카드 5·`BUDGET_S` 600, 넘친 건 `deferred`, 발행 3시간 넘은 건 즉시 알림 안 함, 카드 3회 실패 시 포기, 같은 운영 알림 6시간 1회, 잠금 파일. 24시간 10건 초과 시 로그 경고 | test_f3_speech_caps, test_speech_monitor.py |
+| T-F4 | 공개 시세 중계 서버(Cloudflare Worker, CORS `*`, 인증 없음)를 제3자가 남용하거나 코드 값으로 다른 주소를 부르게 함 | A1 | Low | Low | 종목코드 형식 `[0-9][0-9A-Z]{5}`만 통과, 호출당 100개 상한, 대상 호스트 고정. 호출 횟수 제한은 없음(무료 한도 초과 시 시세만 멈춤, 수락) | tests/test_volume_picks_view.py |
 
 ### G. Domain-Specific (금융 분석 무결성)
 
@@ -156,3 +157,4 @@
 | 2026-12-08 | T-D4 완화(대시보드 stored XSS: h() 이스케이프, safeUrl, jsArg), T-D5·T-D4r DEFER 등록 | Claude |
 | 2026-12-18 | T-D6~T-D8·T-F3 추가: 주요 인사 발언 요약(`speech_monitor.py`, 사용자 PC의 구독 `claude -p`). security-review(opus) HIGH 1(`--safe-mode` 추가로 수정)·MEDIUM 2 수정(카드 전 필드 검사, .bat 공개 push 가드), MEDIUM 3·LOW DEFER(T-D6b·T-F3b·T-S1·T-S2) | Claude |
 | 2027-01-01 | T-K1 해소: KRX 로그인 제거 | Claude |
+| 2027-01-01 | T-F4 추가: 거래량 돌파 후보(`volume_picks.py`, `sector_map.py`, 장중 폴링)와 시세 중계 서버 필드·입력 형식 변경 | Claude |
