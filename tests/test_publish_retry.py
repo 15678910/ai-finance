@@ -22,9 +22,13 @@ BATS = {
 pytestmark = pytest.mark.skipif(sys.platform != 'win32' or not Path(GIT).exists(), reason='Windows + Git 전용')
 
 
+# 훅 안에서 돌면 GIT_DIR이 진짜 저장소를 가리킨다
+ENV = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
+
+
 def git(cwd, *args):
     return subprocess.run([GIT, '-c', 'user.name=t', '-c', 'user.email=t@example.com', *args],
-                          cwd=cwd, check=True, capture_output=True, text=True, encoding='utf-8').stdout.strip()
+                          cwd=cwd, env=ENV, check=True, capture_output=True, text=True, encoding='utf-8').stdout.strip()
 
 
 @pytest.fixture(params=BATS)
@@ -66,8 +70,7 @@ def repo(request, tmp_path):
 
 
 def run(work):
-    env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
-    subprocess.run(['cmd', '/c', 'run.bat'], cwd=work, env=env, stdin=subprocess.DEVNULL, timeout=120)
+    subprocess.run(['cmd', '/c', 'run.bat'], cwd=work, env=ENV, stdin=subprocess.DEVNULL, timeout=120)
 
 
 def alerts(work):
@@ -75,9 +78,7 @@ def alerts(work):
     return [l for l in (f.read_text().splitlines() if f.exists() else []) if 'NOT updated by' not in l]
 
 
-def test_retries_when_another_git_holds_the_ref(repo):
-    work, remote, log, data = repo
-    (work / 'note.txt').write_text('my edit')    # 커밋하지 않은 작업은 그대로 남아야 한다
+def run_while_ref_is_locked(work, log, during=lambda: None):
     lock = work / '.git/refs/remotes/origin/master.lock'
     lock.write_text('')
 
@@ -86,12 +87,19 @@ def test_retries_when_another_git_holds_the_ref(repo):
             if log.exists() and b'cannot lock ref' in log.read_bytes():
                 break
             time.sleep(0.05)
-        time.sleep(0.2)
+        time.sleep(0.3)
+        during()
         lock.unlink()
     t = threading.Thread(target=release)
     t.start()
     run(work)
     t.join()
+
+
+def test_retries_when_another_git_holds_the_ref(repo):
+    work, remote, log, data = repo
+    (work / 'note.txt').write_text('my edit')    # 커밋하지 않은 작업은 그대로 남아야 한다
+    run_while_ref_is_locked(work, log)
     out = log.read_bytes().decode('utf-8', 'replace')
     assert 'cannot lock ref' in out              # 겹침이 실제로 일어났다
     assert 'PUSHED on master' in out
@@ -122,3 +130,39 @@ def test_publishes_first_time_without_waiting(repo):
     out = log.read_bytes().decode('utf-8', 'replace')
     assert 'PUSHED on master' in out and 'retry' not in out
     assert alerts(work) == []
+
+
+def test_file_written_by_another_job_during_the_wait_survives(repo):
+    work, remote, log, data = repo
+    (work / 'note.txt').write_text('my edit')
+    run_while_ref_is_locked(work, log, lambda: (work / 'note.txt').write_text('newer'))
+    assert 'PUSHED on master' in log.read_bytes().decode('utf-8', 'replace')
+    assert (work / 'note.txt').read_text() == 'newer'
+    assert git(work, 'stash', 'list') == ''
+    assert alerts(work) == []
+
+
+def test_file_written_during_the_rebase_is_never_reset(repo):
+    """치워 둔 파일을 되돌리기 직전에 다른 작업이 새로 쓴 경우: 새 내용도, 치워 둔 내용도 남아야 한다."""
+    work, remote, log, data = repo
+    (work / 'note.txt').write_text('my edit')
+    hook = work / '.git/hooks/post-rewrite'
+    hook.write_bytes(b'#!/bin/sh\nprintf newer > note.txt\n')
+    run(work)
+    assert 'PUSHED on master' in log.read_bytes().decode('utf-8', 'replace')
+    assert (work / 'note.txt').read_text() == 'newer'
+    assert git(work, 'show', 'stash@{0}:note.txt') == 'my edit'
+    assert len(alerts(work)) == 1 and 'stash' in alerts(work)[0]
+
+
+def test_never_aborts_a_rebase_it_did_not_start(repo):
+    work, remote, log, data = repo
+    foreign = work / '.git/rebase-merge'
+
+    def start_foreign_rebase():
+        foreign.mkdir()
+        (foreign / 'head-name').write_text('refs/heads/someone')
+    run_while_ref_is_locked(work, log, start_foreign_rebase)
+    assert (foreign / 'head-name').exists()
+    assert 'PUSHED' not in log.read_bytes().decode('utf-8', 'replace')
+    assert len(alerts(work)) == 1
