@@ -373,3 +373,49 @@ def test_separate_figures_only_when_there_is_no_consolidated(monkeypatch, has_cf
             P.read_filing("k", row)
     else:
         assert P.read_filing("k", row) == (2026, 3, 2.0, 1.0)
+
+
+def test_report_not_loaded_yet_is_read_later(monkeypatch):
+    row = filing(corp_code="c", report_nm="분기보고서 (2026.09)")
+    monkeypatch.setattr(P, "accounts", lambda k, c, y, m: {} if y == 2026 else {("000010", "CFS"): (1.0, 3.0)})
+    with pytest.raises(P.NotReady):
+        P.read_filing("k", row)
+    monkeypatch.setattr(P, "accounts", lambda k, c, y, m: {} if y == 2025 else {("000010", "CFS"): (1.0, 3.0)})
+    with pytest.raises(ValueError):
+        P.read_filing("k", row)
+
+
+def test_non_json_answer_is_a_runtime_error(monkeypatch):
+    monkeypatch.setattr(P, "_http", lambda u: b"<html>")
+    monkeypatch.setattr(P.time, "sleep", lambda s: None)
+    with pytest.raises(RuntimeError, match="list"):
+        P.dart("secret", "list")
+
+
+def test_one_broken_chart_does_not_stop_the_run(runner, monkeypatch):
+    real = P.fetch_chart
+
+    def chart(c, a, b):
+        if c == "001200":
+            raise RuntimeError("요청 실패")
+        return real(c, a, b)
+    monkeypatch.setattr(P, "fetch_chart", chart)
+    runner.go(100)
+    assert runner.state["scanned"] == DAYS[99]
+
+
+def test_late_entry_bar_waits():
+    s = state_with_event()
+    P.update(s, *market(101), at(DAYS[100]))
+    ch, sh, d = market(102)
+    del ch["000010"][DAYS[101]]
+    P.update(s, ch, sh, d, at(DAYS[101]))
+    assert s["trades"][0]["status"] == "대기"
+    P.update(s, *market(103), at(DAYS[102]))
+    assert s["trades"][0]["status"] == "보유" and s["trades"][0]["entry_day"] == DAYS[101]
+
+
+def test_unknown_market_cap_is_tried_again(runner):
+    runner.rows = [row_at(99, rcept_no="5", stock_code="h1")]
+    runner.go(100)
+    assert "5" in runner.state["retry"] and "5" not in runner.state["seen"]

@@ -73,7 +73,11 @@ def _http(url, tries=3):
 
 def dart(key, ep, **p):
     time.sleep(0.2)
-    return json.loads(_http(f"{DART}/{ep}.json?" + urllib.parse.urlencode({"crtfc_key": key, **p})))
+    raw = _http(f"{DART}/{ep}.json?" + urllib.parse.urlencode({"crtfc_key": key, **p}))
+    try:
+        return json.loads(raw)
+    except ValueError:                          # 점검 화면 등 — '쓸 수 없는 공시'로 오해하지 않게 한다
+        raise RuntimeError(f"DART {ep} 응답이 JSON이 아님") from None
 
 
 def dart_list(key, kind, start, end):
@@ -133,6 +137,8 @@ def report_profit(key, corp, code, year, month):
     for fs in ("CFS", "OFS"):
         if got[year, fs] is not None and got[year - 1, fs] is not None:
             return got[year, fs], got[year - 1, fs]
+    if got[year, "CFS"] is None and got[year, "OFS"] is None:
+        raise NotReady("정기보고서 값이 아직 없음")     # 접수 직후에는 재무 자료에 늦게 반영될 수 있다
     return None
 
 
@@ -227,7 +233,7 @@ def update(state, charts, shares, days, now):
             if t["recorded_at"] >= f"{days[n]}T09:00:00+09:00":
                 t.update(status="제외", reason="매수 시각 뒤에 기록됨")
                 continue
-            if not ch:
+            if not ch or days[n] not in ch:
                 if n + GRACE < len(days):
                     t.update(status="제외", reason="매수일 시세 없음")
                 continue
@@ -322,7 +328,10 @@ def run(now):
     charts = {}
     for _ in range(2):                          # 빈 응답은 한 번 더 받는다
         for c in sorted(need - set(charts)):
-            ch = fetch_chart(c, start, end)
+            try:
+                ch = fetch_chart(c, start, end)
+            except RuntimeError:
+                continue                        # 너무 많이 빠지면 아래 97% 검사에서 멈춘다
             if now.hour < 16:
                 ch.pop(today.isoformat(), None)     # 장이 끝나지 않은 봉은 쓰지 않는다
             if ch:
@@ -333,7 +342,7 @@ def run(now):
     days = sorted(charts[CALENDAR])
     shares = {c: caps[c] / R.close_at(charts[c], days, len(days) - 1) for c in charts if c in caps and R.close_at(charts[c], days, len(days) - 1)}
 
-    added = deferred = failed = 0
+    added = deferred = failed = late = 0
     t0 = time.time()
     for r in rows:
         code, no = r["stock_code"], r["rcept_no"]
@@ -346,7 +355,7 @@ def run(now):
                 continue
             try:
                 if code not in caps:
-                    raise ValueError("시가총액을 알 수 없음")
+                    raise NotReady("시가총액을 알 수 없음")
                 p = R.close_at(charts.get(code, {}), days, bisect_left(days, d) - 1)
                 if not p or code not in shares:
                     raise NotReady("시세를 받지 못함")
@@ -355,6 +364,7 @@ def run(now):
                 why = str(e)
             except (NotReady, RuntimeError) as e:
                 failed += isinstance(e, RuntimeError)
+                late += isinstance(e, NotReady)
                 why = str(e)
                 if (today - date.fromisoformat(d)).days <= RETRY_DAYS:
                     retry[no] = {k: r[k] for k in KEEP if k in r}
@@ -383,8 +393,8 @@ def run(now):
           f" · 보유 {out['open']['n']} · 종료 {out['closed']['n']} · 재시도 {len(retry)}")
     if listing:
         raise listing
-    if failed >= 3:
-        raise RuntimeError(f"공시 {failed}건을 읽지 못했습니다 (기록은 저장함, 다음 실행에서 다시 읽음)")
+    if failed >= 3 or late >= 30:
+        raise RuntimeError(f"공시 {failed + late}건을 읽지 못했습니다 (기록은 저장함, 다음 실행에서 다시 읽음)")
 
 
 if __name__ == "__main__":
