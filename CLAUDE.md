@@ -41,6 +41,10 @@ KOFIA(freesis.kofia.or.kr)·세이브로도 GitHub IP를 막는다(2026-12-06 `p
 주요 인사 발언 요약 `speech_monitor.py`는 작업 스케줄러 "Speech Monitor"(15분)가 `speech_monitor.bat`으로 실행한다. 요약은 구독 `claude -p`(`core/claude_cli.py`, `--safe-mode`·도구 끔·ANTHROPIC env 제거)라 Actions로 옮기지 않는다(비용금지).
 `.bat`은 수집 뒤에 pull하므로 새 수집기 코드는 **다음다음 실행**부터 돈다 (첫 실행이 pull, 그다음 실행이 새 코드).
 
+## 모의 기록 (earnings_paper.py)
+
+실적 급증 규칙을 돈 없이 기록한다(GitHub Actions 평일 19:37·06:17 KST). `core/earnings_rules.py`의 숫자와 규칙은 기록이 끝날 때까지 **바꾸지 않는다** — 중간에 바꾸면 그때까지의 기록이 무의미해진다. 다른 규칙을 시험하려면 새 파일로 따로 기록한다. 매수일 09:00 뒤에 기록된 신호는 성적에서 빠지며, 상태 파일을 고쳐 되살리지 않는다. 검증과 다른 점: 월별 실적도 내는 회사는 검증에서 정기보고서 날짜를 썼지만 실제 기록은 분기 잠정 공시가 나오면 그 날짜를 쓴다. 시총 목록은 두 시장 전 종목을 받아야 한다 — 상위 400개만 받으면 소형주 발표가 빠져 상위 20% 기준이 낮아진다(독립 검토에서 발견).
+
 ## 배포 전 체크리스트
 
 - [ ] `git status -sb`가 브랜치 위인가 (detached HEAD 아님)
