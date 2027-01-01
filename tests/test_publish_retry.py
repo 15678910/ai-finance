@@ -183,7 +183,11 @@ def test_work_committed_during_the_wait_is_not_published(repo):
 
 def test_branch_switched_during_the_wait_is_left_alone(repo):
     work, remote, log, data = repo
-    run_while_ref_is_locked(work, log, lambda: git(work, 'switch', '-q', '-c', 'feat', '--track', 'origin/master'))
+
+    def switch():
+        git(work, 'switch', '-q', '-c', 'feat')
+        git(work, 'branch', '-q', '-u', 'origin/master')
+    run_while_ref_is_locked(work, log, switch)
     assert git(work, 'rev-parse', 'feat') == git(work, 'rev-parse', 'master')   # 다시 쓰지 않았다
     assert git(remote, 'branch', '--format=%(refname:short)') == 'master'
     assert 'PUSHED' not in log.read_bytes().decode('utf-8', 'replace')
