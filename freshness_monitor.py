@@ -52,13 +52,14 @@ MONITORED = [
     # 2026-12-05 추가: 공매도 압력 스크리너 — 로컬 PC(18:30)가 수집. PC 꺼짐·KRX 접근 제한이면 여기서 드러나야 한다.
     ("short_pressure.json", 30),
     ("volume_picks.json", 30),
+    ("earnings_paper.json", 30),    # 평일 저녁·아침 (GitHub Actions)
     ("crypto_breadth.json", 30),    # 매일 09:25 KST (주말 포함)
     # kospi_valuation.json: 원천(INDEXerGO)이 GitHub 데이터센터 IP를 지역차단(403) → 자동갱신 불가.
     #   PER/PBR은 완만한 지표라 저빈도 허용 + 거짓 경보 방지 위해 감시 제외. (필요 시 수동 갱신)
 ]
 
 # 평일에만 생성되는 파일 — 주말·월요일 오전에는 금요일 자가 최신이므로 한계를 늘려 거짓 경보를 막는다
-WEEKDAY_ONLY = {"investor_flow.json", "market_investor_breakdown.json", "market_breadth.json", "flow_streak.json", "morning_report.json", "short_pressure.json", "volume_picks.json"}
+WEEKDAY_ONLY = {"investor_flow.json", "market_investor_breakdown.json", "market_breadth.json", "flow_streak.json", "morning_report.json", "short_pressure.json", "volume_picks.json", "earnings_paper.json"}
 
 
 def weekend_allowance_h(now):
@@ -134,6 +135,14 @@ def _chk_dashboard_refresh(d, now):
     return (age_h <= 8, f"시세 갱신 {age_h:.1f}h 경과")
 
 
+def _chk_earnings_paper(d, now):
+    day = now.date() - timedelta(days=1)
+    while is_closed(day, "KR"):
+        day -= timedelta(days=1)
+    as_of = d.get("as_of") or ""
+    return as_of >= day.isoformat() or not holiday_data_ok(), f"모의 기록 기준일 {as_of or '없음'}"
+
+
 def _chk_volume_picks(d, now):
     n = len((d.get("base") or {}).get("stocks") or {})
     day = now.date() - timedelta(days=1)
@@ -152,6 +161,7 @@ CONTENT_CHECKS = {
     "morning_report.json": _chk_morning, "market_cap_tracker.json": _chk_market_cap,
     "machine_economy.json": _chk_machine_economy, "short_pressure.json": _chk_short_pressure,
     "volume_picks.json": _chk_volume_picks,
+    "earnings_paper.json": _chk_earnings_paper,
 }
 
 

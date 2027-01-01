@@ -1,0 +1,61 @@
+name: Earnings Paper Record
+
+# 실적 급증 모의 기록 — DART 실적 공시 + 네이버 일봉. 평일 저녁에 기록하고, 저녁 실행이 빠질 때를 대비해 다음 날 개장 전에 한 번 더 돈다.
+# 매수일 09:00 뒤에 기록된 신호는 수집기가 성적에서 뺀다.
+on:
+  schedule:
+    - cron: '37 10 * * 1-5'   # KST 19:37 월~금
+    - cron: '17 21 * * 0-4'   # KST 06:17 월~금
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    env:
+      TZ: Asia/Seoul
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # 의도적으로 `|| echo` 를 붙이지 않는다 — 실패는 빨갛게 보여야 한다.
+      - name: Record earnings paper trades
+        env:
+          PYTHONIOENCODING: utf-8
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: |
+          python earnings_paper.py
+
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "GitHub Actions Bot"
+          git config user.email "actions@github.com"
+          git add docs/earnings_paper.json docs/earnings_paper_state.json 2>/dev/null || true
+          if git diff --cached --quiet 2>/dev/null; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "Update earnings paper record [automated]"
+          for i in 1 2 3 4 5; do
+            if git push 2>/dev/null; then
+              echo "Pushed on attempt $i"
+              exit 0
+            fi
+            git pull --rebase --strategy-option=theirs || git rebase --abort
+            sleep $((i * 5))
+          done
+          echo "push failed after retries"
+          exit 1
