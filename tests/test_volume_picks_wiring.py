@@ -27,3 +27,9 @@ def test_freshness_watches_it():
 def test_dashboard_loads_it():
     html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
     assert './volume_picks_view.js' in html and "./volume_picks.json?v=" in html
+
+
+def test_menu_puts_it_under_the_korean_market():
+    html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    line = next(x for x in html.splitlines() if x.strip().startswith("['한국 시장', /"))
+    assert "거래량 돌파|" in line
