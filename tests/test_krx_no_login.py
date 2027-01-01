@@ -110,7 +110,8 @@ def test_pressure_keeps_old_file_when_balance_is_empty(monkeypatch, tmp_path):
     out.write_text("old", encoding="utf-8")
     monkeypatch.setattr(sp, "collect", lambda *a: {
         "asof_vol": "2026-12-30", "asof_bal": None, "vol": {"005930": {"ratio": 1.0}},
-        "bal": {}, "vol_top": {}, "errors": []})
+        "bal": {}, "vol_top": {}, "errors": [],
+        "dates": {"KOSPI": {"vol": "2026-12-30"}, "KOSDAQ": {"vol": "2026-12-30"}}})
     assert sp.run(object(), docs=str(tmp_path), output=str(out)) == 1
     assert out.read_text(encoding="utf-8") == "old"
 

@@ -47,8 +47,12 @@ class FakeStock:
 
     def get_shorting_balance_top50(self, date, market="KOSPI"):
         self.calls.append(("bal", date, market))
-        if date != "20261203" or market != "KOSPI":
+        if date != "20261203":
             return pd.DataFrame()
+        if market == "KOSDAQ":
+            codes = [f"{200000 + i:06d}" for i in range(10)]
+            return pd.DataFrame({"순위": range(1, 11), "공매도잔고": 100, "상장주식수": 1000, "공매도금액": 1,
+                                 "시가총액": 1, "비중": 0.5}, index=codes)
         codes = ["042700", "108490", "999999"] + [f"{100000 + i:06d}" for i in range(10)]
         return pd.DataFrame({"순위": list(range(1, len(codes) + 1)), "공매도잔고": [100] * len(codes), "상장주식수": [1000] * len(codes),
                              "공매도금액": [1] * len(codes), "시가총액": [1] * len(codes),
@@ -76,7 +80,10 @@ def _xref():
 
 
 def test_collect_walks_back_to_trading_day_and_parses_all_tables():
-    st = FakeStock()
+    class NoKosdaqBalance(FakeStock):
+        def get_shorting_balance_top50(self, date, market="KOSPI"):
+            return super().get_shorting_balance_top50(date, market) if market == "KOSPI" else pd.DataFrame()
+    st = NoKosdaqBalance()
     raw = SP.collect(st, NOW)
     assert raw["asof_vol"] == "2026-12-04" and raw["asof_bal"] == "2026-12-03"
     assert raw["vol"]["042700"]["ratio"] == 40.0 and raw["vol"]["042700"]["market"] == "KOSPI"
@@ -101,7 +108,7 @@ def test_screen_pressure_and_cover_lists():
     raw = SP.collect(FakeStock(), NOW)
     state = SP.update_history({}, raw)
     out = SP.screen(raw, state, _xref(), names={"999999": "장외종목"})
-    assert out["counts"]["universe"] == 117 and out["counts"]["balance_rows"] == 13 and out["counts"]["history_days"] == 1
+    assert out["counts"]["universe"] == 117 and out["counts"]["balance_rows"] == 13 + 10 and out["counts"]["history_days"] == 1
     p = {r["code"]: r for r in out["pressure"]}
     hm = p["042700"]
     # 한미반도체: 거래비중 40% ≥ 40일 평균 8% × 1.5 → 급증, 잔고 7.1%, 20·50일선 아래, 외인 5일 순매도 → 4점
@@ -172,3 +179,31 @@ def test_history_drops_holiday_zero_dates_already_saved():
     vol = SP.update_history(state, raw)["vol"]
     assert vol["A"] == [["2026-12-11", 4.0], ["2026-12-14", 6.0]]
     assert vol["B"] == [["2026-12-11", 0.0], ["2026-12-14", 0.0]]
+
+
+@pytest.mark.parametrize("method", ["get_shorting_volume_by_ticker", "get_shorting_balance_top50"])
+@pytest.mark.parametrize("bad_market", ["KOSPI", "KOSDAQ"])
+@pytest.mark.parametrize("mode", ["error", "empty", "older_day"])
+def test_run_keeps_old_files_when_one_market_is_incomplete(tmp_path, method, bad_market, mode):
+    """한 시장만 실패하거나 다른 날짜로 내려가면 반쪽·섞인 결과를 쓰지 않는다."""
+    class Half(FakeStock):
+        pass
+
+    def broken(self, date, market="KOSPI"):
+        real = getattr(FakeStock, method)
+        if market != bad_market:
+            return real(self, date, market)
+        if mode == "error":
+            raise RuntimeError("blocked")
+        if mode == "empty":
+            return pd.DataFrame()
+        good = {"get_shorting_volume_by_ticker": "20261204", "get_shorting_balance_top50": "20261203"}[method]
+        older = str(int(good) - 1)                       # 최신일은 실패하고 하루 전만 받아진 경우
+        return real(self, good, market) if date == older else pd.DataFrame()
+    setattr(Half, method, broken)
+
+    out, state = tmp_path / "short_pressure.json", tmp_path / "short_pressure_state.json"
+    out.write_text("{}", encoding="utf-8")
+    state.write_text("{}", encoding="utf-8")
+    assert SP.run(Half(), NOW, docs=str(tmp_path), output=str(out)) == 1
+    assert out.read_text(encoding="utf-8") == "{}" and state.read_text(encoding="utf-8") == "{}"

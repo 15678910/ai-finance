@@ -186,9 +186,11 @@ def _iso(s):
 def collect(stock_mod, now, lookback_days=10):
     """시장별 전 종목 거래비중 + 잔고 상위 50 + 거래 상위 50. 최근 영업일을 찾을 때까지 하루씩 거슬러 간다.
 
-    반환: {asof_vol, asof_bal, vol:{code:…}, bal:{code:…}, vol_top:{code:…}, errors:[…]}
+    반환: {asof_vol, asof_bal, vol:{code:…}, bal:{code:…}, vol_top:{code:…}, errors:[…],
+           dates:{market:{vol, bal}}}
     """
-    out = {"asof_vol": None, "asof_bal": None, "vol": {}, "bal": {}, "vol_top": {}, "errors": []}
+    out = {"asof_vol": None, "asof_bal": None, "vol": {}, "bal": {}, "vol_top": {}, "errors": [],
+           "dates": {m: {} for m in MARKETS}}
     for market in MARKETS:
         # 1) 거래비중 (T+1): 오늘부터 거슬러 올라가며 데이터가 있는 첫 날
         got = None
@@ -207,6 +209,7 @@ def collect(stock_mod, now, lookback_days=10):
             continue
         d_vol, table = got
         out["vol"].update(table)
+        out["dates"][market]["vol"] = _iso(d_vol)
         out["asof_vol"] = max(out["asof_vol"] or "", _iso(d_vol))
         # 2) 거래 상위 50 (같은 날) — 40일 평균 비중이 들어 있다
         try:
@@ -223,6 +226,7 @@ def collect(stock_mod, now, lookback_days=10):
                 b = {}
             if len(b) >= 10:
                 out["bal"].update(b)
+                out["dates"][market]["bal"] = _iso(d)
                 out["asof_bal"] = max(out["asof_bal"] or "", _iso(d))
                 break
         else:
@@ -404,14 +408,28 @@ def screen(raw, state, xref, names=None):
     }
 
 
+def incomplete(raw):
+    """저장하면 안 되는 이유 목록. 빈 시장이 있거나 두 시장의 기준일이 다르면 반쪽·섞인 결과가 된다."""
+    why = []
+    for key, label in (("vol", "거래비중"), ("bal", "잔고상위50")):
+        got = {m: raw["dates"][m].get(key) for m in MARKETS}
+        missing = [m for m, d in got.items() if not d]
+        if missing:
+            why.append(f"{label} 없음: {'·'.join(missing)}")
+        elif len(set(got.values())) > 1:
+            why.append(f"{label} 기준일 불일치: " + " / ".join(f"{m} {d}" for m, d in got.items()))
+    return why
+
+
 def run(stock_mod, now=None, docs=DOCS, output=OUTPUT_FILE):
     """short_interest_monitor 가 수집 끝에 호출. 실패 시 기존 파일 보존, 1 반환."""
     now = now or datetime.now(KST)
     raw = collect(stock_mod, now)
     for e in raw["errors"]:
         print(f"  [WARN] {e}")
-    if not raw["vol"] or not raw["bal"]:
-        print("[ERROR] 공매도 거래비중 또는 잔고 상위 수집 실패 — short_pressure.json 기존 파일 보존.")
+    why = incomplete(raw)
+    if why:
+        print(f"[ERROR] {' · '.join(why)} — short_pressure.json 기존 파일 보존.")
         return 1
     state = update_history(load_state(STATE_NAME, state_dir=docs), raw)
     save_state(STATE_NAME, state, state_dir=docs)
